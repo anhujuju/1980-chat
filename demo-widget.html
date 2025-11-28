@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatwoot Widget - Demo con nuevos colores</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #562B67;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .color-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .color-card {
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .color-primary {
+            background: #562B67;
+        }
+        .color-accent {
+            background: #37e8f3;
+            color: #333;
+        }
+        .color-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .color-hex {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .demo-buttons {
+            margin: 30px 0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #562B67;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #6d3680;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(86, 43, 103, 0.4);
+        }
+        .btn-accent {
+            background: #37e8f3;
+            color: #333;
+        }
+        .btn-accent:hover {
+            background: #4ff0f9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(55, 232, 243, 0.4);
+        }
+        .btn-outline {
+            background: white;
+            color: #562B67;
+            border: 2px solid #562B67;
+        }
+        .btn-outline:hover {
+            background: #562B67;
+            color: white;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #562B67;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 4px;
+        }
+        .widget-preview {
+            margin: 30px 0;
+            padding: 30px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            position: relative;
+            min-height: 200px;
+        }
+        .widget-bubble {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #562B67;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(86, 43, 103, 0.4);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .widget-bubble:hover {
+            background: #6d3680;
+            box-shadow: 0 8px 32px rgba(86, 43, 103, 0.6);
+            transform: scale(1.05);
+        }
+        .widget-bubble svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Chatwoot - Colores Personalizados</h1>
+        <p class="subtitle">Tu instalación de Chatwoot con los colores de tu marca</p>
+
+        <div class="color-showcase">
+            <div class="color-card color-primary">
+                <div class="color-name">Color Principal</div>
+                <div class="color-hex">#562B67</div>
+                <div style="margin-top: 10px; font-size: 14px;">Morado</div>
+            </div>
+            <div class="color-card color-accent">
+                <div class="color-name">Color Acento</div>
+                <div class="color-hex">#37e8f3</div>
+                <div style="margin-top: 10px; font-size: 14px;">Celeste</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>✅ Archivos Actualizados:</strong>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+                <li>Variables de estilo (SCSS y CSS)</li>
+                <li>Configuración de Tailwind CSS</li>
+                <li>Componentes Vue</li>
+                <li>SDK del Widget</li>
+                <li>Base de datos y modelos</li>
+                <li>Manifest PWA</li>
+            </ul>
+        </div>
+
+        <h3>Ejemplos de Botones</h3>
+        <div class="demo-buttons">
+            <button class="btn btn-primary">Botón Principal</button>
+            <button class="btn btn-accent">Botón Acento</button>
+            <button class="btn btn-outline">Botón Outline</button>
+        </div>
+
+        <h3>Vista Previa del Widget</h3>
+        <div class="widget-preview">
+            <p>El botón flotante en la esquina inferior derecha usa el color morado (#562B67) de tu marca.</p>
+            <p><strong>Hover sobre el botón</strong> para ver el efecto de interacción.</p>
+        </div>
+    </div>
+
+    <!-- Widget Bubble flotante -->
+    <div class="widget-bubble" onclick="alert('¡Este es tu widget de Chatwoot con los nuevos colores! 🎨')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12c0 1.54.36 3 .97 4.29L2 22l5.71-.97C9 21.64 10.46 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.38 0-2.68-.31-3.86-.86l-.28-.14-2.89.49.49-2.89-.14-.28A7.925 7.925 0 014 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"/>
+            <path d="M9 11h2v6H9zm4 0h2v6h-2z"/>
+        </svg>
+    </div>
+</body>
+</html>
