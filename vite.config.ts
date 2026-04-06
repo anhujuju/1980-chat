@@ -19,7 +19,6 @@ and build it separately using Vite itself, toggled by an ENV variable.
 We need to edit the `asset:precompile` rake task to include the SDK in the precompile list.
 */
 import { defineConfig } from 'vite';
-import ruby from 'vite-plugin-ruby';
 import path from 'path';
 import vue from '@vitejs/plugin-vue';
 
@@ -29,23 +28,39 @@ const isTestMode = process.env.TEST === 'true';
 const vueOptions = {
   template: {
     compilerOptions: {
-      isCustomElement: tag => ['ninja-keys'].includes(tag),
+      isCustomElement: (tag: string) => ['ninja-keys'].includes(tag),
     },
   },
 };
 
-let plugins = [ruby(), vue(vueOptions)];
-
-if (isLibraryMode) {
-  plugins = [];
-} else if (isTestMode) {
-  plugins = [vue(vueOptions)];
-}
+const plugins = [vue(vueOptions)];
 
 export default defineConfig({
   plugins: plugins,
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler',
+        loadPaths: [
+          path.resolve(__dirname, './app/javascript'),
+          path.resolve(__dirname, './app/javascript/widget/assets/scss'),
+          path.resolve(__dirname, './app/javascript/dashboard/assets/scss'),
+          path.resolve(__dirname, './app/javascript/portal/assets/scss'),
+        ],
+      },
+    },
+  },
   build: {
     rollupOptions: {
+      input: !isLibraryMode ? {
+        dashboard: path.resolve(__dirname, './app/javascript/entrypoints/dashboard.js'),
+        portal: path.resolve(__dirname, './app/javascript/entrypoints/portal.js'),
+        superadmin: path.resolve(__dirname, './app/javascript/entrypoints/superadmin.js'),
+        superadmin_pages: path.resolve(__dirname, './app/javascript/entrypoints/superadmin_pages.js'),
+        survey: path.resolve(__dirname, './app/javascript/entrypoints/survey.js'),
+        v3app: path.resolve(__dirname, './app/javascript/entrypoints/v3app.js'),
+        widget: path.resolve(__dirname, './app/javascript/entrypoints/widget.js'),
+      } : undefined,
       output: {
         // [NOTE] when not in library mode, no new keys will be addedd or overwritten
         // setting dir: isLibraryMode ? 'public/packs' : undefined will not work
