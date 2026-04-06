@@ -102,7 +102,7 @@
 
 <script>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
-import Modal from '../Modal.vue';
+import Modal from 'dashboard/components/Modal.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import FluentIcon from 'shared/components/FluentIcon/Index.vue';
 import voiceSIPClient from 'dashboard/helper/VoiceSIPClient';
