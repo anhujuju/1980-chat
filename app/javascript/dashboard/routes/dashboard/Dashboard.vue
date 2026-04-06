@@ -1,5 +1,6 @@
 <script>
 import { defineAsyncComponent, ref } from 'vue';
+import { mapGetters } from 'vuex';
 
 import NextSidebar from 'next/sidebar/Sidebar.vue';
 import WootKeyShortcutModal from 'dashboard/components/widgets/modal/WootKeyShortcutModal.vue';
@@ -20,6 +21,8 @@ import CopilotLauncher from 'dashboard/components-next/copilot/CopilotLauncher.v
 import CopilotContainer from 'dashboard/components/copilot/CopilotContainer.vue';
 
 import MobileSidebarLauncher from 'dashboard/components-next/sidebar/MobileSidebarLauncher.vue';
+import VoiceCallModals from 'dashboard/components/widgets/VoiceCallModals.vue';
+import VoiceSIPInit from 'dashboard/components/widgets/VoiceSIPInit.vue';
 
 export default {
   components: {
@@ -31,6 +34,8 @@ export default {
     CopilotLauncher,
     CopilotContainer,
     MobileSidebarLauncher,
+    VoiceCallModals,
+    VoiceSIPInit,
   },
   setup() {
     const upgradePageRef = ref(null);
@@ -55,6 +60,9 @@ export default {
     };
   },
   computed: {
+    ...mapGetters({
+      inboxes: 'inboxes/getInboxes',
+    }),
     isSmallScreen() {
       return this.windowWidth < wootConstants.SMALL_SCREEN_BREAKPOINT;
     },
@@ -150,17 +158,19 @@ export default {
           :is-mobile-sidebar-open="isMobileSidebarOpen"
           @toggle="toggleMobileSidebar"
         />
+        <VoiceCallModals />
+        <VoiceSIPInit />
         <CopilotContainer />
+        <AddAccountModal
+          :show="showCreateAccountModal"
+          @close-account-create-modal="closeCreateAccountModal"
+        />
+        <WootKeyShortcutModal
+          v-model:show="showShortcutModal"
+          @close="closeKeyShortcutModal"
+          @clickaway="closeKeyShortcutModal"
+        />
       </template>
-      <AddAccountModal
-        :show="showCreateAccountModal"
-        @close-account-create-modal="closeCreateAccountModal"
-      />
-      <WootKeyShortcutModal
-        v-model:show="showShortcutModal"
-        @close="closeKeyShortcutModal"
-        @clickaway="closeKeyShortcutModal"
-      />
     </main>
   </div>
 </template>

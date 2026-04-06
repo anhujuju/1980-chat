@@ -1,11 +1,12 @@
 <script setup>
-import { computed, ref, useAttrs } from 'vue';
+import { computed, ref, useAttrs, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { useAlert } from 'dashboard/composables';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
+// import sipPhoneManager from 'dashboard/helper/sipPhoneManager'; // Ya no necesario, usamos VoiceCallModals
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
@@ -62,6 +63,24 @@ const navigateToConversation = conversationId => {
 const startCall = async inboxId => {
   if (isInitiatingCall.value) return;
 
+  const inbox = voiceInboxes.value.find(i => i.id === inboxId);
+  
+  // Si es sip_generic, usar los modales de llamada
+  if (inbox?.provider === 'sip_generic') {
+    try {
+      if (window.voiceCallModals) {
+        window.voiceCallModals.makeCall(props.phone);
+        useAlert(t('CONTACT_PANEL.CALL_INITIATED'));
+      } else {
+        useAlert('Voice system not initialized');
+      }
+    } catch (error) {
+      useAlert(error?.message || t('CONTACT_PANEL.CALL_FAILED'));
+    }
+    return;
+  }
+
+  // Para otros proveedores (Wazo, 3CX, Twilio), usar API backend
   try {
     const response = await store.dispatch('contacts/initiateCall', {
       contactId: props.contactId,
@@ -88,6 +107,8 @@ const onPickInbox = async inbox => {
   dialogRef.value?.close();
   await startCall(inbox.id);
 };
+
+// La inicializaci+¦n SIP ahora se maneja globalmente por VoiceSIPInit
 </script>
 
 <template>
