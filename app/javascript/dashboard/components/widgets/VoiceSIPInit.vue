@@ -9,6 +9,10 @@ import voiceSIPClient from 'dashboard/helper/VoiceSIPClient';
 export default {
   name: 'VoiceSIPInit',
   setup() {
+    // Exponer globalmente
+    window.voiceSIPClient = voiceSIPClient;
+    console.log('[VoiceSIPInit] voiceSIPClient expuesto globalmente');
+
     onMounted(async () => {
       try {
         console.log('[VoiceSIPInit] Obteniendo configuración Voice...');

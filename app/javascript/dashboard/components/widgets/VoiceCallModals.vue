@@ -311,16 +311,17 @@ export default {
       });
     };
 
+    // Exponer método makeCall globalmente (inmediatamente)
+    window.voiceCallModals = {
+      makeCall,
+    };
+    console.log('[VoiceCallModals] window.voiceCallModals expuesto globalmente');
+
     // Escuchar evento de llamada entrante global
     onMounted(() => {
       window.addEventListener('voice:incomingCall', (e) => {
         handleIncomingCall(e.detail.session);
       });
-
-      // Exponer método makeCall globalmente
-      window.voiceCallModals = {
-        makeCall,
-      };
     });
 
     onBeforeUnmount(() => {
