@@ -25,14 +25,14 @@ class Channel::Whatsapp < ApplicationRecord
   EDITABLE_ATTRS = [:phone_number, :provider, { provider_config: {} }].freeze
 
   # default at the moment is 360dialog lets change later.
-  PROVIDERS = %w[default whatsapp_cloud].freeze
+  PROVIDERS = %w[default whatsapp_cloud gupshup].freeze
   before_validation :ensure_webhook_verify_token
 
   validates :provider, inclusion: { in: PROVIDERS }
   validates :phone_number, presence: true, uniqueness: true
   validate :validate_provider_config
 
-  after_create :sync_templates
+  after_create :sync_templates, :setup_webhooks
   before_destroy :teardown_webhooks
 
   def name
@@ -40,8 +40,11 @@ class Channel::Whatsapp < ApplicationRecord
   end
 
   def provider_service
-    if provider == 'whatsapp_cloud'
+    case provider
+    when 'whatsapp_cloud'
       Whatsapp::Providers::WhatsappCloudService.new(whatsapp_channel: self)
+    when 'gupshup'
+      Whatsapp::Providers::WhatsappGupshupService.new(whatsapp_channel: self)
     else
       Whatsapp::Providers::Whatsapp360DialogService.new(whatsapp_channel: self)
     end
@@ -69,7 +72,7 @@ class Channel::Whatsapp < ApplicationRecord
   private
 
   def ensure_webhook_verify_token
-    provider_config['webhook_verify_token'] ||= SecureRandom.hex(16) if provider == 'whatsapp_cloud'
+    provider_config['webhook_verify_token'] ||= SecureRandom.hex(16) if %w[whatsapp_cloud gupshup].include?(provider)
   end
 
   def validate_provider_config
@@ -77,13 +80,23 @@ class Channel::Whatsapp < ApplicationRecord
   end
 
   def perform_webhook_setup
-    business_account_id = provider_config['business_account_id']
-    api_key = provider_config['api_key']
+    case provider
+    when 'whatsapp_cloud'
+      business_account_id = provider_config['business_account_id']
+      api_key = provider_config['api_key']
 
-    Whatsapp::WebhookSetupService.new(self, business_account_id, api_key).perform
+      Whatsapp::WebhookSetupService.new(self, business_account_id, api_key).perform
+    when 'gupshup'
+      Whatsapp::GupshupWebhookSetupService.new(self).perform
+    end
   end
 
   def teardown_webhooks
-    Whatsapp::WebhookTeardownService.new(self).perform
+    case provider
+    when 'whatsapp_cloud'
+      Whatsapp::WebhookTeardownService.new(self).perform
+    when 'gupshup'
+      Whatsapp::GupshupWebhookTeardownService.new(self).perform
+    end
   end
 end

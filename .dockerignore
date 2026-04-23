@@ -10,6 +10,9 @@ public/system
 tmp
 .codeclimate.yml
 public/packs
+public/vite
+public/vite-dev
+.vite
 node_modules
 vendor/bundle
 .DS_Store

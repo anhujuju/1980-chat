@@ -12,6 +12,8 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
     case channel.provider
     when 'whatsapp_cloud'
       Whatsapp::IncomingMessageWhatsappCloudService.new(inbox: channel.inbox, params: params).perform
+    when 'gupshup'
+      Whatsapp::IncomingMessageGupshupService.new(inbox: channel.inbox, params: params).perform
     else
       Whatsapp::IncomingMessageService.new(inbox: channel.inbox, params: params).perform
     end
@@ -34,12 +36,22 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
   end
 
   def find_channel_from_whatsapp_business_payload(params)
+    # Gupshup V3 sends gs_app_id alongside object: whatsapp_business_account
+    return get_channel_from_gupshup_payload(params) if params[:object] == 'whatsapp_business_account' && params[:gs_app_id].present?
+
     # for the case where facebook cloud api support multiple numbers for a single app
     # https://github.com/chatwoot/chatwoot/issues/4712#issuecomment-1173838350
-    # we will give priority to the phone_number in the payload
     return get_channel_from_wb_payload(params) if params[:object] == 'whatsapp_business_account'
 
     find_channel_by_url_param(params)
+  end
+
+  def get_channel_from_gupshup_payload(wb_params)
+    gs_app_id = wb_params[:gs_app_id]
+    phone_number = "+#{wb_params[:entry].first[:changes].first.dig(:value, :metadata, :display_phone_number)}"
+
+    Channel::Whatsapp.find_by(provider: 'gupshup', phone_number: phone_number) ||
+      Channel::Whatsapp.where(provider: 'gupshup').find { |ch| ch.provider_config['app_id'] == gs_app_id }
   end
 
   def get_channel_from_wb_payload(wb_params)

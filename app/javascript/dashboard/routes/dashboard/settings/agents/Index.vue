@@ -1,6 +1,6 @@
 <script setup>
 import { useAlert } from 'dashboard/composables';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -41,9 +41,31 @@ const uiFlags = computed(() => getters['agents/getUIFlags'].value);
 const currentUserId = computed(() => getters.getCurrentUserID.value);
 const customRoles = useMapGetter('customRole/getCustomRoles');
 
+// SIP del agente actual (para habilitar botones de llamada)
+const sipRegistered = ref(false);
+const onSipReg   = () => { sipRegistered.value = true; };
+const onSipUnreg = () => { sipRegistered.value = false; };
+
+const callAgent = agent => {
+  if (!agent.phone_number) return;
+  if (!sipRegistered.value || !window.voiceCallModals) {
+    useAlert('Conecta tu teléfono SIP primero desde el menú de perfil');
+    return;
+  }
+  window.voiceCallModals.makeCall(agent.phone_number);
+};
+
 onMounted(() => {
   store.dispatch('agents/get');
   store.dispatch('customRole/getCustomRole');
+  if (window.voiceSIPClient && window.voiceSIPClient.isRegistered) sipRegistered.value = true;
+  window.addEventListener('sip:registered',   onSipReg);
+  window.addEventListener('sip:unregistered', onSipUnreg);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('sip:registered',   onSipReg);
+  window.removeEventListener('sip:unregistered', onSipUnreg);
 });
 
 const findCustomRole = agent =>
@@ -51,6 +73,7 @@ const findCustomRole = agent =>
 
 const getAgentRoleName = agent => {
   if (!agent.custom_role_id) {
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
     return t(`AGENT_MGMT.AGENT_TYPES.${agent.role.toUpperCase()}`);
   }
   const customRole = findCustomRole(agent);
@@ -206,6 +229,7 @@ const confirmDeletion = () => {
                         class="font-normal"
                       >
                         {{
+                          // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
                           $t(
                             `CUSTOM_ROLE.PERMISSIONS.${permission.toUpperCase()}`
                           )
@@ -226,6 +250,18 @@ const confirmDeletion = () => {
             </td>
             <td class="py-4">
               <div class="flex justify-end gap-1">
+                <!-- Botón llamada interna SIP: siempre visible para otros agentes -->
+                <Button
+                  v-if="agent.id !== currentUserId"
+                  v-tooltip.top="agent.phone_number ? ('Llamar: ' + agent.phone_number) : 'Sin número SIP configurado'"
+                  icon="i-ri-phone-fill"
+                  xs
+                  faded
+                  :slate="!!agent.phone_number"
+                  :disabled="!agent.phone_number"
+                  :class="agent.phone_number ? '' : 'opacity-40 cursor-not-allowed'"
+                  @click="callAgent(agent)"
+                />
                 <Button
                   v-if="showEditAction(agent)"
                   v-tooltip.top="$t('AGENT_MGMT.EDIT.BUTTON_TEXT')"

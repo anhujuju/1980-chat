@@ -37,6 +37,9 @@ const plugins = [vue(vueOptions)];
 
 export default defineConfig({
   plugins: plugins,
+  root: isLibraryMode ? undefined : path.resolve(__dirname, 'app/javascript'),
+  base: isLibraryMode ? undefined : '/vite/',
+  publicDir: false,
   css: {
     preprocessorOptions: {
       scss: {
@@ -51,6 +54,9 @@ export default defineConfig({
     },
   },
   build: {
+    outDir: isLibraryMode ? path.resolve(__dirname, 'dist') : path.resolve(__dirname, 'public/vite'),
+    emptyOutDir: true,
+    manifest: !isLibraryMode,
     rollupOptions: {
       input: !isLibraryMode ? {
         dashboard: path.resolve(__dirname, './app/javascript/entrypoints/dashboard.js'),

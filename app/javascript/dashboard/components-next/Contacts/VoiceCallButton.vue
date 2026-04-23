@@ -1,4 +1,4 @@
-<script setup>
+ï»¿<script setup>
 import { computed, ref, useAttrs, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
@@ -6,7 +6,6 @@ import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { useAlert } from 'dashboard/composables';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
-// import sipPhoneManager from 'dashboard/helper/sipPhoneManager'; // Ya no necesario, usamos VoiceCallModals
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
@@ -40,11 +39,30 @@ const voiceInboxes = computed(() =>
 );
 const hasVoiceInboxes = computed(() => voiceInboxes.value.length > 0);
 
-// Unified behavior: hide when no phone
-const shouldRender = computed(() => hasVoiceInboxes.value && !!props.phone);
+// SIP registrado en este agente (reactivo via eventos)
+const sipRegistered = ref(false);
+const onSipRegistered   = () => { sipRegistered.value = true; };
+const onSipUnregistered = () => { sipRegistered.value = false; };
+
+onMounted(() => {
+  if (window.voiceSIPClient && window.voiceSIPClient.isRegistered) {
+    sipRegistered.value = true;
+  }
+  window.addEventListener('sip:registered',   onSipRegistered);
+  window.addEventListener('sip:unregistered', onSipUnregistered);
+});
+onUnmounted(() => {
+  window.removeEventListener('sip:registered',   onSipRegistered);
+  window.removeEventListener('sip:unregistered', onSipUnregistered);
+});
+
+// Mostrar si el agente tiene SIP activo O hay bandeja de voz, y el contacto tiene telefono
+const shouldRender = computed(() =>
+  (sipRegistered.value || hasVoiceInboxes.value) && !!props.phone
+);
 
 const isInitiatingCall = computed(() => {
-  return contactsUiFlags.value?.isInitiatingCall || false;
+  return contactsUiFlags.value && contactsUiFlags.value.isInitiatingCall || false;
 });
 
 const navigateToConversation = conversationId => {
@@ -64,9 +82,8 @@ const startCall = async inboxId => {
   if (isInitiatingCall.value) return;
 
   const inbox = voiceInboxes.value.find(i => i.id === inboxId);
-  
-  // Si es sip_generic, usar los modales de llamada
-  if (inbox?.provider === 'sip_generic') {
+
+  if (inbox && inbox.provider === 'sip_generic') {
     try {
       if (window.voiceCallModals) {
         window.voiceCallModals.makeCall(props.phone);
@@ -75,40 +92,49 @@ const startCall = async inboxId => {
         useAlert('Voice system not initialized');
       }
     } catch (error) {
-      useAlert(error?.message || t('CONTACT_PANEL.CALL_FAILED'));
+      useAlert(error && error.message || t('CONTACT_PANEL.CALL_FAILED'));
     }
     return;
   }
 
-  // Para otros proveedores (Wazo, 3CX, Twilio), usar API backend
   try {
     const response = await store.dispatch('contacts/initiateCall', {
       contactId: props.contactId,
       inboxId,
     });
     useAlert(t('CONTACT_PANEL.CALL_INITIATED'));
-    navigateToConversation(response?.conversation_id);
+    navigateToConversation(response && response.conversation_id);
   } catch (error) {
-    const apiError = error?.message;
+    const apiError = error && error.message;
     useAlert(apiError || t('CONTACT_PANEL.CALL_FAILED'));
   }
 };
 
 const onClick = async () => {
-  if (voiceInboxes.value.length > 1) {
-    dialogRef.value?.open();
+  // SIP registrado: llamar directamente sin necesidad de bandeja
+  if (sipRegistered.value && window.voiceCallModals) {
+    try {
+      window.voiceCallModals.makeCall(props.phone);
+    } catch (error) {
+      useAlert(error && error.message || t('CONTACT_PANEL.CALL_FAILED'));
+    }
     return;
   }
-  const [inbox] = voiceInboxes.value;
-  await startCall(inbox.id);
+  // Fallback: bandejas de voz legacy
+  if (voiceInboxes.value.length > 1) {
+    if (dialogRef.value) dialogRef.value.open();
+    return;
+  }
+  if (voiceInboxes.value.length === 1) {
+    const [inbox] = voiceInboxes.value;
+    await startCall(inbox.id);
+  }
 };
 
 const onPickInbox = async inbox => {
-  dialogRef.value?.close();
+  if (dialogRef.value) dialogRef.value.close();
   await startCall(inbox.id);
 };
-
-// La inicializaci+¦n SIP ahora se maneja globalmente por VoiceSIPInit
 </script>
 
 <template>
