@@ -9,28 +9,25 @@ class VoiceSIPClient {
     this.currentSession = null;
     this.isRegistered = false;
     this.config = null;
-    this.userInfo = {};
   }
 
-  // Inicializar con configuracion del Voice Inbox
-  async initialize(voiceConfig, userInfo = {}) {
+  // Inicializar con configuración del Voice Inbox
+  async initialize(voiceConfig) {
     if (!voiceConfig || voiceConfig.provider !== 'sip_generic') {
+      console.log('[SIP] No hay Voice Inbox SIP Generic configurado');
       return false;
     }
 
-    // Parar UA anterior si existe
-    if (this.ua) {
-      try { this.ua.stop(); } catch { /* ua stop failed */ }
-      this.ua = null;
-    }
-
     this.config = voiceConfig.provider_config;
-    this.userInfo = userInfo;
+
+    console.log('[SIP] Iniciando conexión SIP WebRTC...');
+    console.log(`[SIP] Usuario: ${this.config.sip_uri}`);
+    console.log(`[SIP] Servidor WebSocket: ${this.config.websocket_server}`);
 
     try {
       // Configurar JsSIP
       const socket = new JsSIP.WebSocketInterface(this.config.websocket_server);
-
+      
       const configuration = {
         sockets: [socket],
         uri: this.config.sip_uri,
@@ -50,45 +47,53 @@ class VoiceSIPClient {
       this.ua.start();
 
       return true;
-    } catch { /* sip init failed */ }
-    return false;
+    } catch (error) {
+      console.error('[SIP] ❌ Error al inicializar:', error);
+      return false;
+    }
   }
 
   setupEventListeners() {
-    // Conexion WebSocket
+    // Conexión WebSocket
     this.ua.on('connected', () => {
-      this.isRegistered = false;
+      console.log('[SIP] ✅ WebSocket conectado');
     });
 
     this.ua.on('disconnected', () => {
+      console.warn('[SIP] ⚠️ WebSocket desconectado');
       this.isRegistered = false;
     });
 
     // Registro SIP
     this.ua.on('registered', () => {
       this.isRegistered = true;
-      window.dispatchEvent(new CustomEvent('sip:registered', {
-        detail: { uri: this.config.sip_uri, userInfo: this.userInfo }
+      console.log(`[SIP] ✅ Registro exitoso para ${this.config.sip_uri}`);
+      console.log('[SIP] 🎯 Listo para realizar y recibir llamadas');
+      
+      // Emitir evento global
+      window.dispatchEvent(new CustomEvent('sip:registered', { 
+        detail: { uri: this.config.sip_uri } 
       }));
     });
 
     this.ua.on('unregistered', () => {
       this.isRegistered = false;
-      window.dispatchEvent(new CustomEvent('sip:unregistered', {
-        detail: { userInfo: this.userInfo }
-      }));
+      console.log('[SIP] ⚠️ SIP no registrado');
     });
 
     this.ua.on('registrationFailed', (e) => {
       this.isRegistered = false;
-
+      console.error('[SIP] ❌ Error de registro SIP');
+      console.error(`[SIP] Causa: ${e.cause}`);
+      console.error(`[SIP] Respuesta: ${e.response?.status_code} ${e.response?.reason_phrase}`);
+      
       // Emitir evento de error
-      window.dispatchEvent(new CustomEvent('sip:registrationFailed', {
-        detail: {
+      window.dispatchEvent(new CustomEvent('sip:registrationFailed', { 
+        detail: { 
           cause: e.cause,
           status: e.response?.status_code,
           reason: e.response?.reason_phrase
-        }
+        } 
       }));
     });
 
@@ -97,6 +102,7 @@ class VoiceSIPClient {
       const session = e.session;
 
       if (session.direction === 'incoming') {
+        console.log('[SIP] 📞 Llamada entrante de:', session.remote_identity.uri.user);
         this.handleIncomingCall(session);
       }
     });
@@ -105,21 +111,26 @@ class VoiceSIPClient {
   // Realizar llamada
   makeCall(phoneNumber) {
     if (!this.isRegistered) {
+      console.error('[SIP] ❌ No se puede llamar: SIP no registrado');
       return null;
     }
 
+    console.log(`[SIP] 📞 Iniciando llamada a: ${phoneNumber}`);
+
     const eventHandlers = {
       progress: () => {
-        // call in progress
+        console.log('[SIP] 📞 Llamada en progreso...');
       },
-      failed: () => {
+      failed: (e) => {
+        console.error('[SIP] ❌ Llamada falló:', e.cause);
         this.currentSession = null;
       },
       ended: () => {
+        console.log('[SIP] ✅ Llamada finalizada');
         this.currentSession = null;
       },
       confirmed: () => {
-        // call confirmed
+        console.log('[SIP] ✅ Llamada conectada');
       },
     };
 
@@ -135,34 +146,40 @@ class VoiceSIPClient {
 
     try {
       this.currentSession = this.ua.call(phoneNumber, options);
+      console.log('[SIP] 🎯 Sesión de llamada iniciada');
       return this.currentSession;
-    } catch { /* call failed */ }
-    return null;
+    } catch (error) {
+      console.error('[SIP] ❌ Error al iniciar llamada:', error);
+      return null;
+    }
   }
 
   // Colgar llamada actual
   hangup() {
     if (this.currentSession) {
+      console.log('[SIP] 📴 Colgando llamada...');
       this.currentSession.terminate();
       this.currentSession = null;
     }
   }
 
   // Manejar llamada entrante
-  // eslint-disable-next-line class-methods-use-this
   handleIncomingCall(session) {
+    console.log('[SIP] 📞 Emitiendo evento de llamada entrante');
+    
     // Emitir evento global para que los modales lo capturen
-    window.dispatchEvent(new CustomEvent('voice:incomingCall', {
-      detail: {
+    window.dispatchEvent(new CustomEvent('voice:incomingCall', { 
+      detail: { 
         session,
-        from: session.remote_identity.uri.user
-      }
+        from: session.remote_identity.uri.user 
+      } 
     }));
   }
 
   // Desconectar
   disconnect() {
     if (this.ua) {
+      console.log('[SIP] 🔌 Desconectando SIP...');
       this.ua.stop();
       this.isRegistered = false;
     }

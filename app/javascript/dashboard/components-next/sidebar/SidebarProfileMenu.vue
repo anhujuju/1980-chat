@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from 'vue';
+import { computed } from 'vue';
 import Auth from 'dashboard/api/auth';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
@@ -12,7 +12,6 @@ import {
   DropdownBody,
   DropdownSeparator,
   DropdownItem,
-  DropdownSection,
 } from 'next/dropdown-menu/base';
 import CustomBrandPolicyWrapper from '../../components/CustomBrandPolicyWrapper.vue';
 
@@ -31,61 +30,6 @@ const globalConfig = useMapGetter('globalConfig/get');
 const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
-
-// --- Estado SIP ---
-const sipRegistered = ref(false);
-const sipConfigured = ref(false);
-const sipExtension  = ref('');
-
-const sipStatusLabel = computed(() => {
-  if (sipRegistered.value)  return `SIP · ${sipExtension.value}`;
-  if (sipConfigured.value)  return 'SIP · conectando…';
-  return 'Configurar teléfono SIP';
-});
-
-const sipDotClass = computed(() => {
-  if (sipRegistered.value) return 'bg-n-teal-9';
-  if (sipConfigured.value) return 'bg-n-amber-9';
-  return 'bg-n-slate-7';
-});
-
-const onSipRegistered = e => {
-  sipRegistered.value = true;
-  sipConfigured.value = true;
-  sipExtension.value  = e.detail?.userInfo?.extension || sipExtension.value;
-};
-const onSipUnregistered   = () => { sipRegistered.value = false; };
-const onSipNotConfigured  = () => { sipRegistered.value = false; sipConfigured.value = false; };
-
-const openSipConfig = () => {
-  window.dispatchEvent(new CustomEvent('voice:openSipConfig'));
-};
-
-onMounted(() => {
-  try {
-    const cu  = currentUser.value;
-    const aid = accountId.value;
-    if (cu?.id && aid) {
-      const stored = JSON.parse(localStorage.getItem(`vc_sip_${aid}_${cu.id}`) || 'null');
-      if (stored?.extension && stored?.password) {
-        sipConfigured.value = true;
-        sipExtension.value  = stored.extension;
-      }
-    }
-  } catch {
-    // no action needed
-  }
-  if (window.voiceSIPClient?.isRegistered) sipRegistered.value = true;
-  window.addEventListener('sip:registered',        onSipRegistered);
-  window.addEventListener('sip:unregistered',      onSipUnregistered);
-  window.addEventListener('voice:sipNotConfigured', onSipNotConfigured);
-});
-
-onUnmounted(() => {
-  window.removeEventListener('sip:registered',        onSipRegistered);
-  window.removeEventListener('sip:unregistered',      onSipUnregistered);
-  window.removeEventListener('voice:sipNotConfigured', onSipNotConfigured);
-});
 
 const showChatSupport = computed(() => {
   return (
@@ -183,20 +127,14 @@ const allowedMenuItems = computed(() => {
         :class="{ 'bg-n-alpha-1': isOpen }"
         @click="toggle"
       >
-        <div class="relative flex-shrink-0">
-          <Avatar
-            :size="32"
-            :name="currentUser.available_name"
-            :src="currentUser.avatar_url"
-            :status="currentUserAvailability"
-            rounded-full
-          />
-          <!-- Indicador SIP (punto pequeño sobre el avatar) -->
-          <span
-            class="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-n-solid-2"
-            :class="sipDotClass"
-          />
-        </div>
+        <Avatar
+          :size="32"
+          :name="currentUser.available_name"
+          :src="currentUser.avatar_url"
+          :status="currentUserAvailability"
+          class="flex-shrink-0"
+          rounded-full
+        />
         <div class="min-w-0">
           <div class="text-sm font-medium leading-4 truncate text-n-slate-12">
             {{ currentUser.available_name }}
@@ -209,21 +147,6 @@ const allowedMenuItems = computed(() => {
     </template>
     <DropdownBody class="bottom-12 z-50 mb-2 w-80 ltr:left-0 rtl:right-0">
       <SidebarProfileMenuStatus />
-      <DropdownSeparator />
-      <!-- Elemento SIP -->
-      <DropdownSection>
-        <button
-          type="button"
-          class="flex items-center w-full gap-2.5 px-3 py-2 rounded-lg text-sm cursor-pointer text-left hover:bg-n-alpha-2"
-          @click="openSipConfig"
-        >
-          <span class="size-2 rounded-full flex-shrink-0" :class="sipDotClass" />
-          <span class="flex-1 truncate" :class="sipRegistered ? 'text-n-teal-11 font-medium' : 'text-n-slate-11'">
-            {{ sipStatusLabel }}
-          </span>
-          <span class="i-lucide-settings size-3.5 text-n-slate-9 flex-shrink-0" />
-        </button>
-      </DropdownSection>
       <DropdownSeparator />
       <template v-for="item in allowedMenuItems" :key="item.label">
         <CustomBrandPolicyWrapper
