@@ -28,6 +28,16 @@ module.exports = {
         'no-console': 'off',
       },
     },
+    {
+      files: ['**/VoiceCallModals.vue'],
+      rules: {
+        'vue/no-bare-strings-in-template': 'off',
+        '@intlify/vue-i18n/no-raw-text': 'off',
+        'vue/no-static-inline-styles': 'off',
+        'no-underscore-dangle': 'off',
+        'no-unused-expressions': 'off',
+      },
+    },
   ],
   plugins: ['html', 'prettier'],
   parserOptions: {

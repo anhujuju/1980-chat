@@ -18,7 +18,7 @@ and build it separately using Vite itself, toggled by an ENV variable.
 
 We need to edit the `asset:precompile` rake task to include the SDK in the precompile list.
 */
-import { defineConfig } from 'vite';
+import { defineConfig, Plugin } from 'vite';
 import path from 'path';
 import vue from '@vitejs/plugin-vue';
 
@@ -33,9 +33,45 @@ const vueOptions = {
   },
 };
 
-const plugins = [vue(vueOptions)];
+// Vite 5.4's __vite__mapDeps stores asset paths without the base prefix.
+// This plugin rewrites the return expression to prepend the base path,
+// fixing 404s for dynamically imported chunks and CSS in production.
+function viteMapDepsBasePlugin(basePath: string): Plugin {
+  return {
+    name: 'vite-map-deps-base',
+    async closeBundle() {
+      const fs = await import('fs');
+      const path = await import('path');
+      const outDir = path.resolve(__dirname, 'public/vite/assets');
+      try {
+        const files = fs.readdirSync(outDir);
+        let fixed = 0;
+        for (const file of files) {
+          if (!file.endsWith('.js')) continue;
+          const filePath = path.join(outDir, file);
+          let code = fs.readFileSync(filePath, 'utf8');
+          if (code.includes('=>i.map(i=>d[i])')) {
+            code = code.replace(
+              /=>i\.map\(i=>d\[i\]\)/g,
+              `=>i.map(i=>"${basePath}"+d[i])`
+            );
+            fs.writeFileSync(filePath, code, 'utf8');
+            fixed++;
+            console.log(`[vite-map-deps-base] Fixed __vite__mapDeps in ${file}`);
+          }
+        }
+        console.log(`[vite-map-deps-base] Fixed ${fixed} files`);
+      } catch (e: any) {
+        console.log(`[vite-map-deps-base] Error: ${e.message}`);
+      }
+    },
+  };
+}
+
+const plugins = [vue(vueOptions), ...(!isLibraryMode ? [viteMapDepsBasePlugin('/vite/')] : [])];
 
 export default defineConfig({
+  base: isLibraryMode ? undefined : '/vite/',
   plugins: plugins,
   css: {
     preprocessorOptions: {
@@ -51,6 +87,9 @@ export default defineConfig({
     },
   },
   build: {
+    outDir: isLibraryMode ? 'public/packs' : 'public/vite',
+    emptyOutDir: true,
+    manifest: true,
     rollupOptions: {
       input: !isLibraryMode ? {
         dashboard: path.resolve(__dirname, './app/javascript/entrypoints/dashboard.js'),

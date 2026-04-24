@@ -10,18 +10,67 @@ class Whatsapp::GupshupPartnerApiClient
     response.success?
   end
 
-  def subscribe_webhook(app_id, callback_url, verify_token)
+  # Set Subscription API v3: subscribe to receive WhatsApp events in v3 (Meta passthrough) format
+  # https://partner-docs.gupshup.io/reference/setsubscription-api-v3
+  def subscribe_webhook(app_id, callback_url, _verify_token = nil)
+    # Step 1: Set the callback URL via the Callback API
+    callback_response = set_callback(app_id, callback_url)
+    unless callback_response.success?
+      Rails.logger.error "[GUPSHUP] set_callback failed: #{callback_response.code} #{callback_response.body}"
+    end
+
+    # Step 2: Subscribe to v3 event format
     response = HTTParty.post(
       "#{api_base_path}/partner/app/#{app_id}/subscription",
       headers: { 'Authorization' => api_key, 'Content-Type' => 'application/x-www-form-urlencoded' },
       body: URI.encode_www_form(
         url: callback_url,
-        modes: 'webhook',
+        modes: 'MESSAGE',
         tag: 'chatwoot',
-        verify_token: verify_token,
-        version: 3
+        version: 3,
+        showOnUI: true
       )
     )
+
+    unless response.success?
+      Rails.logger.error "[GUPSHUP] subscribe_webhook failed: #{response.code} #{response.body}"
+    end
+
+    # Step 3: Enable inbound message events on the callback
+    set_callback_modes(app_id)
+
+    response.success?
+  end
+
+  # Set Callback API: configure the callback URL for the app
+  # https://partner-docs.gupshup.io/reference/put_partner-app-appid-callback
+  def set_callback(app_id, callback_url)
+    HTTParty.put(
+      "#{api_base_path}/partner/app/#{app_id}/callback",
+      headers: { 'Authorization' => api_key, 'Content-Type' => 'application/x-www-form-urlencoded' },
+      body: URI.encode_www_form(
+        url: callback_url,
+        directForwarding: true,
+        notifyWithPhone: true
+      )
+    )
+  end
+
+  # Update Inbound Events API: select which events to receive on the callback URL
+  # https://partner-docs.gupshup.io/reference/put_partner-app-appid-callback-mode
+  def set_callback_modes(app_id)
+    response = HTTParty.put(
+      "#{api_base_path}/partner/app/#{app_id}/callback/mode",
+      headers: { 'Authorization' => api_key, 'Content-Type' => 'application/x-www-form-urlencoded' },
+      body: URI.encode_www_form(
+        modes: 'DELIVERED,READ,SENT,DELETED,OTHERS,TEMPLATE,ACCOUNT'
+      )
+    )
+
+    unless response.success?
+      Rails.logger.error "[GUPSHUP] set_callback_modes failed: #{response.code} #{response.body}"
+    end
+
     response.success?
   end
 
@@ -56,8 +105,6 @@ class Whatsapp::GupshupPartnerApiClient
   def parse_templates(response_body)
     return [] if response_body.blank?
 
-    # Gupshup v3 template response format may differ from Meta Cloud API
-    # Normalize to the format expected by Chatwoot
     templates = response_body.dig('templates') || response_body.dig('data') || []
     templates.map do |template|
       {

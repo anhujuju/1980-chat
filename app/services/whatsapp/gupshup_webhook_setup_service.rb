@@ -2,8 +2,19 @@ class Whatsapp::GupshupWebhookSetupService
   pattr_initialize [:channel!]
 
   def perform
+    raise 'Missing app_id' if app_id.blank?
+    raise 'Missing api_key' if api_key.blank?
+
     client = Whatsapp::GupshupPartnerApiClient.new(api_key)
-    client.subscribe_webhook(app_id, callback_url, verify_token)
+    result = client.subscribe_webhook(app_id, callback_url, verify_token)
+
+    unless result
+      Rails.logger.error "[WHATSAPP-GUPSHUP] Webhook subscription failed for app #{app_id}, callback: #{callback_url}"
+      raise 'Gupshup webhook subscription failed'
+    end
+
+    Rails.logger.info "[WHATSAPP-GUPSHUP] Webhook setup successful for app #{app_id}, callback: #{callback_url}"
+    result
   rescue StandardError => e
     Rails.logger.error "[WHATSAPP-GUPSHUP] Webhook setup failed: #{e.message}"
     raise e
