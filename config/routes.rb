@@ -266,6 +266,9 @@ Rails.application.routes.draw do
 
           namespace :whatsapp do
             resource :authorization, only: [:create]
+            resources :templates, only: [:index, :create, :update, :destroy] do
+              post :sync, on: :collection
+            end
           end
 
           resources :webhooks, only: [:index, :create, :update, :destroy]

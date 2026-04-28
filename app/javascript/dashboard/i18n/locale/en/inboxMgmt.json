@@ -626,7 +626,8 @@
       "WIDGET_BUILDER": "Widget Builder",
       "BOT_CONFIGURATION": "Bot Configuration",
       "ACCOUNT_HEALTH": "Account Health",
-      "CSAT": "CSAT"
+      "CSAT": "CSAT",
+      "WHATSAPP_TEMPLATES": "WhatsApp Templates"
     },
     "ACCOUNT_HEALTH": {
       "TITLE": "Manage your WhatsApp account",

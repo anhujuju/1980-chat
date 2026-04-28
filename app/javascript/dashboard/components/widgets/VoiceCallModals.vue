@@ -412,7 +412,11 @@ export default {
 
     const _openSipConfigHandler    = ()  => openSipConfig();
     const _incomingCallHandler     = (e) => handleIncomingCall(e.detail.session);
-    const _sipNotConfiguredHandler  = ()  => { sipConfigured.value = false; sipRegistered.value = false; };
+    const _sipNotConfiguredHandler  = ()  => {
+      sipConfigured.value = false;
+      sipRegistered.value = false;
+      openSipConfig();
+    };
     const _sipRegisteredHandler     = (e) => {
       sipRegistered.value = true;
       sipConfigured.value = true;
@@ -624,6 +628,24 @@ export default {
           </button>
         </div>
       </div>
+    </div>
+  </Teleport>
+
+  <!-- Indicador SIP persistente — siempre visible -->
+  <Teleport to="body">
+    <div
+      class="vc-sip-pill"
+      :class="[
+        sipRegistered && 'vc-sip-pill--ok',
+        sipConfigured && !sipRegistered && 'vc-sip-pill--pending',
+      ]"
+      title="Configurar teléfono SIP"
+      @click="openSipConfig"
+    >
+      <span class="vc-sip-pill-dot" />
+      <span v-if="sipRegistered">SIP {{ sipCurrentExt }}</span>
+      <span v-else-if="sipConfigured">Conectando...</span>
+      <span v-else>Conectar SIP</span>
     </div>
   </Teleport>
 

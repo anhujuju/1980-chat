@@ -1,0 +1,808 @@
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import { useStore } from 'vuex';
+import { useAlert } from 'dashboard/composables';
+import whatsappChannel from 'dashboard/api/channel/whatsappChannel';
+import SettingsSection from 'dashboard/components/SettingsSection.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
+
+const props = defineProps({
+  inbox: { type: Object, default: () => ({}) },
+});
+
+const store = useStore();
+
+const templates = ref([]);
+const isLoading = ref(false);
+const isSyncing = ref(false);
+const showCreateForm = ref(false);
+const editingTemplate = ref(null);
+const searchQuery = ref('');
+const categoryFilter = ref('all');
+const showDeleteConfirm = ref(false);
+const deleteTarget = ref(null);
+
+// Create form fields
+const form = ref({
+  elementName: '',
+  languageCode: 'es',
+  category: 'UTILITY',
+  templateType: 'TEXT',
+  content: '',
+  example: '',
+  enableSample: true,
+  header: '',
+  footer: '',
+  vertical: '',
+  exampleHeader: '',
+  mediaUrl: '',
+});
+
+// Buttons
+const buttons = ref([]);
+
+const LANGUAGE_OPTIONS = [
+  { value: 'es', label: 'Español' },
+  { value: 'en', label: 'English' },
+  { value: 'pt', label: 'Português' },
+  { value: 'fr', label: 'Français' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'it', label: 'Italiano' },
+];
+
+const CATEGORY_OPTIONS = [
+  { value: 'UTILITY', label: 'Utilidad' },
+  { value: 'MARKETING', label: 'Marketing' },
+  { value: 'AUTHENTICATION', label: 'Autenticación' },
+];
+
+const BUTTON_TYPE_OPTIONS = [
+  { value: 'QUICK_REPLY', label: 'Respuesta rápida' },
+  { value: 'URL', label: 'Enlace URL' },
+  { value: 'PHONE_NUMBER', label: 'Teléfono' },
+  { value: 'COPY_CODE', label: 'Copiar código' },
+];
+
+const showMediaUrlField = computed(() =>
+  ['IMAGE', 'VIDEO', 'DOCUMENT'].includes(form.value.templateType)
+);
+
+const showHeaderTextField = computed(() => !showMediaUrlField.value);
+
+const filteredTemplates = computed(() => {
+  let result = templates.value;
+  if (searchQuery.value) {
+    const query = searchQuery.value.toLowerCase();
+    result = result.filter(t =>
+      (t.name || t.elementName || '').toLowerCase().includes(query)
+    );
+  }
+  if (categoryFilter.value !== 'all') {
+    result = result.filter(t => t.category === categoryFilter.value);
+  }
+  return result;
+});
+
+// Helper functions (declared before usage to satisfy no-use-before-define)
+function getBodyText(template) {
+  const body = (template.components || []).find(c => c.type === 'BODY');
+  return body?.text || template.bodyText || '';
+}
+
+function getHeaderText(template) {
+  const header = (template.components || []).find(c => c.type === 'HEADER');
+  return header?.text || '';
+}
+
+function getFooterText(template) {
+  const footer = (template.components || []).find(c => c.type === 'FOOTER');
+  return footer?.text || '';
+}
+
+function getHeaderExample(template) {
+  const header = (template.components || []).find(c => c.type === 'HEADER');
+  if (header?.example?.header_handle)
+    return header.example.header_handle.join(', ');
+  return '';
+}
+
+function getButtons(template) {
+  const buttonsComp = (template.components || []).find(
+    c => c.type === 'BUTTONS'
+  );
+  if (!buttonsComp?.buttons) return [];
+  return buttonsComp.buttons.map(btn => ({
+    type: btn.type || 'QUICK_REPLY',
+    text: btn.text || '',
+    url: btn.url || '',
+    phone_number: btn.phone_number || '',
+    example: Array.isArray(btn.example)
+      ? btn.example[0] || ''
+      : btn.example || '',
+  }));
+}
+
+const statusColor = status => {
+  const s = (status || '').toUpperCase();
+  if (s === 'APPROVED' || s === 'GREEN')
+    return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+  if (s === 'PENDING' || s === 'SUBMITTED')
+    return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+  if (s === 'REJECTED')
+    return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
+  return 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300';
+};
+
+const statusLabel = status => {
+  const s = (status || '').toUpperCase();
+  if (s === 'APPROVED' || s === 'GREEN') return 'Aprobada';
+  if (s === 'PENDING') return 'Pendiente';
+  if (s === 'SUBMITTED') return 'Enviada';
+  if (s === 'REJECTED') return 'Rechazada';
+  if (s === 'DEACTIVATED') return 'Desactivada';
+  return status || 'Desconocido';
+};
+
+async function loadTemplates() {
+  isLoading.value = true;
+  try {
+    const response = await whatsappChannel.getTemplates(props.inbox.id);
+    templates.value = response.data.templates || [];
+  } catch {
+    useAlert('Error al cargar plantillas');
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+async function syncTemplates() {
+  isSyncing.value = true;
+  try {
+    await whatsappChannel.syncTemplates(props.inbox.id);
+    useAlert(
+      'Sincronización iniciada. Las plantillas se actualizarán en unos segundos.'
+    );
+    // Refresh Vuex store so conversation picker sees updated templates
+    await store.dispatch('inboxes/get');
+    setTimeout(() => loadTemplates(), 3000);
+  } catch {
+    useAlert('Error al sincronizar plantillas');
+  } finally {
+    isSyncing.value = false;
+  }
+}
+
+function addButton() {
+  if (buttons.value.length >= 10) {
+    useAlert('Máximo 10 botones por plantilla');
+    return;
+  }
+  buttons.value.push({
+    type: 'QUICK_REPLY',
+    text: '',
+    url: '',
+    phone_number: '',
+    example: '',
+  });
+}
+
+function removeButton(index) {
+  buttons.value.splice(index, 1);
+}
+
+function resetForm() {
+  form.value = {
+    elementName: '',
+    languageCode: 'es',
+    category: 'UTILITY',
+    templateType: 'TEXT',
+    content: '',
+    example: '',
+    enableSample: true,
+    header: '',
+    footer: '',
+    vertical: '',
+    exampleHeader: '',
+    mediaUrl: '',
+  };
+  buttons.value = [];
+  showCreateForm.value = false;
+  editingTemplate.value = null;
+}
+
+function buildPayload() {
+  const payload = { ...form.value };
+
+  // Add buttons as JSON string if present
+  if (buttons.value.length > 0) {
+    const formattedButtons = buttons.value.map(btn => {
+      const button = { type: btn.type, text: btn.text };
+      if (btn.type === 'URL') {
+        button.url = btn.url;
+        if (btn.example) button.example = [btn.example];
+      } else if (btn.type === 'PHONE_NUMBER') {
+        button.phone_number = btn.phone_number;
+      } else if (btn.type === 'COPY_CODE') {
+        button.example = btn.example;
+      }
+      return button;
+    });
+    payload.buttons = JSON.stringify(formattedButtons);
+  }
+
+  // Remove empty optional fields
+  if (!payload.vertical) delete payload.vertical;
+  if (!payload.header) delete payload.header;
+  if (!payload.footer) delete payload.footer;
+  if (!payload.example) delete payload.example;
+  if (!payload.exampleHeader) delete payload.exampleHeader;
+  if (!payload.mediaUrl) delete payload.mediaUrl;
+
+  return payload;
+}
+
+async function createTemplate() {
+  try {
+    const payload = buildPayload();
+    await whatsappChannel.createTemplate(props.inbox.id, payload);
+    useAlert(
+      'Plantilla creada y enviada para aprobación. Aparecerá en conversaciones una vez aprobada por Meta.'
+    );
+    resetForm();
+    await loadTemplates();
+  } catch (error) {
+    const msg =
+      error?.response?.data?.error ||
+      error?.message ||
+      'Error al crear plantilla';
+    useAlert(msg);
+  }
+}
+
+async function updateTemplate() {
+  try {
+    const { id } = editingTemplate.value;
+    const payload = { ...form.value };
+
+    if (buttons.value.length > 0) {
+      const formattedButtons = buttons.value.map(btn => {
+        const button = { type: btn.type, text: btn.text };
+        if (btn.type === 'URL') {
+          button.url = btn.url;
+          if (btn.example) button.example = [btn.example];
+        } else if (btn.type === 'PHONE_NUMBER') {
+          button.phone_number = btn.phone_number;
+        } else if (btn.type === 'COPY_CODE') {
+          button.example = btn.example;
+        }
+        return button;
+      });
+      payload.buttons = JSON.stringify(formattedButtons);
+    }
+
+    await whatsappChannel.updateTemplate(props.inbox.id, id, payload);
+    useAlert('Plantilla actualizada exitosamente');
+    resetForm();
+    await loadTemplates();
+  } catch (error) {
+    const msg =
+      error?.response?.data?.error ||
+      error?.message ||
+      'Error al actualizar plantilla';
+    useAlert(msg);
+  }
+}
+
+function startEdit(template) {
+  editingTemplate.value = template;
+  form.value = {
+    elementName: template.elementName || template.name,
+    languageCode: template.languageCode || template.language || 'es',
+    category: template.category || 'UTILITY',
+    templateType: template.templateType || 'TEXT',
+    content: getBodyText(template) || '',
+    example: '',
+    enableSample: true,
+    header: getHeaderText(template) || '',
+    footer: getFooterText(template) || '',
+    vertical: template.vertical || '',
+    exampleHeader: getHeaderExample(template) || '',
+    mediaUrl: '',
+  };
+
+  // Parse existing buttons from components
+  buttons.value = getButtons(template);
+  showCreateForm.value = true;
+}
+
+function confirmDelete(template) {
+  deleteTarget.value = template;
+  showDeleteConfirm.value = true;
+}
+
+async function doDelete() {
+  const template = deleteTarget.value;
+  showDeleteConfirm.value = false;
+  deleteTarget.value = null;
+
+  try {
+    const elementName = template.elementName || template.name;
+    await whatsappChannel.deleteTemplate(
+      props.inbox.id,
+      template.id,
+      elementName
+    );
+    useAlert('Plantilla eliminada exitosamente');
+    await loadTemplates();
+  } catch (error) {
+    const msg =
+      error?.response?.data?.error ||
+      error?.message ||
+      'Error al eliminar plantilla';
+    useAlert(msg);
+  }
+}
+
+function cancelDelete() {
+  showDeleteConfirm.value = false;
+  deleteTarget.value = null;
+}
+
+onMounted(() => {
+  loadTemplates();
+});
+</script>
+
+<template>
+  <!-- eslint-disable vue/no-bare-strings-in-template -->
+  <!-- eslint-disable @intlify/vue-i18n/no-raw-text -->
+  <div>
+    <!-- Delete confirmation dialog -->
+    <div
+      v-if="showDeleteConfirm"
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+    >
+      <div
+        class="bg-white dark:bg-slate-800 rounded-lg p-6 max-w-md mx-4 shadow-xl"
+      >
+        <h3
+          class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2"
+        >
+          Confirmar eliminación
+        </h3>
+        <p class="text-slate-600 dark:text-slate-300 mb-4">
+          ¿Estás seguro de eliminar la plantilla
+          {{ deleteTarget?.elementName || deleteTarget?.name }}?
+        </p>
+        <div class="flex gap-2 justify-end">
+          <NextButton variant="secondary" @click="cancelDelete">
+            Cancelar
+          </NextButton>
+          <NextButton variant="danger" @click="doDelete">Eliminar</NextButton>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header with Sync -->
+    <SettingsSection
+      title="Plantillas de WhatsApp"
+      sub-title="Gestiona las plantillas de mensajes para tu canal de Gupshup. Las plantillas deben ser aprobadas por Meta antes de su uso."
+    >
+      <div class="flex gap-2 items-center mt-2">
+        <NextButton :disabled="isSyncing" @click="syncTemplates">
+          {{ isSyncing ? 'Sincronizando...' : 'Sincronizar plantillas' }}
+        </NextButton>
+        <NextButton
+          variant="primary"
+          @click="
+            resetForm();
+            showCreateForm = !showCreateForm;
+          "
+        >
+          {{ showCreateForm ? 'Cancelar' : 'Crear plantilla' }}
+        </NextButton>
+      </div>
+    </SettingsSection>
+
+    <!-- Create/Edit Form -->
+    <div
+      v-if="showCreateForm"
+      class="mx-8 mt-4 p-4 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700"
+    >
+      <h3
+        class="text-base font-semibold mb-4 text-slate-900 dark:text-slate-100"
+      >
+        {{ editingTemplate ? 'Editar plantilla' : 'Crear nueva plantilla' }}
+      </h3>
+
+      <!-- Basic fields -->
+      <div class="grid grid-cols-2 gap-4">
+        <div v-if="!editingTemplate">
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Nombre de la plantilla
+          </label>
+          <input
+            v-model="form.elementName"
+            type="text"
+            placeholder="order_confirmation"
+            class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+        </div>
+        <div v-if="!editingTemplate">
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Idioma
+          </label>
+          <select
+            v-model="form.languageCode"
+            class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          >
+            <option
+              v-for="lang in LANGUAGE_OPTIONS"
+              :key="lang.value"
+              :value="lang.value"
+            >
+              {{ lang.label }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Categoría
+          </label>
+          <select
+            v-model="form.category"
+            class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          >
+            <option
+              v-for="cat in CATEGORY_OPTIONS"
+              :key="cat.value"
+              :value="cat.value"
+            >
+              {{ cat.label }}
+            </option>
+          </select>
+        </div>
+        <div v-if="!editingTemplate">
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Tipo
+          </label>
+          <select
+            v-model="form.templateType"
+            class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          >
+            <option value="TEXT">Texto</option>
+            <option value="IMAGE">Imagen</option>
+            <option value="VIDEO">Video</option>
+            <option value="DOCUMENT">Documento</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="mt-4">
+        <label
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+        >
+          <!-- eslint-disable-next-line vue/no-bare-strings-in-template -->
+          Contenido
+          <span v-pre class="text-slate-500">
+            (usa {{ 1 }}, {{ 2 }} para variables)
+          </span>
+        </label>
+        <textarea
+          v-model="form.content"
+          rows="3"
+          placeholder="Hola {{1}}, tu pedido {{2}} ha sido confirmado."
+          class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+        />
+      </div>
+
+      <!-- Example -->
+      <div class="mt-4">
+        <label
+          class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+        >
+          Ejemplo
+        </label>
+        <textarea
+          v-model="form.example"
+          rows="2"
+          placeholder="Hola Juan, tu pedido #1234 ha sido confirmado."
+          class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+        />
+      </div>
+
+      <!-- Header / Media URL -->
+      <div class="grid grid-cols-2 gap-4 mt-4">
+        <div v-if="showHeaderTextField">
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Encabezado (opcional)
+          </label>
+          <input
+            v-model="form.header"
+            type="text"
+            placeholder="Confirmación de pedido"
+            class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+        </div>
+        <div v-if="showMediaUrlField">
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            URL del medio (ejemplo)
+          </label>
+          <input
+            v-model="form.exampleHeader"
+            type="text"
+            placeholder="https://ejemplo.com/imagen.jpg"
+            class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+        </div>
+        <div>
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Pie de página (opcional)
+          </label>
+          <input
+            v-model="form.footer"
+            type="text"
+            placeholder="Gracias por tu compra"
+            class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+        </div>
+      </div>
+
+      <!-- Buttons section -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300"
+          >
+            Botones (opcional)
+          </label>
+          <button
+            type="button"
+            class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            @click="addButton"
+          >
+            + Agregar botón
+          </button>
+        </div>
+        <div
+          v-if="buttons.length === 0"
+          class="text-sm text-slate-400 dark:text-slate-500"
+        >
+          Sin botones. Haz clic en Agregar botón para añadir botones de
+          respuesta rápida, enlace, teléfono o copiar código.
+        </div>
+        <div
+          v-for="(btn, index) in buttons"
+          :key="index"
+          class="flex gap-2 items-start mb-2 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
+        >
+          <select
+            v-model="btn.type"
+            class="min-w-[130px] px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          >
+            <option
+              v-for="opt in BUTTON_TYPE_OPTIONS"
+              :key="opt.value"
+              :value="opt.value"
+            >
+              {{ opt.label }}
+            </option>
+          </select>
+          <input
+            v-model="btn.text"
+            type="text"
+            placeholder="Texto del botón"
+            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+          <input
+            v-if="btn.type === 'URL'"
+            v-model="btn.url"
+            type="text"
+            placeholder="https://..."
+            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+          <input
+            v-if="btn.type === 'PHONE_NUMBER'"
+            v-model="btn.phone_number"
+            type="text"
+            placeholder="+57 300 1234567"
+            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+          <input
+            v-if="btn.type === 'COPY_CODE'"
+            v-model="btn.example"
+            type="text"
+            placeholder="Código de ejemplo"
+            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+          <input
+            v-if="btn.type === 'URL'"
+            v-model="btn.example"
+            type="text"
+            placeholder="Ejemplo de URL"
+            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          />
+          <button
+            type="button"
+            class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 text-sm px-1"
+            @click="removeButton(index)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-2 mt-4">
+        <NextButton
+          @click="editingTemplate ? updateTemplate() : createTemplate()"
+        >
+          {{ editingTemplate ? 'Actualizar plantilla' : 'Crear plantilla' }}
+        </NextButton>
+        <NextButton variant="secondary" @click="resetForm">Cancelar</NextButton>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="mx-8 mt-4 flex gap-4 items-center">
+      <input
+        v-model="searchQuery"
+        type="text"
+        placeholder="Buscar plantilla..."
+        class="flex-1 px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+      />
+      <select
+        v-model="categoryFilter"
+        class="px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+      >
+        <option value="all">Todas</option>
+        <option value="UTILITY">Utilidad</option>
+        <option value="MARKETING">Marketing</option>
+        <option value="AUTHENTICATION">Autenticación</option>
+      </select>
+    </div>
+
+    <!-- Template List -->
+    <div class="mx-8 mt-4">
+      <div v-if="isLoading" class="text-center py-8 text-slate-500">
+        Cargando plantillas...
+      </div>
+      <div
+        v-else-if="filteredTemplates.length === 0"
+        class="text-center py-8 text-slate-500"
+      >
+        No se encontraron plantillas. Crea una nueva plantilla o sincroniza las
+        existentes desde Gupshup.
+      </div>
+      <div v-else class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-700">
+              <th
+                class="text-left py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Nombre
+              </th>
+              <th
+                class="text-left py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Idioma
+              </th>
+              <th
+                class="text-left py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Tipo
+              </th>
+              <th
+                class="text-left py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Categoría
+              </th>
+              <th
+                class="text-left py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Contenido
+              </th>
+              <th
+                class="text-left py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Botones
+              </th>
+              <th
+                class="text-left py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Estado
+              </th>
+              <th
+                class="text-right py-2 px-3 text-slate-600 dark:text-slate-400"
+              >
+                Acciones
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="template in filteredTemplates"
+              :key="template.id || template.elementName"
+              class="border-b border-slate-100 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            >
+              <td
+                class="py-2 px-3 font-medium text-slate-900 dark:text-slate-100"
+              >
+                {{ template.elementName || template.name }}
+              </td>
+              <td class="py-2 px-3 text-slate-700 dark:text-slate-300">
+                {{ template.languageCode || template.language }}
+              </td>
+              <td class="py-2 px-3 text-slate-700 dark:text-slate-300">
+                {{ template.templateType || 'TEXT' }}
+              </td>
+              <td class="py-2 px-3 text-slate-700 dark:text-slate-300">
+                {{ template.category }}
+              </td>
+              <td
+                class="py-2 px-3 text-slate-700 dark:text-slate-300 max-w-xs truncate"
+              >
+                {{ getBodyText(template) }}
+              </td>
+              <td class="py-2 px-3 text-slate-700 dark:text-slate-300">
+                <span
+                  v-if="getButtons(template).length"
+                  class="inline-flex items-center gap-1"
+                >
+                  <span
+                    class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 px-1.5 py-0.5 rounded text-xs"
+                  >
+                    {{ getButtons(template).length }} botón{{
+                      getButtons(template).length > 1 ? 'es' : ''
+                    }}
+                  </span>
+                </span>
+                <span v-else class="text-slate-400 dark:text-slate-500">—</span>
+              </td>
+              <td class="py-2 px-3">
+                <span
+                  class="inline-block px-2 py-0.5 rounded-full text-xs font-medium"
+                  :class="statusColor(template.status)"
+                >
+                  {{ statusLabel(template.status) }}
+                </span>
+              </td>
+              <td class="py-2 px-3 text-right">
+                <button
+                  class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 mr-3 text-xs"
+                  @click="startEdit(template)"
+                >
+                  Editar
+                </button>
+                <button
+                  class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 text-xs"
+                  @click="confirmDelete(template)"
+                >
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- eslint-enable @intlify/vue-i18n/no-raw-text -->
+  <!-- eslint-enable vue/no-bare-strings-in-template -->
+</template>

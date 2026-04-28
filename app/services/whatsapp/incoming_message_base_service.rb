@@ -66,7 +66,7 @@ class Whatsapp::IncomingMessageBaseService
   end
 
   def create_contact_messages(message)
-    message['contacts'].each do |contact|
+    message[:contacts].each do |contact|
       create_message(contact)
       attach_contact(contact)
       @message.save!
@@ -133,15 +133,15 @@ class Whatsapp::IncomingMessageBaseService
   end
 
   def attach_location
-    location = @processed_params[:messages].first['location']
-    location_name = location['name'] ? "#{location['name']}, #{location['address']}" : ''
+    location = @processed_params[:messages].first[:location]
+    location_name = location[:name] ? "#{location[:name]}, #{location[:address]}" : ''
     @message.attachments.new(
       account_id: @message.account_id,
       file_type: file_content_type(message_type),
-      coordinates_lat: location['latitude'],
-      coordinates_long: location['longitude'],
+      coordinates_lat: location[:latitude],
+      coordinates_long: location[:longitude],
       fallback_title: location_name,
-      external_url: location['url']
+      external_url: location[:url]
     )
   end
 
@@ -161,10 +161,10 @@ class Whatsapp::IncomingMessageBaseService
     phones = contact[:phones]
     phones = [{ phone: 'Phone number is not available' }] if phones.blank?
 
-    name_info = contact['name'] || {}
+    name_info = contact[:name] || {}
     contact_meta = {
-      firstName: name_info['first_name'],
-      lastName: name_info['last_name']
+      firstName: name_info[:first_name],
+      lastName: name_info[:last_name]
     }.compact
 
     phones.each do |phone|

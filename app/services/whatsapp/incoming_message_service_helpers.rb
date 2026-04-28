@@ -52,15 +52,15 @@ module Whatsapp::IncomingMessageServiceHelpers
   end
 
   def error_webhook_event?(message)
-    message.key?('errors')
+    message.key?(:errors)
   end
 
   def log_error(message)
-    Rails.logger.warn "Whatsapp Error: #{message['errors'][0]['title']} - contact: #{message['from']}"
+    Rails.logger.warn "Whatsapp Error: #{message[:errors][0][:title]} - contact: #{message[:from]}"
   end
 
   def process_in_reply_to(message)
-    @in_reply_to_external_id = message['context']&.[]('id')
+    @in_reply_to_external_id = message[:context]&.[](:id)
   end
 
   def find_message_by_source_id(source_id)

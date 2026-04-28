@@ -30,6 +30,7 @@ import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { WIDGET_BUILDER_EDITOR_MENU_OPTIONS } from 'dashboard/constants/editor';
 import { getInboxIconByType } from 'dashboard/helper/inbox';
 import Editor from 'dashboard/components-next/Editor/Editor.vue';
+import WhatsAppTemplatesPage from './settingsPage/WhatsAppTemplatesPage.vue';
 
 export default {
   components: {
@@ -54,6 +55,7 @@ export default {
     Editor,
     Avatar,
     AccountHealth,
+    WhatsAppTemplatesPage,
   },
   mixins: [inboxMixin],
   setup() {
@@ -191,6 +193,20 @@ export default {
         ];
       }
 
+      if (
+        this.isAWhatsAppChannel &&
+        !this.isATwilioChannel &&
+        this.whatsAppAPIProvider === 'gupshup'
+      ) {
+        visibleToAllChannelTabs = [
+          ...visibleToAllChannelTabs,
+          {
+            key: 'whatsapp-templates',
+            name: this.$t('INBOX_MGMT.TABS.WHATSAPP_TEMPLATES'),
+          },
+        ];
+      }
+
       return visibleToAllChannelTabs;
     },
     currentInboxId() {
@@ -279,12 +295,21 @@ export default {
     isEmbeddedSignupWhatsApp() {
       return this.inbox.provider_config?.source === 'embedded_signup';
     },
+    isAGupshupChannel() {
+      return (
+        this.channelType === INBOX_TYPES.WHATSAPP &&
+        this.whatsAppAPIProvider === 'gupshup'
+      );
+    },
     whatsappUnauthorized() {
       return (
         this.isAWhatsAppCloudChannel &&
         this.isEmbeddedSignupWhatsApp &&
         this.inbox.reauthorization_required
       );
+    },
+    gupshupUnauthorized() {
+      return this.isAGupshupChannel && this.inbox.reauthorization_required;
     },
     whatsappRegistrationIncomplete() {
       if (
@@ -320,6 +345,17 @@ export default {
     this.fetchHealthData();
   },
   methods: {
+    async reconnectGupshup() {
+      try {
+        await this.$store.dispatch('inboxes/update', {
+          id: this.inbox.id,
+          channel: { provider_config: this.inbox.provider_config },
+        });
+        window.location.reload();
+      } catch (error) {
+        // handled silently
+      }
+    },
     fetchPortals() {
       this.$store.dispatch('portals/index');
     },
@@ -531,6 +567,34 @@ export default {
         :whatsapp-registration-incomplete="whatsappRegistrationIncomplete"
         :inbox="inbox"
       />
+      <div
+        v-if="gupshupUnauthorized"
+        class="mx-8 mt-5 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-4"
+      >
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-red-600 dark:text-red-400 text-sm font-semibold">
+            {{
+              $t('INBOX_MGMT.SETTINGS_POPUP.GUPSHUP_DISCONNECTED') ||
+              'Gupshup: sesión expirada'
+            }}
+          </span>
+        </div>
+        <p class="text-sm text-red-600 dark:text-red-300 mb-3">
+          {{
+            $t('INBOX_MGMT.SETTINGS_POPUP.GUPSHUP_RECONNECT_INFO') ||
+            'La conexión con Gupshup se ha desconectado. Guarda la configuración para reconectar.'
+          }}
+        </p>
+        <button
+          class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors"
+          @click="reconnectGupshup"
+        >
+          {{
+            $t('INBOX_MGMT.SETTINGS_POPUP.GUPSHUP_RECONNECT') ||
+            'Reconectar Gupshup'
+          }}
+        </button>
+      </div>
       <DuplicateInboxBanner
         v-if="hasDuplicateInstagramInbox"
         :content="$t('INBOX_MGMT.ADD.INSTAGRAM.DUPLICATE_INBOX_BANNER')"
@@ -942,6 +1006,9 @@ export default {
       </div>
       <div v-if="selectedTabKey === 'whatsapp-health'">
         <AccountHealth :health-data="healthData" />
+      </div>
+      <div v-if="selectedTabKey === 'whatsapp-templates'">
+        <WhatsAppTemplatesPage :inbox="inbox" />
       </div>
     </section>
   </div>

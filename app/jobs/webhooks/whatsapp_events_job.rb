@@ -2,6 +2,7 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
   queue_as :low
 
   def perform(params = {})
+    params = params.deep_symbolize_keys
     channel = find_channel_from_whatsapp_business_payload(params)
 
     if channel_is_inactive?(channel)
@@ -23,7 +24,9 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
 
   def channel_is_inactive?(channel)
     return true if channel.blank?
-    return true if channel.reauthorization_required?
+    # Gupshup uses static API keys (not OAuth), so reauthorization_required
+    # doesn't mean the auth is invalid. Only block non-Gupshup channels.
+    return true if channel.reauthorization_required? && channel.provider != 'gupshup'
     return true unless channel.account.active?
 
     false

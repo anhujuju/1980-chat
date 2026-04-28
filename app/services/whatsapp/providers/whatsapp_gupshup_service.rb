@@ -37,6 +37,24 @@ class Whatsapp::Providers::WhatsappGupshupService < Whatsapp::Providers::BaseSer
     whatsapp_channel.update(message_templates: templates, message_templates_last_updated: Time.now.utc) if templates.present?
   end
 
+  def create_template(template_params)
+    result = gupshup_client.create_template(whatsapp_channel.provider_config['app_id'], template_params)
+    sync_templates
+    result
+  end
+
+  def update_template(template_id, template_params)
+    result = gupshup_client.update_template(whatsapp_channel.provider_config['app_id'], template_id, template_params)
+    sync_templates
+    result
+  end
+
+  def delete_template(element_name, template_id)
+    result = gupshup_client.delete_template(whatsapp_channel.provider_config['app_id'], element_name, template_id)
+    sync_templates
+    result
+  end
+
   def validate_provider_config?
     response = Whatsapp::GupshupPartnerApiClient.new(whatsapp_channel.provider_config['api_key'])
                                         .validate_app?(whatsapp_channel.provider_config['app_id'])
@@ -141,7 +159,10 @@ class Whatsapp::Providers::WhatsappGupshupService < Whatsapp::Providers::BaseSer
   end
 
   def fetch_gupshup_templates
-    client = Whatsapp::GupshupPartnerApiClient.new(whatsapp_channel.provider_config['api_key'])
-    client.fetch_templates(whatsapp_channel.provider_config['app_id'])
+    gupshup_client.fetch_templates(whatsapp_channel.provider_config['app_id'])
+  end
+
+  def gupshup_client
+    @gupshup_client ||= Whatsapp::GupshupPartnerApiClient.new(whatsapp_channel.provider_config['api_key'])
   end
 end

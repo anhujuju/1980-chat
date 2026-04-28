@@ -66,7 +66,12 @@ class Channel::Whatsapp < ApplicationRecord
     perform_webhook_setup
   rescue StandardError => e
     Rails.logger.error "[WHATSAPP] Webhook setup failed: #{e.message}"
-    prompt_reauthorization!
+    # Don't immediately prompt reauthorization — webhook setup can fail
+    # for transient reasons (network, rate limits). The channel is still
+    # usable for outgoing messages; only prompt reauth on auth errors.
+    if e.message.include?('401') || e.message.include?('Unauthorized') || e.message.include?('Invalid Credentials')
+      prompt_reauthorization!
+    end
   end
 
   private

@@ -622,7 +622,8 @@
       "WIDGET_BUILDER": "Constructor de Widget",
       "BOT_CONFIGURATION": "Configuración del bot",
       "ACCOUNT_HEALTH": "Account Health",
-      "CSAT": "Encuestas de Satisfacción"
+      "CSAT": "Encuestas de Satisfacción",
+      "WHATSAPP_TEMPLATES": "Plantillas"
     },
     "ACCOUNT_HEALTH": {
       "TITLE": "Manage your WhatsApp account",
