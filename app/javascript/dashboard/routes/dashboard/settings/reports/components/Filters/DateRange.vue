@@ -8,13 +8,15 @@ const emit = defineEmits(['onRangeChange']);
 const { t } = useI18n();
 
 const options = computed(() =>
-  Object.values(DATE_RANGE_OPTIONS).map(option => ({
-    ...option,
-    name: t(option.translationKey),
-  }))
+  Object.values(DATE_RANGE_OPTIONS)
+    .filter(option => option.id !== DATE_RANGE_OPTIONS.CUSTOM_DATE_RANGE.id)
+    .map(option => ({
+      ...option,
+      name: t(option.translationKey),
+    }))
 );
 
-const selectedId = ref(Object.values(DATE_RANGE_OPTIONS)[0].id);
+const selectedId = ref(options.value[0].id);
 
 const selectedOption = computed({
   get() {

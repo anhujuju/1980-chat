@@ -17,16 +17,14 @@ const borderClass = computed(() => {
 const beforeClass = computed(() => {
   if (!strong) return '';
 
-  // Add extra blur layer only when strong prop is true, as a hack for Chrome's stacked backdrop-blur limitation
-  // https://issues.chromium.org/issues/40835530
-  return "before:content-['\x00A0'] before:absolute before:bottom-0 before:left-0 before:w-full before:h-full before:rounded-xl before:backdrop-contrast-70 before:backdrop-blur-sm before:z-0 [&>*]:relative";
+  return 'shadow-lg';
 });
 </script>
 
 <template>
-  <div class="absolute">
+  <div class="absolute z-[12000]">
     <ul
-      class="text-sm bg-n-alpha-3 backdrop-blur-[100px] border rounded-xl shadow-sm py-2 n-dropdown-body gap-2 grid list-none px-2 reset-base relative"
+      class="text-sm tic-solid-popover border rounded-xl shadow-sm py-2 n-dropdown-body gap-2 grid list-none px-2 reset-base relative z-[12000]"
       :class="[borderClass, beforeClass]"
     >
       <slot />

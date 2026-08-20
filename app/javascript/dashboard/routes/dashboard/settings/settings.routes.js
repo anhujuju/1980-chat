@@ -1,8 +1,4 @@
 import { frontendURL } from '../../../helper/URLHelper';
-import {
-  ROLES,
-  CONVERSATION_PERMISSIONS,
-} from 'dashboard/constants/permissions.js';
 
 import account from './account/account.routes';
 import agent from './agents/agent.routes';
@@ -18,12 +14,12 @@ import integrations from './integrations/integrations.routes';
 import labels from './labels/labels.routes';
 import macros from './macros/macros.routes';
 import reports from './reports/reports.routes';
-import store from '../../../store';
 import sla from './sla/sla.routes';
 import teams from './teams/teams.routes';
 import customRoles from './customRoles/customRole.routes';
 import profile from './profile/profile.routes';
 import security from './security/security.routes';
+import SettingsHome from './SettingsHome.vue';
 
 export default {
   routes: [
@@ -31,18 +27,9 @@ export default {
       path: frontendURL('accounts/:accountId/settings'),
       name: 'settings_home',
       meta: {
-        permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
+        permissions: ['administrator', 'agent', 'custom_role'],
       },
-      redirect: to => {
-        if (
-          store.getters.getCurrentRole === 'administrator' &&
-          store.getters.getCurrentCustomRoleId === null
-        ) {
-          return { name: 'general_settings_index', params: to.params };
-        }
-
-        return { name: 'canned_list', params: to.params };
-      },
+      component: SettingsHome,
     },
     ...account.routes,
     ...agent.routes,

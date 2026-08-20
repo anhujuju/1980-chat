@@ -26,7 +26,8 @@
           "ERROR": "Event is required"
         },
         "CONDITIONS": {
-          "LABEL": "Conditions"
+          "LABEL": "Conditions",
+          "OPTIONAL_LABEL": "Conditions (optional)"
         },
         "ACTIONS": {
           "LABEL": "Actions"
@@ -95,6 +96,7 @@
       "DELETE_MESSAGE": "You need to have atleast one action to save",
       "TEAM_MESSAGE_INPUT_PLACEHOLDER": "Enter your message here",
       "TEAM_DROPDOWN_PLACEHOLDER": "Select teams",
+      "AGENT_DROPDOWN_PLACEHOLDER": "Select agents",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL"
     },
@@ -127,7 +129,9 @@
       "ATLEAST_ONE_ACTION_REQUIRED": "At least one action is required"
     },
     "NONE_OPTION": "None",
+    "RANDOM_AGENT_OPTION": "Random among available agents",
     "EVENTS": {
+      "CONTACT_CREATED": "Contact Created",
       "CONVERSATION_CREATED": "Conversation Created",
       "CONVERSATION_UPDATED": "Conversation Updated",
       "MESSAGE_CREATED": "Message Created",
@@ -164,6 +168,9 @@
       "URGENT": "Urgent"
     },
     "ATTRIBUTES": {
+      "CONTACT_NAME": "Contact name",
+      "CITY": "City",
+      "COMPANY": "Company",
       "MESSAGE_TYPE": "Message Type",
       "MESSAGE_CONTAINS": "Message Contains",
       "EMAIL": "Email",

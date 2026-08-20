@@ -62,6 +62,7 @@ const handleDelete = campaign => {
       v-else
       :title="t('CAMPAIGN.SMS.EMPTY_STATE.TITLE')"
       :subtitle="t('CAMPAIGN.SMS.EMPTY_STATE.SUBTITLE')"
+      :show-backdrop="false"
       class="pt-14"
     />
     <ConfirmDeleteCampaignDialog

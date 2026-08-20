@@ -50,6 +50,20 @@
     "MUTED_SUCCESS": "This contact is blocked successfully. You will not be notified of any future conversations.",
     "UNMUTED_SUCCESS": "This contact is unblocked successfully.",
     "SEND_TRANSCRIPT": "Send Transcript",
+    "DOWNLOAD_CONVERSATION_PDF": "Download conversation PDF",
+    "DOWNLOAD_ALL_CONVERSATIONS": "Download all conversations",
+    "DOWNLOAD_ERROR": "Unable to prepare the download. Please try again.",
+    "PDF_EXPORT": {
+      "TITLE_SINGLE": "Download conversation",
+      "TITLE_ALL": "Download all conversations",
+      "DESCRIPTION": "Select a date range to limit the download.",
+      "START_DATE": "From",
+      "END_DATE": "To",
+      "EMPTY_HINT": "Leave both dates empty to download the full history.",
+      "INVALID_RANGE": "The start date cannot be after the end date.",
+      "CANCEL": "Cancel",
+      "DOWNLOAD": "Download"
+    },
     "EDIT_LABEL": "Edit",
     "SIDEBAR_SECTIONS": {
       "CUSTOM_ATTRIBUTES": "Custom Attributes",

@@ -34,6 +34,22 @@ const { contentAttributes, messageType } = useMessageContext();
 
 const data = computed(() => contentAttributes.value?.data);
 const status = computed(() => data.value?.status?.toString());
+const direction = computed(
+  () => data.value?.call_direction || data.value?.direction
+);
+const fromNumber = computed(
+  () => data.value?.from_number || data.value?.from || data.value?.From
+);
+const toNumber = computed(
+  () => data.value?.to_number || data.value?.to || data.value?.To
+);
+const duration = computed(
+  () =>
+    data.value?.call_duration ||
+    data.value?.duration ||
+    data.value?.CallDuration ||
+    data.value?.Duration
+);
 
 const isOutbound = computed(() => messageType.value === MESSAGE_TYPES.OUTGOING);
 const isFailed = computed(() =>
@@ -70,6 +86,27 @@ const iconName = computed(() => {
 });
 
 const bgColor = computed(() => BG_COLOR_MAP[status.value] || 'bg-n-teal-9');
+
+const formattedDuration = computed(() => {
+  if (!duration.value) return '';
+
+  const seconds = Number(duration.value);
+  if (Number.isNaN(seconds)) return duration.value;
+
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+});
+
+const callDetails = computed(() =>
+  [
+    direction.value,
+    fromNumber.value && `${fromNumber.value} -> ${toNumber.value || ''}`.trim(),
+    formattedDuration.value && `${formattedDuration.value}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+);
 </script>
 
 <template>
@@ -96,6 +133,9 @@ const bgColor = computed(() => BG_COLOR_MAP[status.value] || 'bg-n-teal-9');
           </span>
           <span class="text-xs text-n-slate-11">
             {{ $t(subtextKey) }}
+          </span>
+          <span v-if="callDetails" class="text-xs truncate text-n-slate-10">
+            {{ callDetails }}
           </span>
         </div>
       </div>

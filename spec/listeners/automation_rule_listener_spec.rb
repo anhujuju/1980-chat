@@ -7,12 +7,62 @@ describe AutomationRuleListener do
   let(:conditions_filter_service) { double }
   let(:condition_match) { double }
   let(:action_service) { double }
+  let(:contact_action_service) { double }
 
   before do
     allow(AutomationRules::ConditionsFilterService).to receive(:new).and_return(conditions_filter_service)
     allow(conditions_filter_service).to receive(:perform).and_return(condition_match)
     allow(AutomationRules::ActionService).to receive(:new).and_return(action_service)
     allow(action_service).to receive(:perform)
+    allow(AutomationRules::ContactActionService).to receive(:new).and_return(contact_action_service)
+    allow(contact_action_service).to receive(:perform)
+  end
+
+  describe 'contact_created' do
+    let(:contact) { create(:contact, account: account) }
+    let(:event) { Events::Base.new('contact_created', Time.zone.now, { contact: contact }) }
+
+    context 'when a rule applies to every new contact' do
+      let!(:automation_rule) do
+        create(:automation_rule, event_name: 'contact_created', account: account, conditions: [],
+                                 actions: [{ action_name: 'add_label', action_params: ['new-contact'] }])
+      end
+
+      it 'runs the contact action service' do
+        listener.contact_created(event)
+
+        expect(AutomationRules::ContactActionService).to have_received(:new).with(automation_rule, account, contact)
+        expect(contact_action_service).to have_received(:perform)
+      end
+    end
+
+    context 'when the rule has contact conditions' do
+      let!(:automation_rule) do
+        create(:automation_rule, event_name: 'contact_created', account: account,
+                                 conditions: [{ attribute_key: 'email', filter_operator: 'contains',
+                                                values: ['example.com'], query_operator: nil }],
+                                 actions: [{ action_name: 'add_label', action_params: ['new-contact'] }])
+      end
+
+      it 'runs the action when conditions match' do
+        allow(condition_match).to receive(:present?).and_return(true)
+
+        listener.contact_created(event)
+
+        expect(AutomationRules::ConditionsFilterService).to have_received(:new).with(
+          automation_rule, nil, { contact: contact }
+        )
+        expect(AutomationRules::ContactActionService).to have_received(:new).with(automation_rule, account, contact)
+      end
+
+      it 'does not run the action when conditions do not match' do
+        allow(condition_match).to receive(:present?).and_return(false)
+
+        listener.contact_created(event)
+
+        expect(AutomationRules::ContactActionService).not_to have_received(:new)
+      end
+    end
   end
 
   describe 'conversation_created' do

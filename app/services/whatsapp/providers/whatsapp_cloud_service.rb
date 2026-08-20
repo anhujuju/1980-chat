@@ -1,4 +1,6 @@
 class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseService
+  TEMPLATE_FIELDS = Whatsapp::MetaTemplateApiClient::TEMPLATE_FIELDS
+
   def send_message(phone_number, message)
     @message = message
 
@@ -32,30 +34,31 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
   end
 
   def sync_templates
-    # ensuring that channels with wrong provider config wouldn't keep trying to sync templates
     whatsapp_channel.mark_message_templates_updated
-    templates = fetch_whatsapp_templates("#{business_account_path}/message_templates?access_token=#{whatsapp_channel.provider_config['api_key']}")
-    whatsapp_channel.update(message_templates: templates, message_templates_last_updated: Time.now.utc) if templates.present?
+    templates = meta_template_client.fetch_templates
+    whatsapp_channel.update!(message_templates: templates, message_templates_last_updated: Time.current.utc)
   end
 
-  def fetch_whatsapp_templates(url)
-    response = HTTParty.get(url)
-    return [] unless response.success?
-
-    next_url = next_url(response)
-
-    return response['data'] + fetch_whatsapp_templates(next_url) if next_url.present?
-
-    response['data']
+  def create_template(template_params)
+    result = meta_template_client.create(template_params)
+    refresh_templates_after_mutation
+    result
   end
 
-  def next_url(response)
-    response['paging'] ? response['paging']['next'] : ''
+  def update_template(template_id, template_params)
+    result = meta_template_client.update(template_id, template_params)
+    refresh_templates_after_mutation
+    result
+  end
+
+  def delete_template(element_name, template_id = nil)
+    result = meta_template_client.delete(element_name, template_id)
+    refresh_templates_after_mutation
+    result
   end
 
   def validate_provider_config?
-    response = HTTParty.get("#{business_account_path}/message_templates?access_token=#{whatsapp_channel.provider_config['api_key']}")
-    response.success?
+    meta_template_client.valid_credentials?
   end
 
   def api_headers
@@ -63,7 +66,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
   end
 
   def media_url(media_id, phone_number_id = nil)
-    url = "#{api_base_path}/v13.0/#{media_id}"
+    url = "#{api_base_path}/#{api_version}/#{media_id}"
     url += "?phone_number_id=#{phone_number_id}" if phone_number_id
     url
   end
@@ -72,13 +75,17 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
     ENV.fetch('WHATSAPP_CLOUD_BASE_URL', 'https://graph.facebook.com')
   end
 
+  def api_version
+    ENV.fetch('WHATSAPP_CLOUD_API_VERSION', 'v24.0')
+  end
+
   # TODO: See if we can unify the API versions and for both paths and make it consistent with out facebook app API versions
   def phone_id_path
-    "#{api_base_path}/v13.0/#{whatsapp_channel.provider_config['phone_number_id']}"
+    "#{api_base_path}/#{api_version}/#{whatsapp_channel.provider_config['phone_number_id']}"
   end
 
   def business_account_path
-    "#{api_base_path}/v14.0/#{whatsapp_channel.provider_config['business_account_id']}"
+    "#{api_base_path}/#{api_version}/#{whatsapp_channel.provider_config['business_account_id']}"
   end
 
   def send_text_message(phone_number, message)
@@ -99,22 +106,13 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
 
   def send_attachment_message(phone_number, message)
     attachment = message.attachments.first
-    type = %w[image audio video].include?(attachment.file_type) ? attachment.file_type : 'document'
-    type_content = {
-      'link': attachment.download_url
-    }
-    type_content['caption'] = message.outgoing_content unless %w[audio sticker].include?(type)
-    type_content['filename'] = attachment.file.filename if type == 'document'
+    url = attachment_download_url(attachment, message)
+    return if url.blank?
+
     response = HTTParty.post(
       "#{phone_id_path}/messages",
       headers: api_headers,
-      body: {
-        :messaging_product => 'whatsapp',
-        :context => whatsapp_reply_context(message),
-        'to' => phone_number,
-        'type' => type,
-        type.to_s => type_content
-      }.to_json
+      body: attachment_message_payload(phone_number, message, attachment, url).to_json
     )
 
     process_response(response, message)
@@ -122,7 +120,14 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
 
   def error_message(response)
     # https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes/#sample-response
-    response.parsed_response&.dig('error', 'message')
+    parsed_response = response.parsed_response
+    return unless parsed_response.is_a?(Hash)
+
+    error = parsed_response['error']
+    return error['message'] if error.is_a?(Hash)
+    return error if error.present?
+
+    parsed_response['message']
   end
 
   def template_body_parameters(template_info)
@@ -157,7 +162,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
     #   { type: 'header', parameters: [...] },
     #   { type: 'button', sub_type: 'url', parameters: [...] }
     # ]
-    template_body[:components] = template_info[:parameters] || []
+    template_body[:components] = template_info[:parameters] if template_info[:parameters].present?
 
     template_body
   end
@@ -186,5 +191,36 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
     )
 
     process_response(response, message)
+  end
+
+  private
+
+  def attachment_message_payload(phone_number, message, attachment, url)
+    type = %w[image audio video].include?(attachment.file_type) ? attachment.file_type : 'document'
+    content = { link: url }
+    content[:caption] = message.outgoing_content unless %w[audio sticker].include?(type)
+    content[:filename] = attachment.file.filename.to_s if type == 'document'
+
+    {
+      messaging_product: 'whatsapp',
+      context: whatsapp_reply_context(message),
+      to: phone_number,
+      type: type
+    }.merge(type => content)
+  end
+
+  def meta_template_client
+    @meta_template_client ||= Whatsapp::MetaTemplateApiClient.new(
+      business_account_path: business_account_path,
+      api_base_path: api_base_path,
+      api_version: api_version,
+      headers: api_headers
+    )
+  end
+
+  def refresh_templates_after_mutation
+    sync_templates
+  rescue StandardError => e
+    Rails.logger.warn("[WHATSAPP] Template changed in Meta, but local synchronization failed: #{e.message}")
   end
 end

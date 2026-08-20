@@ -3,7 +3,10 @@ import format from 'date-fns/format';
 
 export const downloadCsvFile = (fileName, content) => {
   const contentType = 'data:text/csv;charset=utf-8;';
-  const blob = new Blob([content], { type: contentType });
+  const csvContent = content?.startsWith?.('\uFEFF')
+    ? content
+    : `\uFEFF${content}`;
+  const blob = new Blob([csvContent], { type: contentType });
   const url = URL.createObjectURL(blob);
 
   const link = document.createElement('a');

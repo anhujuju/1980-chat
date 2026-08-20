@@ -134,6 +134,18 @@
     "HIDE_QUOTED_TEXT": "Ocultar texto citado",
     "SHOW_QUOTED_TEXT": "Mostrar texto citado",
     "MESSAGE_READ": "Leído",
+    "TIC_SIDEBAR": {
+      "ADVANCED_FILTERS_TITLE": "Filtros avanzados",
+      "SEARCH_PLACEHOLDER": "Buscar chat...",
+      "VOICE_DIALER_TITLE": "Llamadas y marcacion",
+      "VIEW_ALL": "Todas",
+      "VIEW_UNATTENDED": "Desatendidas",
+      "VIEW_MENTIONS": "Mencionadas",
+      "CHANNELS": "Canales",
+      "SAVE_VIEW": "Guardar vista",
+      "CLEAR": "Limpiar",
+      "DELETE_VIEW": "Eliminar vista"
+    },
     "SENDING": "Enviando"
   }
 }

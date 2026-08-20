@@ -176,13 +176,19 @@ export default {
     showWhatsappTemplates() {
       // We support WhatsApp templates for API channels if someone updates templates manually via API
       // That's why we don't explicitly check for WhatsApp channel type here
-      const templates = this.$store.getters['inboxes/getWhatsAppTemplates'](
-        this.inboxId
-      );
-      return !!(templates && templates.length) && !this.isPrivate;
+      const templates = this.$store.getters[
+        'inboxes/getFilteredWhatsAppTemplates'
+      ](this.inboxId);
+      return !!(templates && templates.length) && !this.isOnPrivateNote;
     },
     showContentTemplates() {
-      return this.isATwilioWhatsAppChannel && !this.isPrivate;
+      return false;
+    },
+    isWhatsAppReplyWindowClosed() {
+      return !this.currentChat?.can_reply && this.isAWhatsAppChannel;
+    },
+    shouldShowTemplateOnlyReply() {
+      return this.isWhatsAppReplyWindowClosed && !this.isOnPrivateNote;
     },
     isPrivate() {
       if (this.currentChat.can_reply || this.isAWhatsAppChannel) {
@@ -212,6 +218,9 @@ export default {
     },
     isReplyButtonDisabled() {
       if (this.isATwitterInbox) return true;
+      if (this.isWhatsAppReplyWindowClosed && !this.isOnPrivateNote) {
+        return true;
+      }
       if (this.hasAttachments || this.hasRecordedAudio) return false;
 
       return (
@@ -262,6 +271,10 @@ export default {
       return MESSAGE_MAX_LENGTH.GENERAL;
     },
     showFileUpload() {
+      if (this.isWhatsAppReplyWindowClosed && !this.isOnPrivateNote) {
+        return false;
+      }
+
       return (
         this.isAWebWidgetInbox ||
         this.isAFacebookInbox ||
@@ -297,7 +310,11 @@ export default {
       return this.isAWebWidgetInbox || this.isAnEmailChannel;
     },
     showAudioRecorder() {
-      return !this.isOnPrivateNote && this.showFileUpload;
+      return (
+        !this.isOnPrivateNote &&
+        !this.isWhatsAppReplyWindowClosed &&
+        this.showFileUpload
+      );
     },
     showAudioRecorderEditor() {
       return this.showAudioRecorder && this.isRecordingAudio;
@@ -741,6 +758,10 @@ export default {
       this.showContentTemplatesModal = false;
     },
     confirmOnSendReply() {
+      if (this.isWhatsAppReplyWindowClosed && !this.isOnPrivateNote) {
+        useAlert(this.$t('CONVERSATION.24_HOURS_WINDOW'));
+        return;
+      }
       if (this.isReplyButtonDisabled) {
         return;
       }
@@ -1166,7 +1187,27 @@ export default {
 
 <template>
   <ReplyBoxBanner :message="message" :is-on-private-note="isOnPrivateNote" />
-  <div ref="replyEditor" class="reply-box" :class="replyBoxClass">
+  <div v-if="shouldShowTemplateOnlyReply" class="template-only-reply-panel">
+    <div class="template-only-reply">
+      <div>
+        <p class="template-only-reply__title">
+          {{ $t('CONVERSATION.WHATSAPP_TEMPLATE_ONLY.TITLE') }}
+        </p>
+        <p class="template-only-reply__body">
+          {{ $t('CONVERSATION.WHATSAPP_TEMPLATE_ONLY.DESCRIPTION') }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="template-only-reply__button"
+        :disabled="!showWhatsappTemplates"
+        @click="openWhatsappTemplateModal"
+      >
+        {{ $t('CONVERSATION.WHATSAPP_TEMPLATE_ONLY.BUTTON') }}
+      </button>
+    </div>
+  </div>
+  <div v-else ref="replyEditor" class="reply-box" :class="replyBoxClass">
     <ReplyTopPanel
       :mode="replyType"
       :is-reply-restricted="isReplyRestricted"
@@ -1312,28 +1353,29 @@ export default {
       @toggle-insert-article="toggleInsertArticle"
       @toggle-quoted-reply="toggleQuotedReply"
     />
-    <WhatsappTemplates
-      :inbox-id="inbox.id"
-      :show="showWhatsAppTemplatesModal"
-      @close="hideWhatsappTemplatesModal"
-      @on-send="onSendWhatsAppReply"
-      @cancel="hideWhatsappTemplatesModal"
-    />
-
-    <ContentTemplates
-      :inbox-id="inbox.id"
-      :show="showContentTemplatesModal"
-      @close="hideContentTemplatesModal"
-      @on-send="onSendContentTemplateReply"
-      @cancel="hideContentTemplatesModal"
-    />
-
-    <woot-confirm-modal
-      ref="confirmDialog"
-      :title="$t('CONVERSATION.REPLYBOX.UNDEFINED_VARIABLES.TITLE')"
-      :description="undefinedVariableMessage"
-    />
   </div>
+
+  <WhatsappTemplates
+    :inbox-id="inbox.id"
+    :show="showWhatsAppTemplatesModal"
+    @close="hideWhatsappTemplatesModal"
+    @on-send="onSendWhatsAppReply"
+    @cancel="hideWhatsappTemplatesModal"
+  />
+
+  <ContentTemplates
+    :inbox-id="inbox.id"
+    :show="showContentTemplatesModal"
+    @close="hideContentTemplatesModal"
+    @on-send="onSendContentTemplateReply"
+    @cancel="hideContentTemplatesModal"
+  />
+
+  <woot-confirm-modal
+    ref="confirmDialog"
+    :title="$t('CONVERSATION.REPLYBOX.UNDEFINED_VARIABLES.TITLE')"
+    :description="undefinedVariableMessage"
+  />
 </template>
 
 <style lang="scss" scoped>
@@ -1349,10 +1391,36 @@ export default {
   transition: height 2s cubic-bezier(0.37, 0, 0.63, 1);
 
   @apply relative mb-2 mx-2 border border-n-weak rounded-xl bg-n-solid-1;
+  overflow: visible;
 
   &.is-private {
     @apply bg-n-solid-amber dark:border-n-amber-3/10 border-n-amber-12/5;
   }
+}
+
+.template-only-reply-panel {
+  @apply relative mb-2 mx-2 px-4 py-3;
+}
+
+.template-only-reply {
+  @apply flex flex-col sm:flex-row sm:items-center justify-between gap-4;
+  min-height: 4.25rem;
+  padding: 0.95rem 1rem;
+}
+
+.template-only-reply__title {
+  @apply text-sm font-semibold text-n-slate-12 mb-1;
+  line-height: 1.35;
+}
+
+.template-only-reply__body {
+  @apply text-sm text-n-slate-11 m-0;
+  line-height: 1.45;
+}
+
+.template-only-reply__button {
+  @apply px-4 py-2 rounded-lg bg-n-brand text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed;
+  flex-shrink: 0;
 }
 
 .send-button {
@@ -1361,6 +1429,7 @@ export default {
 
 .reply-box__top {
   @apply relative py-0 px-4 -mt-px;
+  overflow: visible;
 
   textarea {
     @apply shadow-none outline-none border-transparent bg-transparent m-0 max-h-60 min-h-[3rem] pt-4 pb-0 px-0 resize-none;
@@ -1368,20 +1437,20 @@ export default {
 }
 
 .emoji-dialog {
-  @apply top-[unset] -bottom-10 ltr:-left-80 ltr:right-[unset] rtl:left-[unset] rtl:-right-80;
+  @apply top-[unset] bottom-2 ltr:left-4 ltr:right-[unset] rtl:left-[unset] rtl:right-4 z-[1000];
 
   &::before {
     filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.08));
-    @apply ltr:-right-4 bottom-2 rtl:-left-4 ltr:rotate-[270deg] rtl:rotate-[90deg];
+    @apply ltr:left-4 rtl:right-4 -bottom-3 rotate-0;
   }
 }
 
 .emoji-dialog--expanded {
-  @apply left-[unset] bottom-0 absolute z-[100];
+  @apply bottom-2 absolute z-[1000];
 
   &::before {
     transform: rotate(0deg);
-    @apply ltr:left-1 rtl:right-1 -bottom-2;
+    @apply ltr:left-4 rtl:right-4 -bottom-3;
   }
 }
 

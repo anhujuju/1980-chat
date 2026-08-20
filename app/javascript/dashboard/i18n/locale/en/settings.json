@@ -1,4 +1,73 @@
 {
+  "DASHBOARD_HOME": {
+    "GREETING": "Hello, {name}.",
+    "SUMMARY_PREFIX": "This is today's operational summary. There are",
+    "SUMMARY_CHATS": "chats that need attention and",
+    "SUMMARY_NOTIFICATIONS": "pending notifications.",
+    "VIEW_REPORTS": "View reports",
+    "OPEN_CONVERSATIONS": "Open conversations",
+    "LIVE": "Live",
+    "AGENT_STATUS": "Agent status",
+    "UNREAD_URGENT": "Unread / urgent",
+    "CONVERSATION_TRAFFIC": "Conversation traffic",
+    "NOTIFICATIONS": "Notifications",
+    "CONNECTED_AGENTS": "Connected agents",
+    "TEAMS_CHANNELS": "Teams and channels",
+    "CONTACT": "Contact",
+    "NO_PREVIEW": "No preview",
+    "NO_OPEN_CONVERSATIONS": "There are no open conversations right now.",
+    "RECENT_ACTIVITY": "Recent activity",
+    "NO_RECENT_NOTIFICATIONS": "There are no recent notifications.",
+    "NO_AGENTS": "There are no loaded agents.",
+    "NO_TEAMS_CHANNELS": "No active teams or channels.",
+    "METRICS": {
+      "OPEN": "Open",
+      "UNATTENDED": "Unattended",
+      "UNASSIGNED": "Unassigned",
+      "MINE": "Mine"
+    },
+    "STATUS": {
+      "ONLINE": "Online",
+      "BUSY": "Busy",
+      "OFFLINE": "Offline"
+    },
+    "TRAFFIC": {
+      "ARRIVED": "Arrived",
+      "RESPONDED": "Answered",
+      "UNREAD": "Unread",
+      "PENDING": "Pending",
+      "RESPONSE_RATE": "Response rate",
+      "LAST_7_DAYS": "Last 7 days",
+      "ARRIVED_TITLE": "{count} conversations arrived",
+      "RESPONDED_TITLE": "{count} conversations answered"
+    }
+  },
+  "TIC_TOPBAR": {
+    "BRAND_SUBTITLE": "Contact center",
+    "MAIN_NAV": "Main navigation",
+    "SEARCH": "Search",
+    "SEARCH_PLATFORM": "Search platform",
+    "CALL": "Call",
+    "ACCESSIBILITY": {
+      "TITLE": "Accessibility",
+      "VISUAL_THEME": "Visual theme",
+      "DARK": "Dark",
+      "LIGHT": "Light",
+      "AUTO": "Auto",
+      "HIGH_CONTRAST": "High contrast",
+      "REDUCE_MOTION": "Reduce motion",
+      "READABLE_FONT": "Readable font",
+      "VISIBLE_FOCUS": "Visible focus"
+    },
+    "STATUS": {
+      "CHANGE": "Change status"
+    },
+    "SIP": {
+      "CONFIGURE": "Configure SIP phone",
+      "CONNECTING": "SIP connecting",
+      "PENDING": "SIP pending"
+    }
+  },
   "PROFILE_SETTINGS": {
     "LINK": "Profile Settings",
     "TITLE": "Profile Settings",
@@ -239,6 +308,14 @@
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
     "CHANGELOG": "Changelog",
+    "VOICE_CALL": "Call",
+    "SIP_CONNECTING": "SIP · connecting...",
+    "SIP_CONFIGURE": "Configure SIP phone",
+    "ACCOUNT_ROLES": {
+      "ADMIN": "Admin",
+      "ADMINISTRATOR": "Administrator",
+      "AGENT": "Agent"
+    },
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -286,11 +363,6 @@
     }
   },
   "CONFIRM_EMAIL": "Verifying...",
-  "SETTINGS": {
-    "INBOXES": {
-      "NEW_INBOX": "Add Inbox"
-    }
-  },
   "SIDEBAR": {
     "NO_ITEMS": "No items",
     "CURRENTLY_VIEWING_ACCOUNT": "Currently viewing:",
@@ -766,6 +838,93 @@
       "DESCRIPTION": "Are you sure you want to delete this policy? This action cannot be undone.",
       "CONFIRM_BUTTON_LABEL": "Delete",
       "CANCEL_BUTTON_LABEL": "Cancel"
+    }
+  },
+  "SETTINGS": {
+    "INBOXES": {
+      "NEW_INBOX": "Add channel"
+    },
+    "PLATFORM_HOME": {
+      "TITLE": "Platform Settings",
+      "SUBTITLE": "Adjust visual preferences and your workspace environment.",
+      "BACK_TO_SETTINGS": "Back to settings",
+      "MODULES_TITLE": "Modules and Routing",
+      "APPEARANCE": {
+        "TITLE": "Theme Appearance",
+        "DARK": "Dark Mode",
+        "LIGHT": "Light Mode"
+      },
+      "ZOOM": {
+        "TITLE": "Interface Size (Zoom)",
+        "DESCRIPTION": "Adjust the visual size to fit your screen comfort.",
+        "ARIA": "Interface size",
+        "SMALL": "Small",
+        "LARGE": "Large"
+      },
+      "LANGUAGE": {
+        "TITLE": "Language",
+        "DESCRIPTION": "Choose the interface language. Only English and Spanish are shown.",
+        "SPANISH": "Spanish",
+        "ENGLISH": "English"
+      },
+      "MODULES": {
+        "AGENTS": {
+          "LABEL": "Agents",
+          "DESCRIPTION": "Manage members, roles, connection states and invitations."
+        },
+        "TEAMS": {
+          "LABEL": "Teams",
+          "DESCRIPTION": "Group agents by departments or areas of expertise."
+        },
+        "INBOXES": {
+          "LABEL": "Inboxes",
+          "DESCRIPTION": "Configure incoming channels such as WhatsApp, IG and web."
+        },
+        "LABELS": {
+          "LABEL": "Labels",
+          "DESCRIPTION": "Classify, prioritize and organize conversations or contacts."
+        },
+        "ATTRIBUTES": {
+          "LABEL": "Custom Attributes",
+          "DESCRIPTION": "Create additional metadata fields for contacts and tickets."
+        },
+        "AUTOMATION": {
+          "LABEL": "Automation",
+          "DESCRIPTION": "Configure routing rules and automated responses."
+        },
+        "BOTS": {
+          "LABEL": "Bots",
+          "DESCRIPTION": "Configure intelligent bots, avatars and webhook responses."
+        },
+        "MACROS": {
+          "LABEL": "Macros",
+          "DESCRIPTION": "Run multiple platform actions with one click."
+        },
+        "CANNED": {
+          "LABEL": "Canned Responses",
+          "DESCRIPTION": "Optimize and manage templates and predefined responses."
+        },
+        "INTEGRATIONS": {
+          "LABEL": "Integrations",
+          "DESCRIPTION": "Connect CRMs, Shopify, webhooks and external APIs."
+        },
+        "AUDIT": {
+          "LABEL": "Audit Logs",
+          "DESCRIPTION": "Complete timestamped history of platform changes."
+        },
+        "ROLES": {
+          "LABEL": "Custom Roles",
+          "DESCRIPTION": "Configure detailed permissions for multiple agents."
+        },
+        "SLA": {
+          "LABEL": "SLA",
+          "DESCRIPTION": "Set first response and ticket resolution targets."
+        },
+        "SECURITY": {
+          "LABEL": "Security",
+          "DESCRIPTION": "Password policies, security, 2FA, blocked IPs and access."
+        }
+      }
     }
   }
 }

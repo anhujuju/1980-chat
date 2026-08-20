@@ -111,15 +111,12 @@ onMounted(() => {
 
 <template>
   <div
-    class="bg-n-alpha-3 backdrop-blur-[100px] border-0 outline outline-1 outline-n-container absolute rounded-xl z-50 gap-2 flex flex-col min-w-[136px] shadow-lg pb-2 px-2"
+    class="tic-dropdown-menu border-0 outline outline-1 outline-n-container absolute rounded-xl z-50 gap-2 flex flex-col min-w-[136px] shadow-lg pb-2 px-2"
     :class="{
       'pt-2': !showSearch,
     }"
   >
-    <div
-      v-if="showSearch"
-      class="sticky top-0 bg-n-alpha-3 backdrop-blur-sm pt-2"
-    >
+    <div v-if="showSearch" class="tic-dropdown-menu__search sticky top-0 pt-2">
       <div class="relative">
         <span class="absolute i-lucide-search size-3.5 top-2 left-3" />
         <input

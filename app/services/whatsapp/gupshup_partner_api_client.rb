@@ -111,37 +111,37 @@ class Whatsapp::GupshupPartnerApiClient
     )
     return [] unless response.success?
 
-    parse_templates(response.parsed_response)
+    parse_templates(safe_parsed_response(response))
   end
 
   def create_template(app_id, template_params)
     response = HTTParty.post(
       "#{api_base_path}/partner/app/#{app_id}/templates",
       headers: { 'Authorization' => api_key, 'Content-Type' => 'application/x-www-form-urlencoded' },
-      body: URI.encode_www_form(template_params)
+      body: URI.encode_www_form(compact_form_params(template_params))
     )
 
     unless response.success?
-      error_msg = response.parsed_response.is_a?(Hash) ? response.parsed_response.dig('message', 'message') || response.parsed_response['message'] : response.body
+      error_msg = error_message(response)
       raise "Gupshup template creation failed: #{error_msg}"
     end
 
-    response.parsed_response
+    safe_parsed_response(response)
   end
 
   def update_template(app_id, template_id, template_params)
     response = HTTParty.put(
       "#{api_base_path}/partner/app/#{app_id}/templates/#{template_id}",
       headers: { 'Authorization' => api_key, 'Content-Type' => 'application/x-www-form-urlencoded' },
-      body: URI.encode_www_form(template_params)
+      body: URI.encode_www_form(compact_form_params(template_params))
     )
 
     unless response.success?
-      error_msg = response.parsed_response.is_a?(Hash) ? response.parsed_response.dig('message', 'message') || response.parsed_response['message'] : response.body
+      error_msg = error_message(response)
       raise "Gupshup template update failed: #{error_msg}"
     end
 
-    response.parsed_response
+    safe_parsed_response(response)
   end
 
   def delete_template(app_id, element_name, template_id)
@@ -151,7 +151,7 @@ class Whatsapp::GupshupPartnerApiClient
     )
 
     unless response.success?
-      error_msg = response.parsed_response.is_a?(Hash) ? response.parsed_response.dig('message', 'message') || response.parsed_response['message'] : response.body
+      error_msg = error_message(response)
       raise "Gupshup template deletion failed: #{error_msg}"
     end
 
@@ -168,14 +168,37 @@ class Whatsapp::GupshupPartnerApiClient
     { 'Authorization' => api_key, 'Content-Type' => 'application/json' }
   end
 
+  def compact_form_params(params)
+    params.to_h.each_with_object({}) do |(key, value), result|
+      next if value.nil? || (value.respond_to?(:empty?) && value.empty?)
+
+      result[key] = value.is_a?(Array) || value.is_a?(Hash) ? value.to_json : value
+    end
+  end
+
   def parse_templates(response_body)
     return [] if response_body.blank?
 
-    templates = response_body.dig('templates') || response_body.dig('data') || []
-    templates.map { |template| parse_single_template(template) }
+    templates = case response_body
+                when Array
+                  response_body
+                when Hash
+                  response_body['templates'] || response_body['data'] || []
+                when String
+                  parse_templates(JSON.parse(response_body))
+                else
+                  []
+                end
+
+    Array(templates).filter_map { |template| parse_single_template(template) }
+  rescue JSON::ParserError
+    Rails.logger.warn "[GUPSHUP] Could not parse templates response: #{response_body.to_s.first(500)}"
+    []
   end
 
   def parse_single_template(template)
+    return unless template.is_a?(Hash)
+
     container_meta = parse_container_meta(template)
     template_type = template['templateType'] || 'TEXT'
     status = template['status'] || 'APPROVED'
@@ -192,8 +215,8 @@ class Whatsapp::GupshupPartnerApiClient
       'elementName' => template['elementName'] || template['name'] || template['templateName'],
       'name' => template['elementName'] || template['name'] || template['templateName'],
       'namespace' => template['namespace'],
-      'language' => template.dig('language', 'code') || template['languageCode'] || template['language'],
-      'languageCode' => template['languageCode'] || template.dig('language', 'code') || template['language'],
+      'language' => template_language(template),
+      'languageCode' => template_language(template),
       'category' => template['category'] || determine_category(template_type, template),
       'templateType' => template_type,
       'status' => status,
@@ -255,5 +278,36 @@ class Whatsapp::GupshupPartnerApiClient
 
   def determine_category(template_type, template)
     template['category'].presence || 'UTILITY'
+  end
+
+  def template_language(template)
+    language = template['language']
+    return language['code'] if language.is_a?(Hash)
+
+    template['languageCode'] || language
+  end
+
+  def error_message(response)
+    parsed_response = safe_parsed_response(response)
+    return response.body unless parsed_response.is_a?(Hash)
+
+    message = parsed_response['message']
+    return message['message'] if message.is_a?(Hash)
+    return message if message.present?
+
+    error = parsed_response['error']
+    return error['message'] if error.is_a?(Hash)
+    return error if error.present?
+
+    response.body
+  end
+
+  def safe_parsed_response(response)
+    parsed_response = response.parsed_response
+    return JSON.parse(parsed_response) if parsed_response.is_a?(String) && parsed_response.strip.start_with?('{', '[')
+
+    parsed_response
+  rescue JSON::ParserError
+    response.body
   end
 end

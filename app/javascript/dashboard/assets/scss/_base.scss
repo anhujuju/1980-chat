@@ -106,6 +106,20 @@ select {
   &[disabled] {
     @apply field-disabled;
   }
+
+  option,
+  optgroup {
+    background-color: #071827;
+    color: #f8fafc;
+  }
+}
+
+body:not(.dark) select {
+  option,
+  optgroup {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
 }
 
 // Textarea

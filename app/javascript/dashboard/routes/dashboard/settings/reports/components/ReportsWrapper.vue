@@ -1,12 +1,17 @@
 <template>
-  <div class="reports--wrapper overflow-auto bg-n-background w-full px-6">
-    <div class="max-w-[60rem] mx-auto pb-12">
+  <div class="reports--wrapper overflow-visible bg-n-background w-full px-6">
+    <div class="tic-reports-content w-full pb-12">
       <router-view />
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
+.tic-reports-content {
+  max-width: none;
+  margin-inline: 0;
+}
+
 .reports--wrapper {
   :deep() {
     .multiselect--disabled {

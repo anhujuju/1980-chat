@@ -137,11 +137,57 @@
         }
       }
     },
-    "WHATSAPP": {
-      "HEADER_TITLE": "WhatsApp campaigns",
+    "EMAIL": {
+      "HEADER_TITLE": "Campañas de email",
       "NEW_CAMPAIGN": "Crear campaña",
       "EMPTY_STATE": {
-        "TITLE": "No WhatsApp campaigns are available",
+        "TITLE": "No hay campañas de email disponibles",
+        "SUBTITLE": "Crea una campaña de email para llegar a contactos por etiqueta usando tu bandeja de correo configurada."
+      },
+      "CREATE": {
+        "TITLE": "Crear campaña de email",
+        "FORM": {
+          "TITLE": {
+            "LABEL": "Asunto",
+            "PLACEHOLDER": "Escribe el asunto del correo",
+            "ERROR": "El asunto es obligatorio"
+          },
+          "MESSAGE": {
+            "LABEL": "Mensaje",
+            "PLACEHOLDER": "Escribe el mensaje de la campana",
+            "ERROR": "El mensaje es obligatorio"
+          },
+          "INBOX": {
+            "LABEL": "Seleccione una bandeja de entrada",
+            "PLACEHOLDER": "Seleccione una bandeja de entrada",
+            "ERROR": "Se requiere buzon de entrada"
+          },
+          "AUDIENCE": {
+            "LABEL": "Audiencia",
+            "PLACEHOLDER": "Seleccione las etiquetas personalizadas",
+            "ERROR": "La audiencia es requerida"
+          },
+          "SCHEDULED_AT": {
+            "LABEL": "Programar tiempo",
+            "PLACEHOLDER": "Seleccione la hora",
+            "ERROR": "El tiempo programado es requerido"
+          },
+          "BUTTONS": {
+            "CREATE": "Crear",
+            "CANCEL": "Cancelar"
+          },
+          "API": {
+            "SUCCESS_MESSAGE": "Campana de email creada con exito",
+            "ERROR_MESSAGE": "Se presento un error. Por favor intente nuevamente."
+          }
+        }
+      }
+    },
+    "WHATSAPP": {
+      "HEADER_TITLE": "Campañas de WhatsApp",
+      "NEW_CAMPAIGN": "Crear campaña",
+      "EMPTY_STATE": {
+        "TITLE": "No hay campañas de WhatsApp disponibles",
         "SUBTITLE": "Lanza una campaña de WhatsApp para conectar con tus clientes directamente. Envía ofertas o has anuncios fácilmente. Haz clic en 'Crear campaña' para comenzar."
       },
       "CARD": {
@@ -171,8 +217,8 @@
           },
           "TEMPLATE": {
             "LABEL": "WhatsApp Template",
-            "PLACEHOLDER": "Select a template",
-            "INFO": "Select a template to use for this campaign.",
+            "PLACEHOLDER": "Selecciona una plantilla",
+            "INFO": "Selecciona una plantilla para usarla en esta campa?a.",
             "ERROR": "Template is required",
             "PREVIEW_TITLE": "Procesar {templateName}",
             "LANGUAGE": "Idioma",
@@ -195,11 +241,12 @@
             "CANCEL": "Cancelar"
           },
           "API": {
-            "SUCCESS_MESSAGE": "WhatsApp campaign created successfully",
+            "SUCCESS_MESSAGE": "Campa?a de WhatsApp creada correctamente",
             "ERROR_MESSAGE": "Se presentó un error. Por favor intente nuevamente."
           }
         }
-      }
+      },
+      "CREATE_SUCCESS": "Campa?a de WhatsApp creada correctamente"
     },
     "CONFIRM_DELETE": {
       "TITLE": "¿Está seguro de eliminar?",

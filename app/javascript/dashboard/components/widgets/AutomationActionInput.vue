@@ -140,6 +140,29 @@ export default {
             </multiselect>
           </div>
           <div
+            v-else-if="inputType === 'agent_multi_select'"
+            class="multiselect-wrap--small"
+          >
+            <multiselect
+              v-model="action_params"
+              track-by="id"
+              label="name"
+              :placeholder="$t('AUTOMATION.ACTION.AGENT_DROPDOWN_PLACEHOLDER')"
+              multiple
+              selected-label
+              :select-label="$t('FORMS.MULTISELECT.ENTER_TO_SELECT')"
+              deselect-label=""
+              :max-height="160"
+              :options="dropdownValues"
+              :allow-empty="false"
+              :option-height="104"
+            >
+              <template #noOptions>
+                {{ $t('FORMS.MULTISELECT.NO_OPTIONS') }}
+              </template>
+            </multiselect>
+          </div>
+          <div
             v-else-if="inputType === 'multi_select'"
             class="multiselect-wrap--small"
           >
@@ -188,7 +211,7 @@ export default {
         icon="i-lucide-x"
         slate
         ghost
-        class="flex-shrink-0"
+        class="filter-inputs__remove"
         @click="removeAction"
       />
     </div>
@@ -233,7 +256,11 @@ export default {
 }
 
 .filter-inputs {
-  @apply flex gap-1;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr) 2.5rem;
+  gap: 0.5rem;
+  align-items: start;
 }
 
 .filter-error {
@@ -242,11 +269,13 @@ export default {
 
 .action__question,
 .filter__operator {
-  @apply mb-0 mr-1;
+  @apply mb-0;
+  width: 100%;
+  min-width: 0;
 }
 
 .action__question {
-  @apply max-w-[50%];
+  max-width: none;
 }
 
 .action__question.full-width {
@@ -254,11 +283,19 @@ export default {
 }
 
 .filter__answer--wrap {
-  @apply max-w-[50%] flex-grow mr-1 flex w-full items-center justify-start;
+  @apply flex w-full items-center justify-start;
+  max-width: none;
+  min-width: 0;
 
   input {
     @apply mb-0;
   }
+}
+
+.filter-inputs__remove {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
 }
 .filter__answer {
   &.answer--text-input {
@@ -288,6 +325,27 @@ export default {
 }
 .action-message {
   @apply mt-2 mx-0 mb-0;
+}
+
+@container (max-width: 36rem) {
+  .filter-inputs {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+  }
+
+  .action__question,
+  .filter__answer--wrap {
+    grid-column: 1 / -1;
+  }
+
+  .action__question {
+    padding-right: 3rem;
+  }
+
+  .filter-inputs__remove {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
 }
 // Prosemirror does not have a native way of hiding the menu bar, hence
 ::v-deep .ProseMirror-menubar {

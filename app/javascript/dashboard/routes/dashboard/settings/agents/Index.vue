@@ -90,6 +90,20 @@ const showDeleteAction = agent => {
   return true;
 };
 
+const getAgentPhone = agent => {
+  return (
+    agent.custom_attributes?.phone_number ||
+    agent.customAttributes?.phoneNumber ||
+    agent.phone_number ||
+    agent.phoneNumber ||
+    ''
+  );
+};
+
+const canCallAgent = agent => {
+  return currentUserId.value !== agent.id && !!getAgentPhone(agent);
+};
+
 const showAlertMessage = message => {
   loading.value[currentAgent.value.id] = false;
   currentAgent.value = {};
@@ -132,6 +146,24 @@ const confirmDeletion = () => {
   loading.value[currentAgent.value.id] = true;
   closeDeletePopup();
   deleteAgent(currentAgent.value.id);
+};
+
+const callAgent = agent => {
+  const phone = getAgentPhone(agent);
+  if (!phone) {
+    useAlert('Este agente no tiene telefono SIP configurado');
+    return;
+  }
+
+  if (!window.voiceCallModals) {
+    useAlert('El sistema de llamadas no esta inicializado');
+    return;
+  }
+
+  const session = window.voiceCallModals.makeCall(phone);
+  useAlert(
+    session ? `Llamando a ${agent.name}` : 'El telefono SIP no esta registrado'
+  );
 };
 </script>
 
@@ -226,6 +258,15 @@ const confirmDeletion = () => {
             </td>
             <td class="py-4">
               <div class="flex justify-end gap-1">
+                <Button
+                  v-if="canCallAgent(agent)"
+                  v-tooltip.top="'Llamar agente'"
+                  icon="i-ri-phone-fill"
+                  xs
+                  slate
+                  faded
+                  @click="callAgent(agent)"
+                />
                 <Button
                   v-if="showEditAction(agent)"
                   v-tooltip.top="$t('AGENT_MGMT.EDIT.BUTTON_TEXT')"

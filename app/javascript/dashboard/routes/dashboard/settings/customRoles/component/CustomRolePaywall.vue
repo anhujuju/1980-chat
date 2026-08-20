@@ -6,10 +6,12 @@ import BasePaywallModal from 'dashboard/routes/dashboard/settings/components/Bas
 import CustomRoleListItem from './CustomRoleTableBody.vue';
 import { useI18n } from 'vue-i18n';
 
-const dummyCustomRolesData = [
+const { t } = useI18n();
+
+const dummyCustomRolesData = computed(() => [
   {
-    name: 'All Permissions',
-    description: 'All permissions',
+    name: t('CUSTOM_ROLE.LIST.DUMMY.ALL_PERMISSIONS'),
+    description: t('CUSTOM_ROLE.LIST.DUMMY.ALL_PERMISSIONS_DESC'),
     permissions: [
       'conversation_manage',
       'conversation_participating_manage',
@@ -20,8 +22,8 @@ const dummyCustomRolesData = [
     ],
   },
   {
-    name: 'Conversation Permissions',
-    description: 'Conversation permissions',
+    name: t('CUSTOM_ROLE.LIST.DUMMY.CONVERSATION_PERMISSIONS'),
+    description: t('CUSTOM_ROLE.LIST.DUMMY.CONVERSATION_PERMISSIONS_DESC'),
     permissions: [
       'conversation_manage',
       'conversation_participating_manage',
@@ -29,16 +31,16 @@ const dummyCustomRolesData = [
     ],
   },
   {
-    name: 'Contact Permissions',
-    description: 'Contact permissions',
+    name: t('CUSTOM_ROLE.LIST.DUMMY.CONTACT_PERMISSIONS'),
+    description: t('CUSTOM_ROLE.LIST.DUMMY.CONTACT_PERMISSIONS_DESC'),
     permissions: ['contact_manage'],
   },
   {
-    name: 'Report Permissions',
-    description: 'Report permissions',
+    name: t('CUSTOM_ROLE.LIST.DUMMY.REPORT_PERMISSIONS'),
+    description: t('CUSTOM_ROLE.LIST.DUMMY.REPORT_PERMISSIONS_DESC'),
     permissions: ['report_manage'],
   },
-];
+]);
 
 const router = useRouter();
 
@@ -61,7 +63,6 @@ const goToBillingSettings = () => {
   });
 };
 
-const { t } = useI18n();
 const tableHeaders = computed(() => {
   return [
     t('CUSTOM_ROLE.LIST.TABLE_HEADER.NAME'),

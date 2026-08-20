@@ -11,7 +11,7 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   def create
     @automation_rule = Current.account.automation_rules.new(automation_rules_permit)
     @automation_rule.actions = params[:actions]
-    @automation_rule.conditions = params[:conditions]
+    @automation_rule.conditions = normalized_conditions
 
     render json: { error: @automation_rule.errors.messages }, status: :unprocessable_entity and return unless @automation_rule.valid?
 
@@ -57,10 +57,14 @@ class Api::V1::Accounts::AutomationRulesController < Api::V1::Accounts::BaseCont
   private
 
   def automation_rule_update
-    @automation_rule.update!(automation_rules_permit)
+    @automation_rule.update!(automation_rules_permit.except(:conditions, :actions))
     @automation_rule.actions = params[:actions] if params[:actions]
-    @automation_rule.conditions = params[:conditions] if params[:conditions]
+    @automation_rule.conditions = normalized_conditions if params.key?(:conditions)
     @automation_rule.save!
+  end
+
+  def normalized_conditions
+    Array.wrap(params[:conditions]).reject(&:blank?)
   end
 
   def automation_rules_permit

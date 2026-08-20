@@ -42,13 +42,43 @@ describe ActionService do
 
   describe '#assign_agent' do
     let(:agent) { create(:user, account: account, role: :agent) }
-    let(:inbox_member) { create(:inbox_member, inbox: conversation.inbox, user: agent) }
+    let!(:inbox_member) { create(:inbox_member, inbox: conversation.inbox, user: agent) }
     let(:conversation) { create(:conversation, :with_assignee, account: account) }
     let(:action_service) { described_class.new(conversation) }
 
     it 'unassigns the conversation if agent id is nil' do
       action_service.assign_agent(['nil'])
       expect(conversation.reload.assignee).to be_nil
+    end
+
+    it 'assigns one random agent from selected valid agents' do
+      second_agent = create(:user, account: account, role: :agent)
+      create(:inbox_member, inbox: conversation.inbox, user: second_agent)
+
+      action_service.assign_agent([agent.id, second_agent.id])
+
+      expect([agent.id, second_agent.id]).to include(
+        conversation.reload.assignee_id
+      )
+    end
+
+    it 'does not assign agents without inbox access' do
+      invalid_agent = create(:user, account: account, role: :agent)
+
+      action_service.assign_agent([invalid_agent.id])
+
+      expect(conversation.reload.assignee_id).not_to eq(invalid_agent.id)
+    end
+
+    it 'assigns a random inbox member when random option is selected' do
+      second_agent = create(:user, account: account, role: :agent)
+      create(:inbox_member, inbox: conversation.inbox, user: second_agent)
+
+      action_service.assign_agent(['random'])
+
+      expect([agent.id, second_agent.id]).to include(
+        conversation.reload.assignee_id
+      )
     end
   end
 

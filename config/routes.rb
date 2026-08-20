@@ -1,4 +1,15 @@
 Rails.application.routes.draw do
+  vite_legacy_redirect = lambda do |params, _request|
+    path = params[:path].to_s
+    path = "#{path}.#{params[:format]}" if params[:format].present?
+    "/vite/#{path}"
+  end
+
+  get '/packs/js/sdk.js', to: redirect('/vite/packs/js/sdk.js')
+  get '/vite/vite/*path', to: redirect(&vite_legacy_redirect), format: false
+  get '/vite//vite/*path', to: redirect(&vite_legacy_redirect), format: false
+  get '/vite/assets/*path', to: 'vite_assets#show', format: false
+
   # AUTH STARTS
   mount_devise_token_auth_for 'User', at: 'auth', controllers: {
     confirmations: 'devise_overrides/confirmations',
@@ -81,6 +92,12 @@ Rails.application.routes.draw do
             end
           end
           resources :assignable_agents, only: [:index]
+          resource :voice_sip_session, only: [:show, :create, :update, :destroy] do
+            get :sip_config
+            patch :sip_config, action: :update_sip_config
+            delete :sip_config, action: :destroy_sip_config
+            post :call_log
+          end
           resource :audit_logs, only: [:show]
           resources :callbacks, only: [] do
             collection do
@@ -133,6 +150,7 @@ Rails.application.routes.draw do
               post :mute
               post :unmute
               post :transcript
+              get :download_pdf
               post :toggle_status
               post :toggle_priority
               post :toggle_typing_status
@@ -142,6 +160,9 @@ Rails.application.routes.draw do
               get :attachments
               get :inbox_assistant
               get :reporting_events if ChatwootApp.enterprise?
+            end
+            collection do
+              get :export_all_pdf
             end
           end
 

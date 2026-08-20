@@ -1,4 +1,73 @@
 {
+  "DASHBOARD_HOME": {
+    "GREETING": "Hola, {name}.",
+    "SUMMARY_PREFIX": "Este es el resumen operativo de hoy. Hay",
+    "SUMMARY_CHATS": "chats que requieren atencion y",
+    "SUMMARY_NOTIFICATIONS": "notificaciones pendientes.",
+    "VIEW_REPORTS": "Ver informes",
+    "OPEN_CONVERSATIONS": "Conversaciones abiertas",
+    "LIVE": "En vivo",
+    "AGENT_STATUS": "Estado del agente",
+    "UNREAD_URGENT": "No leidos / urgentes",
+    "CONVERSATION_TRAFFIC": "Trafico de conversacion",
+    "NOTIFICATIONS": "Notificaciones",
+    "CONNECTED_AGENTS": "Agentes conectados",
+    "TEAMS_CHANNELS": "Equipos y canales",
+    "CONTACT": "Contacto",
+    "NO_PREVIEW": "Sin vista previa",
+    "NO_OPEN_CONVERSATIONS": "No hay conversaciones abiertas en este momento.",
+    "RECENT_ACTIVITY": "Actividad reciente",
+    "NO_RECENT_NOTIFICATIONS": "No hay notificaciones recientes.",
+    "NO_AGENTS": "No hay agentes cargados.",
+    "NO_TEAMS_CHANNELS": "Sin equipos o canales activos.",
+    "METRICS": {
+      "OPEN": "Abiertas",
+      "UNATTENDED": "Desatendidas",
+      "UNASSIGNED": "Sin asignar",
+      "MINE": "Mias"
+    },
+    "STATUS": {
+      "ONLINE": "En linea",
+      "BUSY": "Ocupado",
+      "OFFLINE": "Offline"
+    },
+    "TRAFFIC": {
+      "ARRIVED": "Llegaron",
+      "RESPONDED": "Respondidas",
+      "UNREAD": "Sin leer",
+      "PENDING": "Pendientes",
+      "RESPONSE_RATE": "Tasa de respuesta",
+      "LAST_7_DAYS": "Ultimos 7 dias",
+      "ARRIVED_TITLE": "{count} conversaciones llegaron",
+      "RESPONDED_TITLE": "{count} conversaciones respondidas"
+    }
+  },
+  "TIC_TOPBAR": {
+    "BRAND_SUBTITLE": "Centro de atencion",
+    "MAIN_NAV": "Navegacion principal",
+    "SEARCH": "Buscar",
+    "SEARCH_PLATFORM": "Buscar en plataforma",
+    "CALL": "Llamar",
+    "ACCESSIBILITY": {
+      "TITLE": "Accesibilidad",
+      "VISUAL_THEME": "Tema visual",
+      "DARK": "Oscuro",
+      "LIGHT": "Claro",
+      "AUTO": "Auto",
+      "HIGH_CONTRAST": "Alto contraste",
+      "REDUCE_MOTION": "Reducir movimiento",
+      "READABLE_FONT": "Lectura facil",
+      "VISIBLE_FOCUS": "Enfoque visible"
+    },
+    "STATUS": {
+      "CHANGE": "Cambiar estado"
+    },
+    "SIP": {
+      "CONFIGURE": "Configurar telefono SIP",
+      "CONNECTING": "SIP conectando",
+      "PENDING": "SIP pendiente"
+    }
+  },
   "PROFILE_SETTINGS": {
     "LINK": "Ajustes del perfil",
     "TITLE": "Ajustes del perfil",
@@ -36,28 +105,28 @@
         }
       },
       "INTERFACE_SECTION": {
-        "TITLE": "Interface",
-        "NOTE": "Customize the look and feel of your Chatwoot dashboard.",
+        "TITLE": "Interfaz",
+        "NOTE": "Personaliza la apariencia del panel de Chatwoot.",
         "FONT_SIZE": {
-          "TITLE": "Font size",
-          "NOTE": "Adjust the text size across the dashboard based on your preference.",
-          "UPDATE_SUCCESS": "Your font settings have been updated successfully",
-          "UPDATE_ERROR": "There is an error while updating the font settings, please try again",
+          "TITLE": "Tama?o de fuente",
+          "NOTE": "Ajusta el tamano del texto en el panel segun tu preferencia.",
+          "UPDATE_SUCCESS": "La configuracion de fuente se actualizo correctamente",
+          "UPDATE_ERROR": "Hubo un error al actualizar la configuracion de fuente. Intentalo de nuevo",
           "OPTIONS": {
-            "SMALLER": "Smaller",
-            "SMALL": "Small",
+            "SMALLER": "M?s peque?o",
+            "SMALL": "Peque?o",
             "DEFAULT": "Predeterminado",
-            "LARGE": "Large",
-            "LARGER": "Larger",
-            "EXTRA_LARGE": "Extra Large"
+            "LARGE": "Grande",
+            "LARGER": "M?s grande",
+            "EXTRA_LARGE": "Extra grande"
           }
         },
         "LANGUAGE": {
-          "TITLE": "Preferred Language",
-          "NOTE": "Choose the language you want to use.",
-          "UPDATE_SUCCESS": "Your Language settings have been updated successfully",
-          "UPDATE_ERROR": "There is an error while updating the language settings, please try again",
-          "USE_ACCOUNT_DEFAULT": "Use account default"
+          "TITLE": "Idioma preferido",
+          "NOTE": "Elige el idioma que quieres usar.",
+          "UPDATE_SUCCESS": "La configuracion de idioma se actualizo correctamente",
+          "UPDATE_ERROR": "Hubo un error al actualizar la configuracion de idioma. Intentalo de nuevo",
+          "USE_ACCOUNT_DEFAULT": "Usar predeterminado de la cuenta"
         }
       },
       "MESSAGE_SIGNATURE_SECTION": {
@@ -239,6 +308,14 @@
     "SUPER_ADMIN_CONSOLE": "Consola SuperAdmin",
     "DOCS": "Leer la documentación",
     "CHANGELOG": "Notas de versión",
+    "VOICE_CALL": "Llamar",
+    "SIP_CONNECTING": "SIP · conectando...",
+    "SIP_CONFIGURE": "Configurar teléfono SIP",
+    "ACCOUNT_ROLES": {
+      "ADMIN": "Administrador",
+      "ADMINISTRATOR": "Administrador",
+      "AGENT": "Agente"
+    },
     "LOGOUT": "Cerrar sesión"
   },
   "APP_GLOBAL": {
@@ -286,11 +363,6 @@
     }
   },
   "CONFIRM_EMAIL": "Verificando...",
-  "SETTINGS": {
-    "INBOXES": {
-      "NEW_INBOX": "Añadir bandeja de entrada"
-    }
-  },
   "SIDEBAR": {
     "NO_ITEMS": "No hay elementos",
     "CURRENTLY_VIEWING_ACCOUNT": "Visualizando:",
@@ -313,13 +385,13 @@
     "CAPTAIN_TOOLS": "Tools",
     "CAPTAIN_SCENARIOS": "Scenarios",
     "CAPTAIN_PLAYGROUND": "Playground",
-    "CAPTAIN_INBOXES": "Entradas",
+    "CAPTAIN_INBOXES": "Canales",
     "CAPTAIN_SETTINGS": "Ajustes",
     "HOME": "Inicio",
     "AGENTS": "Agentes",
     "AGENT_BOTS": "Bots",
     "AUDIT_LOGS": "Auditoría de registros",
-    "INBOXES": "Entradas",
+    "INBOXES": "Canales",
     "NOTIFICATIONS": "Notificaciones",
     "CANNED_RESPONSES": "Respuestas predefinidas",
     "INTEGRATIONS": "Integraciones",
@@ -338,7 +410,7 @@
     "TAGGED_WITH": "Etiquetado con",
     "NEW_LABEL": "Nueva etiqueta",
     "NEW_TEAM": "Nuevo equipo",
-    "NEW_INBOX": "Nuevo buzón",
+    "NEW_INBOX": "Nuevo canal",
     "REPORTS_CONVERSATION": "Conversaciones",
     "CSAT": "Encuestas de Satisfacción",
     "LIVE_CHAT": "Live Chat",
@@ -763,6 +835,93 @@
       "DESCRIPTION": "Are you sure you want to delete this policy? This action cannot be undone.",
       "CONFIRM_BUTTON_LABEL": "Eliminar",
       "CANCEL_BUTTON_LABEL": "Cancelar"
+    }
+  },
+  "SETTINGS": {
+    "INBOXES": {
+      "NEW_INBOX": "Agregar canal"
+    },
+    "PLATFORM_HOME": {
+      "TITLE": "Configuracion de la Plataforma",
+      "SUBTITLE": "Ajusta las preferencias visuales y de tu entorno de trabajo.",
+      "BACK_TO_SETTINGS": "Volver a configuracion",
+      "MODULES_TITLE": "Modulos y Enrutamiento",
+      "APPEARANCE": {
+        "TITLE": "Apariencia del Tema",
+        "DARK": "Modo Oscuro",
+        "LIGHT": "Modo Claro"
+      },
+      "ZOOM": {
+        "TITLE": "Tama?o de la interfaz (Zoom)",
+        "DESCRIPTION": "Ajusta el tama?o visual para adaptarlo a tu comodidad en pantalla.",
+        "ARIA": "Tama?o de la interfaz",
+        "SMALL": "Peque?o",
+        "LARGE": "Grande"
+      },
+      "LANGUAGE": {
+        "TITLE": "Idioma",
+        "DESCRIPTION": "Elige el idioma de la interfaz. Solo se muestran espanol e ingles.",
+        "SPANISH": "Espanol",
+        "ENGLISH": "Ingles"
+      },
+      "MODULES": {
+        "AGENTS": {
+          "LABEL": "Agentes",
+          "DESCRIPTION": "Gestiona miembros, roles, estados de conexion e invitaciones."
+        },
+        "TEAMS": {
+          "LABEL": "Equipos",
+          "DESCRIPTION": "Agrupa agentes por departamentos o areas de especialidad."
+        },
+        "INBOXES": {
+          "LABEL": "Canales",
+          "DESCRIPTION": "Configura canales de comunicacion entrante como WhatsApp, IG y web."
+        },
+        "LABELS": {
+          "LABEL": "Etiquetas",
+          "DESCRIPTION": "Clasifica, prioriza y organiza conversaciones o contactos."
+        },
+        "ATTRIBUTES": {
+          "LABEL": "Atributos personalizados",
+          "DESCRIPTION": "Crea campos de metadata adicionales para contactos y tickets."
+        },
+        "AUTOMATION": {
+          "LABEL": "Automatizacion",
+          "DESCRIPTION": "Configura reglas logicas de enrutamiento y respuestas automatizadas."
+        },
+        "BOTS": {
+          "LABEL": "Bots",
+          "DESCRIPTION": "Configura bots inteligentes, avatares y respuestas webhook."
+        },
+        "MACROS": {
+          "LABEL": "Macros",
+          "DESCRIPTION": "Ejecuta multiples acciones en la plataforma con un solo clic."
+        },
+        "CANNED": {
+          "LABEL": "Respuestas predefinidas",
+          "DESCRIPTION": "Optimiza y administra plantillas y respuestas predefinidas."
+        },
+        "INTEGRATIONS": {
+          "LABEL": "Integraciones",
+          "DESCRIPTION": "Conecta CRMs, Shopify, webhooks y APIs externas."
+        },
+        "AUDIT": {
+          "LABEL": "Auditoria de registros",
+          "DESCRIPTION": "Historial completo con marcas de tiempo sobre cambios de la plataforma."
+        },
+        "ROLES": {
+          "LABEL": "Roles personalizados",
+          "DESCRIPTION": "Configura permisos detallados para varios agentes."
+        },
+        "SLA": {
+          "LABEL": "SLA",
+          "DESCRIPTION": "Establece objetivos de primera respuesta y resolucion de tickets."
+        },
+        "SECURITY": {
+          "LABEL": "Seguridad",
+          "DESCRIPTION": "Politicas de contrasenas, seguridad, 2FA, IPs bloqueadas y accesos."
+        }
+      }
     }
   }
 }

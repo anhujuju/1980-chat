@@ -49,6 +49,20 @@
     "MUTED_SUCCESS": "Este contacto está bloqueado con éxito. No se te notificará de ninguna conversación futura.",
     "UNMUTED_SUCCESS": "Este contacto está desbloqueado correctamente.",
     "SEND_TRANSCRIPT": "Enviar Transcripción",
+    "DOWNLOAD_CONVERSATION_PDF": "Descargar PDF de la conversacion",
+    "DOWNLOAD_ALL_CONVERSATIONS": "Descargar todas las conversaciones",
+    "DOWNLOAD_ERROR": "No se pudo preparar la descarga. Intente nuevamente.",
+    "PDF_EXPORT": {
+      "TITLE_SINGLE": "Descargar conversacion",
+      "TITLE_ALL": "Descargar todas las conversaciones",
+      "DESCRIPTION": "Seleccione un rango de fechas para limitar la descarga.",
+      "START_DATE": "Desde",
+      "END_DATE": "Hasta",
+      "EMPTY_HINT": "Si deja las fechas vacias, se descarga todo el historial.",
+      "INVALID_RANGE": "La fecha inicial no puede ser mayor que la fecha final.",
+      "CANCEL": "Cancelar",
+      "DOWNLOAD": "Descargar"
+    },
     "EDIT_LABEL": "Editar",
     "SIDEBAR_SECTIONS": {
       "CUSTOM_ATTRIBUTES": "Atributos personalizados",
@@ -554,12 +568,12 @@
         "WROTE": "escribió",
         "YOU": "Tú",
         "SAVE": "Guardar nota",
-        "ADD_NOTE": "Add contact note",
+        "ADD_NOTE": "Añadir nota de contacto",
         "EXPAND": "Expandir",
         "COLLAPSE": "Contraer",
         "NO_NOTES": "No hay notas, puede agregar notas desde la página de detalles de contacto.",
         "EMPTY_STATE": "No hay notas asociadas a este contacto. Puede añadir una nota escribiendo en el recuadro superior.",
-        "CONVERSATION_EMPTY_STATE": "There are no notes yet. Use the Add note button to create one."
+        "CONVERSATION_EMPTY_STATE": "Aún no hay notas. Usa el botón de añadir nota para crear una."
       }
     },
     "EMPTY_STATE": {

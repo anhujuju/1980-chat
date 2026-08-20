@@ -9,6 +9,12 @@ class Twilio::SendOnTwilioService < Base::SendOnChannelService
     begin
       twilio_message = if template_params.present?
                          send_template_message
+                       elsif channel.whatsapp? && !message.conversation.can_reply?
+                         message.update!(
+                           status: :failed,
+                           external_error: 'WhatsApp 24 hour window is closed. Send an approved template instead.'
+                         )
+                         nil
                        else
                          channel.send_message(**message_params)
                        end

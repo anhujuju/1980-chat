@@ -68,43 +68,56 @@ onMounted(() => {
 </script>
 
 <template>
-  <transition name="modal-fade">
-    <div
-      v-if="show"
-      :class="modalClassName"
-      transition="modal"
-      @mousedown="handleMouseDown"
-    >
+  <Teleport to="body">
+    <transition name="modal-fade">
       <div
-        class="relative max-h-full overflow-auto bg-n-alpha-3 shadow-md modal-container rtl:text-right skip-context-menu"
-        :class="{
-          'rounded-xl w-[37.5rem]': !fullWidth,
-          'items-center rounded-none flex h-full justify-center w-full':
-            fullWidth,
-          [size]: true,
-        }"
-        @mouse.stop
-        @mousedown="event => event.stopPropagation()"
+        v-if="show"
+        :class="modalClassName"
+        transition="modal"
+        @mousedown="handleMouseDown"
       >
-        <Button
-          v-if="showCloseButton"
-          ghost
-          slate
-          icon="i-lucide-x"
-          class="absolute z-10 ltr:right-2 rtl:left-2 top-2"
-          @click="close"
-        />
-        <slot />
+        <div
+          role="dialog"
+          aria-modal="true"
+          class="relative max-h-full overflow-auto tic-solid-surface shadow-md modal-container rtl:text-right skip-context-menu"
+          :class="{
+            'rounded-xl w-[37.5rem]': !fullWidth,
+            'items-center rounded-none flex h-full justify-center w-full':
+              fullWidth,
+            [size]: true,
+          }"
+          @mouse.stop
+          @mousedown="event => event.stopPropagation()"
+        >
+          <Button
+            v-if="showCloseButton"
+            ghost
+            slate
+            icon="i-lucide-x"
+            class="absolute z-10 ltr:right-2 rtl:left-2 top-2"
+            @click="close"
+          />
+          <slot />
+        </div>
       </div>
-    </div>
-  </transition>
+    </transition>
+  </Teleport>
 </template>
 
 <style lang="scss">
 .modal-mask {
-  @apply flex items-center justify-center bg-n-alpha-black2 backdrop-blur-[4px] z-[9990] h-full left-0 fixed top-0 w-full;
+  @apply flex items-center justify-center z-[9990] h-full left-0 fixed top-0 w-full;
+  padding: 1rem;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 
   .modal-container {
+    width: min(37.5rem, 100%);
+    max-width: 100%;
+    max-height: calc(100dvh - 2rem);
+    overscroll-behavior: contain;
+
     &.medium {
       @apply max-w-[80%] w-[56.25rem];
     }
@@ -119,6 +132,7 @@ onMounted(() => {
     form,
     .modal-content {
       @apply pt-4 pb-8 px-8 self-center;
+      min-width: 0;
 
       a {
         @apply p-4;
@@ -133,9 +147,26 @@ onMounted(() => {
 
 .modal-mask.right-aligned {
   @apply justify-end;
+  padding: 0;
 
   .modal-container {
     @apply rounded-none h-full w-[30rem];
+    max-height: 100dvh;
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-mask {
+    padding: 0.75rem;
+
+    .modal-container {
+      max-height: calc(100dvh - 1.5rem);
+
+      form,
+      .modal-content {
+        padding: 2.75rem 1rem 1.25rem;
+      }
+    }
   }
 }
 

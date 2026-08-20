@@ -103,11 +103,13 @@ RSpec.describe Inbox do
     let(:inbox) { channel.inbox }
 
     before do
-      stub_request(:get, 'https://graph.facebook.com/v14.0//message_templates?access_token=test_key')
+      stub_request(:get, 'https://graph.facebook.com/v24.0//message_templates?limit=1')
         .with(
           headers: {
             'Accept' => '*/*',
             'Accept-Encoding' => 'gzip;q=1.0,deflate;q=0.6,identity;q=0.3',
+            'Authorization' => 'Bearer test_key',
+            'Content-Type' => 'application/json',
             'User-Agent' => 'Ruby'
           }
         )

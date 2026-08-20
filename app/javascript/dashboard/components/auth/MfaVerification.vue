@@ -16,6 +16,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  forceSessionTransfer: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['verified', 'cancel']);
@@ -59,6 +63,7 @@ const handleVerification = async () => {
   try {
     const payload = {
       mfa_token: props.mfaToken,
+      force_session_transfer: props.forceSessionTransfer,
     };
 
     if (verificationMethod.value === OTP) {

@@ -144,7 +144,7 @@ defineExpose({ validate });
 <template>
   <li class="list-none">
     <div
-      class="flex items-center gap-2 rounded-md"
+      class="tic-filter-condition-row flex items-center gap-2 rounded-md"
       :class="{
         'animate-wiggle': showErrors && validationError,
       }"
@@ -198,7 +198,7 @@ defineExpose({ validate });
         solid
         slate
         icon="i-lucide-trash"
-        class="flex-shrink-0"
+        class="tic-filter-remove-button flex-shrink-0"
         @click.stop="emit('remove')"
       />
     </div>
@@ -207,3 +207,92 @@ defineExpose({ validate });
     </span>
   </li>
 </template>
+
+<style scoped lang="scss">
+.tic-filter-condition-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  align-items: start;
+  padding: 0.7rem;
+  border: 1px solid rgba(148, 234, 255, 0.14);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.tic-filter-condition-row > :deep(.relative.space-y-2),
+.tic-filter-condition-row > :deep(.input-wrapper),
+.tic-filter-condition-row > :deep(.input) {
+  min-width: 0;
+  width: 100%;
+}
+
+.tic-filter-condition-row > :deep(.relative.space-y-2) {
+  position: relative;
+}
+
+/*
+ * DropdownContainer and DropdownBody both add an absolute wrapper. Without an
+ * explicit inline size the outer wrapper collapses, leaving only a thin bar.
+ */
+.tic-filter-condition-row
+  > :deep(.relative.space-y-2 > .absolute:first-of-type) {
+  inset-inline-start: 0;
+  width: max(100%, min(16rem, calc(100vw - 4rem)));
+  min-width: 100%;
+}
+
+.tic-filter-condition-row
+  > :deep(.relative.space-y-2 > .absolute:first-of-type > .absolute) {
+  inset-inline-start: 0;
+  width: 100%;
+  min-width: 100%;
+}
+
+.tic-filter-condition-row :deep(.n-dropdown-body) {
+  width: 100%;
+  min-width: 100%;
+  max-height: min(20rem, 50vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.tic-filter-condition-row :deep(button) {
+  width: 100%;
+  min-height: 2.25rem;
+  justify-content: space-between;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.tic-filter-condition-row :deep(input) {
+  width: 100%;
+  min-height: 2.25rem;
+}
+
+.tic-filter-remove-button {
+  justify-self: end;
+  width: 2.4rem !important;
+  min-width: 2.4rem !important;
+}
+
+@media (max-width: 720px) {
+  .tic-filter-condition-row
+    > :deep(.relative.space-y-2 > .absolute:first-of-type) {
+    width: min(16rem, calc(100vw - 5.5rem));
+  }
+
+  .tic-filter-condition-row > :deep(.relative.space-y-2),
+  .tic-filter-condition-row > :deep(.input-wrapper),
+  .tic-filter-condition-row > :deep(.input),
+  .tic-filter-remove-button {
+    min-width: 0;
+    width: 100% !important;
+  }
+}
+
+:global(body:not(.dark)) .tic-filter-condition-row {
+  border-color: rgba(15, 23, 42, 0.1);
+  background: rgba(15, 23, 42, 0.03);
+}
+</style>

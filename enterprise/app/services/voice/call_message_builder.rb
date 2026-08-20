@@ -28,7 +28,12 @@ class Voice::CallMessageBuilder
   attr_reader :conversation, :direction, :payload, :user, :timestamps
 
   def latest_message
-    conversation.messages.voice_calls.order(created_at: :desc).first
+    messages = conversation.messages.voice_calls.order(created_at: :desc)
+    return messages.first if payload_call_sid.blank?
+
+    messages.find do |message|
+      message.content_attributes&.dig('data', 'call_sid') == payload_call_sid
+    end
   end
 
   def update_message!(message)
@@ -56,8 +61,14 @@ class Voice::CallMessageBuilder
         :status,
         :call_direction,
         :conference_sid,
+        :duration,
+        :call_duration,
+        :call_started_at,
+        :call_ended_at,
         :from_number,
-        :to_number
+        :to_number,
+        :provider,
+        :extension
       ).stringify_keys
       data['call_direction'] = direction
       data['meta'] = {
@@ -86,5 +97,9 @@ class Voice::CallMessageBuilder
 
   def current_timestamp
     @current_timestamp ||= Time.zone.now.to_i
+  end
+
+  def payload_call_sid
+    @payload_call_sid ||= payload[:call_sid].presence || payload['call_sid'].presence
   end
 end

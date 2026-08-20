@@ -74,6 +74,21 @@ RSpec.describe AutomationRule do
       expect(rule.valid?).to be true
     end
 
+    it 'allows contact name as a valid condition attribute' do
+      params[:event_name] = 'contact_created'
+      params[:conditions] = [
+        {
+          attribute_key: 'name',
+          filter_operator: 'contains',
+          values: ['customer'],
+          query_operator: nil
+        }
+      ]
+      rule = FactoryBot.build(:automation_rule, params)
+
+      expect(rule.valid?).to be true
+    end
+
     it 'validates label condition operators' do
       params[:conditions] = [
         {

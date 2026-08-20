@@ -212,6 +212,15 @@ describe('getDefaultConditions', () => {
       messageCreatedModel
     );
     expect(helpers.getDefaultConditions()).toEqual(genericConditionModel);
+    expect(helpers.getDefaultConditions('contact_created')).toEqual([
+      {
+        attribute_key: 'name',
+        filter_operator: 'contains',
+        values: '',
+        query_operator: 'and',
+        custom_attribute_type: '',
+      },
+    ]);
   });
 });
 
@@ -224,6 +233,12 @@ describe('getDefaultActions', () => {
       },
     ];
     expect(helpers.getDefaultActions()).toEqual(genericActionModel);
+    expect(helpers.getDefaultActions('contact_created')).toEqual([
+      {
+        action_name: 'add_label',
+        action_params: [],
+      },
+    ]);
   });
 });
 
@@ -313,6 +328,31 @@ describe('generateAutomationPayload', () => {
     expect(helpers.generateAutomationPayload(testPayload)).toEqual(
       expectedPayload
     );
+  });
+
+  it('supports contact created rules without conditions', () => {
+    const payload = {
+      name: 'Tag new contacts',
+      description: 'Adds a label to every new contact',
+      event_name: 'contact_created',
+      conditions: [],
+      actions: [
+        {
+          action_name: 'add_label',
+          action_params: [{ id: 'new-contact', name: 'new-contact' }],
+        },
+      ],
+    };
+
+    expect(helpers.generateAutomationPayload(payload)).toEqual({
+      ...payload,
+      actions: [
+        {
+          action_name: 'add_label',
+          action_params: ['new-contact'],
+        },
+      ],
+    });
   });
 });
 

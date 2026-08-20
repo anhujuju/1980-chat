@@ -15,3 +15,21 @@ vendor/bundle
 .DS_Store
 *.swp
 *~
+
+# Local administration and diagnostic helpers must never ship in production.
+activate_admin.rb
+check_voice.rb
+crear_voice_inbox.rb
+create_admin.rb
+enable_voice_feature.rb
+enable_voice_fixed.rb
+make_super_admin.rb
+setup_super_admin.rb
+update_3cx_url.rb
+update_password.rb
+SUBIR_ARCHIVOS.bat
+
+# Local build output and working documents are not runtime dependencies.
+dist
+docs
+output

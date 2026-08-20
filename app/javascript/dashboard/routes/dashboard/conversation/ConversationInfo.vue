@@ -5,6 +5,14 @@ import ContactDetailsItem from './ContactDetailsItem.vue';
 import CustomAttributes from './customAttributes/CustomAttributes.vue';
 
 const props = defineProps({
+  conversation: {
+    type: Object,
+    default: () => ({}),
+  },
+  inbox: {
+    type: Object,
+    default: () => ({}),
+  },
   conversationAttributes: {
     type: Object,
     default: () => ({}),
@@ -41,6 +49,128 @@ const platformName = computed(() => {
 });
 
 const createdAtIp = computed(() => props.contactAttributes.created_at_ip);
+
+const contact = computed(() => props.conversation.meta?.sender || {});
+
+const providerConfig = computed(() => props.inbox.provider_config || {});
+
+const channelName = computed(() =>
+  props.conversation.meta?.channel?.replace('Channel::', '')
+);
+
+const formatTimestamp = timestamp => {
+  if (!timestamp) return '';
+  const value = Number(timestamp);
+  const date = new Date(
+    (value < 10000000000 ? value * 1000 : value) || timestamp
+  );
+
+  if (Number.isNaN(date.getTime())) return '';
+
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date);
+};
+
+const formattedCreatedAt = computed(() =>
+  formatTimestamp(props.conversation.created_at)
+);
+
+const formattedLastActivityAt = computed(() =>
+  formatTimestamp(
+    props.conversation.last_activity_at || props.conversation.timestamp
+  )
+);
+
+const replyWindowStatus = computed(() => {
+  if (channelName.value !== 'Whatsapp') return '';
+  return props.conversation.can_reply
+    ? 'Abierta: puedes responder libremente'
+    : 'Cerrada: requiere plantilla de WhatsApp';
+});
+
+const whatsappElements = computed(() =>
+  [
+    {
+      content: computed(() => contact.value.name),
+      title: 'Contacto',
+      key: 'static-contact-name',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: computed(() => contact.value.phone_number),
+      title: 'Telefono del cliente',
+      key: 'static-contact-phone',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: computed(() => props.inbox.name),
+      title: 'Bandeja',
+      key: 'static-inbox-name',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: channelName,
+      title: 'Canal',
+      key: 'static-channel',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: computed(() => props.inbox.provider),
+      title: 'Proveedor',
+      key: 'static-provider',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: computed(() => providerConfig.value.phone_number_id),
+      title: 'Phone number ID',
+      key: 'static-phone-number-id',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: computed(() => providerConfig.value.business_account_id),
+      title: 'WABA ID',
+      key: 'static-business-account-id',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: replyWindowStatus,
+      title: 'Ventana de respuesta',
+      key: 'static-reply-window',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: formattedCreatedAt,
+      title: 'Creada',
+      key: 'static-created-at',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: formattedLastActivityAt,
+      title: 'Ultima actividad',
+      key: 'static-last-activity-at',
+      type: 'static_attribute',
+      translate: false,
+    },
+    {
+      content: computed(() => props.conversation.id),
+      title: 'ID de conversacion',
+      key: 'static-conversation-id',
+      type: 'static_attribute',
+      translate: false,
+    },
+  ].filter(attribute => !!attribute.content.value)
+);
 
 const staticElements = computed(() =>
   [
@@ -80,6 +210,7 @@ const staticElements = computed(() =>
       key: 'static-ip-address',
       type: 'static_attribute',
     },
+    ...whatsappElements.value,
   ].filter(attribute => !!attribute.content.value)
 );
 </script>
@@ -95,7 +226,9 @@ const staticElements = computed(() =>
       <template #staticItem="{ element }">
         <ContactDetailsItem
           :key="element.title"
-          :title="$t(element.title)"
+          :title="
+            element.translate === false ? element.title : $t(element.title)
+          "
           :value="element.content.value"
         >
           <a

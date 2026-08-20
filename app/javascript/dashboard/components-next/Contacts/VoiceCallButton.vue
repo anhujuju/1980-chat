@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, useAttrs, onMounted, onUnmounted } from 'vue';
+import { computed, ref, useAttrs } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
@@ -40,8 +40,8 @@ const voiceInboxes = computed(() =>
 );
 const hasVoiceInboxes = computed(() => voiceInboxes.value.length > 0);
 
-// Unified behavior: hide when no phone
-const shouldRender = computed(() => hasVoiceInboxes.value && !!props.phone);
+// Unified behavior: show when a phone is present
+const shouldRender = computed(() => !!props.phone);
 
 const isInitiatingCall = computed(() => {
   return contactsUiFlags.value?.isInitiatingCall || false;
@@ -64,13 +64,20 @@ const startCall = async inboxId => {
   if (isInitiatingCall.value) return;
 
   const inbox = voiceInboxes.value.find(i => i.id === inboxId);
-  
+
   // Si es sip_generic, usar los modales de llamada
   if (inbox?.provider === 'sip_generic') {
     try {
       if (window.voiceCallModals) {
-        window.voiceCallModals.makeCall(props.phone);
-        useAlert(t('CONTACT_PANEL.CALL_INITIATED'));
+        const session = window.voiceCallModals.makeCall(props.phone, {
+          conversationId:
+            route.params.conversation_id || route.params.conversationId,
+        });
+        useAlert(
+          session
+            ? t('CONTACT_PANEL.CALL_INITIATED')
+            : 'El telefono SIP no esta registrado'
+        );
       } else {
         useAlert('Voice system not initialized');
       }
@@ -95,6 +102,23 @@ const startCall = async inboxId => {
 };
 
 const onClick = async () => {
+  if (!hasVoiceInboxes.value) {
+    if (window.voiceCallModals) {
+      const session = window.voiceCallModals.makeCall(props.phone, {
+        conversationId:
+          route.params.conversation_id || route.params.conversationId,
+      });
+      useAlert(
+        session
+          ? t('CONTACT_PANEL.CALL_INITIATED')
+          : 'El telefono SIP no esta registrado'
+      );
+    } else {
+      useAlert('Voice system not initialized');
+    }
+    return;
+  }
+
   if (voiceInboxes.value.length > 1) {
     dialogRef.value?.open();
     return;
@@ -108,7 +132,7 @@ const onPickInbox = async inbox => {
   await startCall(inbox.id);
 };
 
-// La inicializaci+¦n SIP ahora se maneja globalmente por VoiceSIPInit
+// La inicializaci+ï¿½n SIP ahora se maneja globalmente por VoiceSIPInit
 </script>
 
 <template>

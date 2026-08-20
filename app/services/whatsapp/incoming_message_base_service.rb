@@ -1,3 +1,5 @@
+require 'tempfile'
+
 # Mostly modeled after the intial implementation of the service based on 360 Dialog
 # https://docs.360dialog.com/whatsapp-api/whatsapp-api/media
 # https://developers.facebook.com/docs/whatsapp/api/media/
@@ -119,17 +121,121 @@ class Whatsapp::IncomingMessageBaseService
     @message.content ||= attachment_payload[:caption]
 
     attachment_file = download_attachment_file(attachment_payload)
-    return if attachment_file.blank?
+    if attachment_file.blank?
+      @message.content ||= "WhatsApp #{message_type} attachment could not be downloaded"
+      @message.content_attributes = (@message.content_attributes || {}).merge('media_error' => true)
+      return
+    end
 
     @message.attachments.new(
       account_id: @message.account_id,
       file_type: file_content_type(message_type),
       file: {
         io: attachment_file,
-        filename: attachment_file.original_filename,
-        content_type: attachment_file.content_type
+        filename: incoming_attachment_filename(attachment_file, attachment_payload),
+        content_type: incoming_attachment_content_type(attachment_file, attachment_payload)
       }
     )
+  rescue StandardError => e
+    Rails.logger.error "[WHATSAPP] Failed to attach incoming media #{attachment_payload&.dig(:id)}: #{e.class} #{e.message}"
+    @message.content ||= "WhatsApp #{message_type} attachment could not be downloaded"
+    @message.content_attributes = (@message.content_attributes || {}).merge('media_error' => true, 'media_error_message' => e.message)
+  end
+
+  def extract_media_download_url(response)
+    parsed_response = response.parsed_response
+    parsed_response = JSON.parse(parsed_response) if parsed_response.is_a?(String) && parsed_response.strip.start_with?('{', '[')
+    return unless parsed_response.is_a?(Hash)
+
+    parsed_response['url'] || parsed_response.dig('media', 'url') || parsed_response.dig('data', 'url')
+  rescue JSON::ParserError
+    nil
+  end
+
+  def media_binary_response?(response)
+    content_type = response.headers['content-type'].to_s
+    return false if content_type.include?('json') || content_type.include?('text/')
+    return false if response.body.to_s.lstrip.start_with?('{', '[', '<!DOCTYPE', '<html')
+
+    response.success? && response.body.present?
+  end
+
+  def response_body_as_file(response, attachment_payload)
+    content_type = response.headers['content-type'].to_s.presence || mime_type_from_payload(attachment_payload) || 'application/octet-stream'
+    filename = attachment_payload[:filename].presence || "whatsapp-media-#{attachment_payload[:id]}#{extension_for_content_type(content_type)}"
+    file = Tempfile.new(['whatsapp-media', File.extname(filename)])
+    file.binmode
+    file.write(response.body)
+    file.rewind
+    file.define_singleton_method(:original_filename) { filename }
+    file.define_singleton_method(:content_type) { content_type }
+    file
+  end
+
+  def download_binary_media_url(media_url, attachment_payload, headers = {}, mark_authorization_error: true)
+    response = HTTParty.get(media_url, headers: media_download_headers(headers), follow_redirects: true)
+    inbox.channel.authorization_error! if mark_authorization_error && response.respond_to?(:unauthorized?) && response.unauthorized?
+    unless media_binary_response?(response)
+      log_non_binary_media_response(media_url, attachment_payload, response)
+      return
+    end
+
+    response_body_as_file(response, attachment_payload)
+  rescue ArgumentError
+    response = HTTParty.get(media_url, headers: media_download_headers(headers))
+    inbox.channel.authorization_error! if mark_authorization_error && response.respond_to?(:unauthorized?) && response.unauthorized?
+    unless media_binary_response?(response)
+      log_non_binary_media_response(media_url, attachment_payload, response)
+      return
+    end
+
+    response_body_as_file(response, attachment_payload)
+  end
+
+  def log_non_binary_media_response(media_url, attachment_payload, response)
+    body_preview = response.body.to_s.squish.first(240)
+    Rails.logger.warn(
+      "[WHATSAPP] Media URL did not return binary attachment " \
+      "media_id=#{attachment_payload[:id]} status=#{response.code} content_type=#{response.headers['content-type']} " \
+      "host=#{URI.parse(media_url).host} body=#{body_preview}"
+    )
+  rescue URI::InvalidURIError
+    Rails.logger.warn(
+      "[WHATSAPP] Media URL did not return binary attachment " \
+      "media_id=#{attachment_payload[:id]} status=#{response.code} content_type=#{response.headers['content-type']}"
+    )
+  end
+
+  def media_download_headers(headers)
+    headers.to_h.except('Content-Type', :content_type)
+  end
+
+  def mime_type_from_payload(attachment_payload)
+    attachment_payload[:mime_type] || attachment_payload[:mimeType]
+  end
+
+  def incoming_attachment_filename(attachment_file, attachment_payload)
+    payload_filename = attachment_payload[:filename].presence || attachment_payload[:file_name].presence
+    file_filename = attachment_file.original_filename if attachment_file.respond_to?(:original_filename)
+    payload_filename.presence || file_filename.presence || "whatsapp-media-#{attachment_payload[:id]}#{extension_for_content_type(incoming_attachment_content_type(attachment_file, attachment_payload))}"
+  end
+
+  def incoming_attachment_content_type(attachment_file, attachment_payload)
+    payload_content_type = mime_type_from_payload(attachment_payload)
+    file_content_type = attachment_file.content_type if attachment_file.respond_to?(:content_type)
+    payload_content_type.presence || file_content_type.presence || 'application/octet-stream'
+  end
+
+  def extension_for_content_type(content_type)
+    {
+      'image/jpeg' => '.jpg',
+      'image/png' => '.png',
+      'image/webp' => '.webp',
+      'video/mp4' => '.mp4',
+      'audio/mpeg' => '.mp3',
+      'audio/ogg' => '.ogg',
+      'application/pdf' => '.pdf'
+    }[content_type.to_s.split(';').first] || ''
   end
 
   def attach_location

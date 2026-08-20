@@ -1,14 +1,16 @@
 <script setup>
-import { computed, onUnmounted } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useToggle } from '@vueuse/core';
 import { useStore } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { emitter } from 'shared/helpers/mitt';
 import EmailTranscriptModal from './EmailTranscriptModal.vue';
+import PdfDateRangeModal from './PdfDateRangeModal.vue';
 import ResolveAction from '../../buttons/ResolveAction.vue';
 import ButtonV4 from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
+import ConversationAPI from 'dashboard/api/inbox/conversation';
 
 import {
   CMD_MUTE_CONVERSATION,
@@ -22,8 +24,31 @@ const { t } = useI18n();
 
 const [showEmailActionsModal, toggleEmailModal] = useToggle(false);
 const [showActionsDropdown, toggleDropdown] = useToggle(false);
+const [showPdfDateRangeModal, togglePdfDateRangeModal] = useToggle(false);
+const pdfDownloadMode = ref('single');
 
 const currentChat = computed(() => store.getters.getSelectedChat);
+const currentUser = computed(() => store.getters.getCurrentUser);
+const isAdministrator = computed(
+  () => currentUser.value?.role === 'administrator'
+);
+
+const downloadBlob = (blob, filename) => {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+};
+
+const filenameDateSuffix = ({ startDate, endDate } = {}) => {
+  if (!startDate && !endDate) return '';
+
+  return `-${startDate || 'start'}-${endDate || 'end'}`;
+};
 
 const actionMenuItems = computed(() => {
   const items = [];
@@ -51,10 +76,26 @@ const actionMenuItems = computed(() => {
     value: 'send_transcript',
   });
 
+  items.push({
+    icon: 'i-lucide-file-down',
+    label: t('CONTACT_PANEL.DOWNLOAD_CONVERSATION_PDF'),
+    action: 'download_pdf',
+    value: 'download_pdf',
+  });
+
+  if (isAdministrator.value) {
+    items.push({
+      icon: 'i-lucide-folder-down',
+      label: t('CONTACT_PANEL.DOWNLOAD_ALL_CONVERSATIONS'),
+      action: 'download_all_pdfs',
+      value: 'download_all_pdfs',
+    });
+  }
+
   return items;
 });
 
-const handleActionClick = ({ action }) => {
+const handleActionClick = async ({ action }) => {
   toggleDropdown(false);
 
   if (action === 'mute') {
@@ -65,6 +106,37 @@ const handleActionClick = ({ action }) => {
     useAlert(t('CONTACT_PANEL.UNMUTED_SUCCESS'));
   } else if (action === 'send_transcript') {
     toggleEmailModal();
+  } else if (action === 'download_pdf') {
+    pdfDownloadMode.value = 'single';
+    togglePdfDateRangeModal(true);
+  } else if (action === 'download_all_pdfs') {
+    pdfDownloadMode.value = 'all';
+    togglePdfDateRangeModal(true);
+  }
+};
+
+const downloadPdf = async dateRange => {
+  try {
+    if (pdfDownloadMode.value === 'single') {
+      const response = await ConversationAPI.downloadPDF(
+        currentChat.value.id,
+        dateRange
+      );
+      downloadBlob(
+        response.data,
+        `conversation-${currentChat.value.id}${filenameDateSuffix(dateRange)}.pdf`
+      );
+    } else {
+      const response = await ConversationAPI.downloadAllPDFs(dateRange);
+      downloadBlob(
+        response.data,
+        `conversations${filenameDateSuffix(dateRange)}.zip`
+      );
+    }
+
+    togglePdfDateRangeModal(false);
+  } catch (error) {
+    useAlert(t('CONTACT_PANEL.DOWNLOAD_ERROR'));
   }
 };
 
@@ -121,6 +193,13 @@ onUnmounted(() => {
       :show="showEmailActionsModal"
       :current-chat="currentChat"
       @cancel="toggleEmailModal"
+    />
+    <PdfDateRangeModal
+      v-if="showPdfDateRangeModal"
+      :show="showPdfDateRangeModal"
+      :mode="pdfDownloadMode"
+      @cancel="togglePdfDateRangeModal(false)"
+      @download="downloadPdf"
     />
   </div>
 </template>

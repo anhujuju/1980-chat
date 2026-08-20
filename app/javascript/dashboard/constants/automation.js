@@ -28,9 +28,26 @@ export const DEFAULT_OTHER_CONDITION = [
   },
 ];
 
+export const DEFAULT_CONTACT_CREATED_CONDITION = [
+  {
+    attribute_key: 'name',
+    filter_operator: 'contains',
+    values: '',
+    query_operator: 'and',
+    custom_attribute_type: '',
+  },
+];
+
 export const DEFAULT_ACTIONS = [
   {
     action_name: 'assign_agent',
+    action_params: [],
+  },
+];
+
+export const DEFAULT_CONTACT_CREATED_ACTIONS = [
+  {
+    action_name: 'add_label',
     action_params: [],
   },
 ];

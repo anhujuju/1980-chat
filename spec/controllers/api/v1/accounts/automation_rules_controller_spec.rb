@@ -140,6 +140,19 @@ RSpec.describe 'Api::V1::Accounts::AutomationRulesController', type: :request do
         expect(account.automation_rules.count).to eq(1)
       end
 
+      it 'saves an unconditional contact created automation rule' do
+        params[:event_name] = 'contact_created'
+        params[:conditions] = []
+        params[:actions] = [{ action_name: 'add_label', action_params: ['new-contact'] }]
+
+        post "/api/v1/accounts/#{account.id}/automation_rules",
+             headers: administrator.create_new_auth_token,
+             params: params
+
+        expect(response).to have_http_status(:success)
+        expect(account.automation_rules.last).to have_attributes(event_name: 'contact_created', conditions: [])
+      end
+
       it 'Saves file in the automation actions to send an attachments' do
         file = fixture_file_upload(Rails.root.join('spec/assets/avatar.png'), 'image/png')
 

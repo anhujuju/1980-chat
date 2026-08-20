@@ -37,6 +37,7 @@ const vueOptions = {
 // This plugin rewrites the return expression to prepend the base path,
 // fixing 404s for dynamically imported chunks and CSS in production.
 function viteMapDepsBasePlugin(basePath: string): Plugin {
+  const normalizedBasePath = basePath.endsWith('/') ? basePath : `${basePath}/`;
   return {
     name: 'vite-map-deps-base',
     async closeBundle() {
@@ -53,11 +54,13 @@ function viteMapDepsBasePlugin(basePath: string): Plugin {
           if (code.includes('=>i.map(i=>d[i])')) {
             code = code.replace(
               /=>i\.map\(i=>d\[i\]\)/g,
-              `=>i.map(i=>"${basePath}"+d[i])`
+              `=>i.map(i=>{let p=d[i];while(p.startsWith("/"))p=p.slice(1);while(p.startsWith("vite/"))p=p.slice(5);if(!/\\.[a-zA-Z0-9]+($|\\?)/.test(p))p=p+".js";return "${normalizedBasePath}"+p})`
             );
             fs.writeFileSync(filePath, code, 'utf8');
             fixed++;
-            console.log(`[vite-map-deps-base] Fixed __vite__mapDeps in ${file}`);
+            console.log(
+              `[vite-map-deps-base] Fixed __vite__mapDeps in ${file}`
+            );
           }
         }
         console.log(`[vite-map-deps-base] Fixed ${fixed} files`);
@@ -68,11 +71,20 @@ function viteMapDepsBasePlugin(basePath: string): Plugin {
   };
 }
 
-const plugins = [vue(vueOptions), ...(!isLibraryMode ? [viteMapDepsBasePlugin('/vite/')] : [])];
+const plugins = [
+  vue(vueOptions),
+  ...(!isLibraryMode ? [viteMapDepsBasePlugin('/vite/')] : []),
+];
 
 export default defineConfig({
   base: isLibraryMode ? undefined : '/vite/',
   plugins: plugins,
+  server: {
+    host: true,
+    port: Number(process.env.VITE_RUBY_PORT || 3036),
+    strictPort: true,
+    allowedHosts: ['vite', 'localhost'],
+  },
   css: {
     preprocessorOptions: {
       scss: {
@@ -91,15 +103,38 @@ export default defineConfig({
     emptyOutDir: true,
     manifest: true,
     rollupOptions: {
-      input: !isLibraryMode ? {
-        dashboard: path.resolve(__dirname, './app/javascript/entrypoints/dashboard.js'),
-        portal: path.resolve(__dirname, './app/javascript/entrypoints/portal.js'),
-        superadmin: path.resolve(__dirname, './app/javascript/entrypoints/superadmin.js'),
-        superadmin_pages: path.resolve(__dirname, './app/javascript/entrypoints/superadmin_pages.js'),
-        survey: path.resolve(__dirname, './app/javascript/entrypoints/survey.js'),
-        v3app: path.resolve(__dirname, './app/javascript/entrypoints/v3app.js'),
-        widget: path.resolve(__dirname, './app/javascript/entrypoints/widget.js'),
-      } : undefined,
+      input: !isLibraryMode
+        ? {
+            dashboard: path.resolve(
+              __dirname,
+              './app/javascript/entrypoints/dashboard.js'
+            ),
+            portal: path.resolve(
+              __dirname,
+              './app/javascript/entrypoints/portal.js'
+            ),
+            superadmin: path.resolve(
+              __dirname,
+              './app/javascript/entrypoints/superadmin.js'
+            ),
+            superadmin_pages: path.resolve(
+              __dirname,
+              './app/javascript/entrypoints/superadmin_pages.js'
+            ),
+            survey: path.resolve(
+              __dirname,
+              './app/javascript/entrypoints/survey.js'
+            ),
+            v3app: path.resolve(
+              __dirname,
+              './app/javascript/entrypoints/v3app.js'
+            ),
+            widget: path.resolve(
+              __dirname,
+              './app/javascript/entrypoints/widget.js'
+            ),
+          }
+        : undefined,
       output: {
         // [NOTE] when not in library mode, no new keys will be addedd or overwritten
         // setting dir: isLibraryMode ? 'public/packs' : undefined will not work

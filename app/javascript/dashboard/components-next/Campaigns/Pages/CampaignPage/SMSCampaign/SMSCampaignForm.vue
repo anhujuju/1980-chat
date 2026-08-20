@@ -110,7 +110,7 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+  <form class="tic-campaign-form" @submit.prevent="handleSubmit">
     <Input
       v-model="state.title"
       :label="t('CAMPAIGN.SMS.CREATE.FORM.TITLE.LABEL')"
@@ -168,7 +168,7 @@ const handleSubmit = async () => {
       :message-type="formErrors.scheduledAt ? 'error' : 'info'"
     />
 
-    <div class="flex items-center justify-between w-full gap-3">
+    <div class="tic-campaign-form__actions">
       <Button
         variant="faded"
         color="slate"

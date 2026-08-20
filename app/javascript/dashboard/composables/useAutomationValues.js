@@ -91,6 +91,18 @@ export default function useAutomationValues() {
     ...(list || []),
   ];
 
+  const addAgentAssignmentOptions = list => [
+    {
+      id: 'nil',
+      name: t('AUTOMATION.NONE_OPTION') || 'None',
+    },
+    {
+      id: 'random',
+      name: t('AUTOMATION.RANDOM_AGENT_OPTION') || 'Random',
+    },
+    ...(list || []),
+  ];
+
   /**
    * Gets the condition dropdown values for a given type.
    * @param {string} type - The type of condition.
@@ -129,6 +141,7 @@ export default function useAutomationValues() {
       languages,
       type,
       addNoneToListFn: addNoneToList,
+      addAgentAssignmentOptionsFn: addAgentAssignmentOptions,
       priorityOptions: priorityOptions.value,
     });
   };

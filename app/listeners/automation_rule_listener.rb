@@ -34,6 +34,18 @@ class AutomationRuleListener < BaseListener
     end
   end
 
+  def contact_created(event)
+    contact = event.data[:contact]
+    account = contact.account
+
+    return unless rule_present?('contact_created', account)
+
+    current_account_rules('contact_created', account).each do |rule|
+      conditions_match = rule.conditions.blank? || contact_conditions_match?(rule, contact).present?
+      AutomationRules::ContactActionService.new(rule, account, contact).perform if conditions_match
+    end
+  end
+
   private
 
   def process_conversation_event(event, event_name)
@@ -54,6 +66,10 @@ class AutomationRuleListener < BaseListener
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
       AutomationRules::ActionService.new(rule, account, conversation).perform if conditions_match.present?
     end
+  end
+
+  def contact_conditions_match?(rule, contact)
+    ::AutomationRules::ConditionsFilterService.new(rule, nil, { contact: contact }).perform
   end
 
   def rule_present?(event_name, account)

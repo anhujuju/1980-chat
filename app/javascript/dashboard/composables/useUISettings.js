@@ -9,9 +9,10 @@ export const DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER = Object.freeze([
   { name: 'contact_notes' },
   { name: 'previous_conversation' },
   { name: 'conversation_participants' },
-  { name: 'linear_issues' },
   { name: 'shopify_orders' },
 ]);
+
+const DISABLED_CONVERSATION_SIDEBAR_ITEMS = new Set(['linear_issues']);
 
 export const DEFAULT_CONTACT_SIDEBAR_ITEMS_ORDER = Object.freeze([
   { name: 'contact_attributes' },
@@ -41,7 +42,9 @@ const useConversationSidebarItemsOrder = uiSettings => {
       return [...DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER];
     }
     // Create a copy of itemsOrder to avoid mutating the original store object.
-    const itemsOrderCopy = [...itemsOrder];
+    const itemsOrderCopy = itemsOrder.filter(
+      item => !DISABLED_CONVERSATION_SIDEBAR_ITEMS.has(item.name)
+    );
     // If the sidebar order doesn't have the new elements, then add them to the list.
     DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER.forEach(item => {
       if (!itemsOrderCopy.find(i => i.name === item.name)) {

@@ -57,6 +57,7 @@ class Whatsapp::WebhookSetupService
     verify_token = @channel.provider_config['webhook_verify_token']
 
     @api_client.subscribe_waba_webhook(@waba_id, callback_url, verify_token)
+    @channel.reauthorized! if @channel.respond_to?(:reauthorized!)
 
   rescue StandardError => e
     Rails.logger.error("[WHATSAPP] Webhook setup failed: #{e.message}")

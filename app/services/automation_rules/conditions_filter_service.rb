@@ -2,17 +2,24 @@ require 'json'
 
 class AutomationRules::ConditionsFilterService < FilterService
   ATTRIBUTE_MODEL = 'contact_attribute'.freeze
+  CONVERSATION_LABEL_JOINS = <<~SQL.squish.freeze
+    LEFT OUTER JOIN taggings ON taggings.taggable_id = conversations.id AND taggings.taggable_type = 'Conversation'
+    LEFT OUTER JOIN tags ON taggings.tag_id = tags.id
+  SQL
+  CONTACT_LABEL_JOINS = <<~SQL.squish.freeze
+    LEFT OUTER JOIN taggings ON taggings.taggable_id = contacts.id AND taggings.taggable_type = 'Contact'
+    LEFT OUTER JOIN tags ON taggings.tag_id = tags.id
+  SQL
 
   def initialize(rule, conversation = nil, options = {})
     super([], nil)
-    # assign rule, conversation and account to instance variables
     @rule = rule
     @conversation = conversation
-    @account = conversation.account
+    @contact = options[:contact] || conversation&.contact
+    @account = conversation&.account || @contact&.account
 
     # setup filters from json file
-    file = File.read('./lib/filters/filter_keys.yml')
-    @filters = YAML.safe_load(file)
+    @filters = YAML.safe_load(File.read('./lib/filters/filter_keys.yml'))
 
     @conversation_filters = @filters['conversations']
     @contact_filters = @filters['contacts']
@@ -26,12 +33,7 @@ class AutomationRules::ConditionsFilterService < FilterService
     return false unless rule_valid?
 
     @attribute_changed_query_filter = []
-
-    @rule.conditions.each_with_index do |query_hash, current_index|
-      @attribute_changed_query_filter << query_hash and next if query_hash['filter_operator'] == 'attribute_changed'
-
-      apply_filter(query_hash, current_index)
-    end
+    apply_rule_conditions
 
     records = base_relation.where(@query_string, @filter_values.with_indifferent_access)
     records = perform_attribute_changed_filter(records) if @attribute_changed_query_filter.any?
@@ -39,7 +41,7 @@ class AutomationRules::ConditionsFilterService < FilterService
     records.any?
   rescue StandardError => e
     Rails.logger.error "Error in AutomationRules::ConditionsFilterService: #{e.message}"
-    Rails.logger.info "AutomationRules::ConditionsFilterService failed while processing rule #{@rule.id} for conversation #{@conversation.id}"
+    log_filter_failure
     false
   end
 
@@ -131,6 +133,8 @@ class AutomationRules::ConditionsFilterService < FilterService
     attribute_key = query_hash['attribute_key']
     query_operator = query_hash['query_operator']
 
+    return build_label_query_string(query_hash, current_index, query_operator) if attribute_key == 'labels'
+
     filter_operator_value = filter_operation(query_hash, current_index)
 
     case current_filter['attribute_type']
@@ -183,24 +187,37 @@ class AutomationRules::ConditionsFilterService < FilterService
 
   private
 
+  def apply_rule_conditions
+    @rule.conditions.each_with_index do |query_hash, current_index|
+      @attribute_changed_query_filter << query_hash and next if query_hash['filter_operator'] == 'attribute_changed'
+
+      apply_filter(query_hash, current_index)
+    end
+  end
+
+  def log_filter_failure
+    target = @conversation || @contact
+    Rails.logger.info "Automation rule #{@rule.id} failed for #{target.class.name.downcase} #{target.id}"
+  end
+
   def base_relation
+    return contact_base_relation if @conversation.nil?
+
     records = Conversation.where(id: @conversation.id).joins(
       'LEFT OUTER JOIN contacts on conversations.contact_id = contacts.id'
     ).joins(
       'LEFT OUTER JOIN messages on messages.conversation_id = conversations.id'
     )
 
-    # Only add label joins when label conditions exist
-    if label_conditions?
-      records = records.joins(
-        'LEFT OUTER JOIN taggings ON taggings.taggable_id = conversations.id AND taggings.taggable_type = \'Conversation\''
-      ).joins(
-        'LEFT OUTER JOIN tags ON taggings.tag_id = tags.id'
-      )
-    end
+    records = records.joins(CONVERSATION_LABEL_JOINS) if label_conditions?
 
     records = records.where(messages: { id: @options[:message].id }) if @options[:message].present?
     records
+  end
+
+  def contact_base_relation
+    records = Contact.where(id: @contact.id)
+    label_conditions? ? records.joins(CONTACT_LABEL_JOINS) : records
   end
 
   def label_conditions?

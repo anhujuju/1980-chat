@@ -60,6 +60,7 @@ class Whatsapp::EmbeddedSignupService
     if channel_in_pending_state?(health_data)
       channel.prompt_reauthorization!
     else
+      channel.reauthorized!
       Rails.logger.info "[WHATSAPP] Channel #{channel.phone_number} health check passed"
     end
   rescue StandardError => e

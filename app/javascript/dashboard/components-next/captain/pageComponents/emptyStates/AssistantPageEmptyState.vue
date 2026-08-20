@@ -18,16 +18,17 @@ const onClick = () => {
   <FeatureSpotlight
     :title="$t('CAPTAIN.ASSISTANTS.EMPTY_STATE.FEATURE_SPOTLIGHT.TITLE')"
     :note="$t('CAPTAIN.ASSISTANTS.EMPTY_STATE.FEATURE_SPOTLIGHT.NOTE')"
-    fallback-thumbnail="/assets/images/dashboard/captain/assistant-light.svg"
-    fallback-thumbnail-dark="/assets/images/dashboard/captain/assistant-dark.svg"
+    fallback-thumbnail="/assets/images/dashboard/captain/robo.png"
+    fallback-thumbnail-dark="/assets/images/dashboard/captain/robo.png"
     learn-more-url="https://chwt.app/captain-assistant"
-    class="mb-8"
+    class="tic-feature-spotlight mb-8"
     :hide-actions="!isOnChatwootCloud"
   />
   <EmptyStateLayout
     :title="$t('CAPTAIN.ASSISTANTS.EMPTY_STATE.TITLE')"
     :subtitle="$t('CAPTAIN.ASSISTANTS.EMPTY_STATE.SUBTITLE')"
     :action-perms="['administrator']"
+    class="tic-empty-state-card"
   >
     <template #empty-state-item>
       <div class="grid grid-cols-1 gap-4 p-px overflow-hidden">

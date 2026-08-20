@@ -146,11 +146,11 @@ export default {
       class="p-2 border border-solid rounded-lg"
       :class="getInputErrorClass(errorMessage)"
     >
-      <div class="flex gap-1">
+      <div class="filter-inputs">
         <select
           v-if="groupedFilters"
           v-model="attributeKey"
-          class="max-w-[30%] mb-0 mr-1"
+          class="filter-inputs__attribute"
           @change="resetFilter()"
         >
           <optgroup
@@ -171,7 +171,7 @@ export default {
         <select
           v-else
           v-model="attributeKey"
-          class="max-w-[30%] mb-0 mr-1"
+          class="filter-inputs__attribute"
           @change="resetFilter()"
         >
           <option
@@ -184,7 +184,7 @@ export default {
           </option>
         </select>
 
-        <select v-model="filterOperator" class="max-w-[20%] mb-0 mr-1">
+        <select v-model="filterOperator" class="filter-inputs__operator">
           <option
             v-for="(operator, o) in operators"
             :key="o"
@@ -194,7 +194,7 @@ export default {
           </option>
         </select>
 
-        <div v-if="showUserInput" class="flex-grow mr-1 filter__answer--wrap">
+        <div v-if="showUserInput" class="filter__answer--wrap">
           <div
             v-if="inputType === 'multi_select'"
             class="multiselect-wrap--small"
@@ -259,7 +259,7 @@ export default {
           icon="i-lucide-x"
           slate
           ghost
-          class="flex-shrink-0"
+          class="filter-inputs__remove"
           @click="removeFilter"
         />
       </div>
@@ -289,7 +289,41 @@ export default {
 </template>
 
 <style lang="scss" scoped>
+.filter-inputs {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns:
+    minmax(10rem, 1.2fr) minmax(8rem, 0.8fr) minmax(11rem, 1.35fr)
+    2.5rem;
+  gap: 0.5rem;
+  align-items: start;
+
+  select,
+  input,
+  .multiselect {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+.filter-inputs__attribute,
+.filter-inputs__operator,
+.filter-inputs__remove {
+  min-width: 0;
+  margin: 0 !important;
+}
+
+.filter-inputs__remove {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+}
+
 .filter__answer--wrap {
+  width: 100%;
+  min-width: 0;
+
   input {
     @apply bg-n-background mb-0 text-n-slate-12 border-n-weak;
   }
@@ -301,5 +335,42 @@ export default {
 
 .multiselect {
   @apply mb-0;
+}
+
+@container (max-width: 44rem) {
+  .filter-inputs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.5rem;
+  }
+
+  .filter__answer--wrap {
+    grid-column: 1 / 3;
+  }
+
+  .filter-inputs__remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+@container (max-width: 28rem) {
+  .filter-inputs {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+  }
+
+  .filter-inputs__attribute,
+  .filter-inputs__operator,
+  .filter__answer--wrap {
+    grid-column: 1 / -1;
+  }
+
+  .filter-inputs__attribute {
+    padding-right: 3rem;
+  }
+
+  .filter-inputs__remove {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
 }
 </style>

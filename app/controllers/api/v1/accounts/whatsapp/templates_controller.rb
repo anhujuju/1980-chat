@@ -8,7 +8,7 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
 
   # POST /api/v1/accounts/:account_id/whatsapp/templates
   def create
-    raise ActiveRecord::RecordNotFound unless gupshup_channel?
+    raise ActiveRecord::RecordNotFound unless template_management_channel?
 
     result = whatsapp_channel.provider_service.create_template(template_create_params)
     render json: { success: true, template: result }
@@ -18,7 +18,7 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
 
   # PUT /api/v1/accounts/:account_id/whatsapp/templates/:id
   def update
-    raise ActiveRecord::RecordNotFound unless gupshup_channel?
+    raise ActiveRecord::RecordNotFound unless template_management_channel?
 
     result = whatsapp_channel.provider_service.update_template(params[:id], template_update_params)
     render json: { success: true, template: result }
@@ -28,7 +28,7 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
 
   # DELETE /api/v1/accounts/:account_id/whatsapp/templates/:id
   def destroy
-    raise ActiveRecord::RecordNotFound unless gupshup_channel?
+    raise ActiveRecord::RecordNotFound unless template_management_channel?
 
     whatsapp_channel.provider_service.delete_template(params[:element_name], params[:id])
     render json: { success: true }
@@ -48,14 +48,19 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
 
   def fetch_inbox
     @inbox = Current.account.inboxes.find(params[:inbox_id])
+    authorize @inbox, action_name == 'index' ? :show? : :update?
   end
 
   def whatsapp_channel
     @whatsapp_channel ||= @inbox.channel
   end
 
-  def gupshup_channel?
-    whatsapp_channel&.whatsapp? && whatsapp_channel.provider == 'gupshup'
+  def template_management_channel?
+    whatsapp_channel? && whatsapp_channel.provider_service.respond_to?(:create_template)
+  end
+
+  def whatsapp_channel?
+    @inbox.whatsapp? && whatsapp_channel.is_a?(Channel::Whatsapp)
   end
 
   def template_create_params
@@ -67,6 +72,7 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
       :allowTemplateCategoryChange, :addSecurityRecommendation,
       :codeExpirationMinutes
     )
+    permitted[:buttons] = permitted_buttons if params[:buttons].is_a?(Array)
     permitted.to_h.symbolize_keys
   end
 
@@ -74,8 +80,22 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
     permitted = params.permit(
       :content, :templateType, :category, :example,
       :enableSample, :header, :footer, :buttons,
-      :mediaUrl, :exampleMedia, :mediaId
+      :mediaUrl, :exampleMedia, :mediaId, :exampleHeader
     )
+    permitted[:buttons] = permitted_buttons if params[:buttons].is_a?(Array)
     permitted.to_h.symbolize_keys
+  end
+
+  def permitted_buttons
+    params[:buttons].map do |button|
+      button_params = if button.is_a?(ActionController::Parameters)
+                        button
+                      else
+                        ActionController::Parameters.new(button)
+                      end
+      permitted = button_params.permit(:type, :text, :url, :phone_number, :example)
+      permitted[:example] = Array(button_params[:example]).map(&:to_s) if button_params[:example].is_a?(Array)
+      permitted.to_h
+    end
   end
 end

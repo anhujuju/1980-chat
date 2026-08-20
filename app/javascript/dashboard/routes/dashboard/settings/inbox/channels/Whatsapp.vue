@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n, I18nT } from 'vue-i18n';
-import Twilio from './Twilio.vue';
 import ThreeSixtyDialogWhatsapp from './360DialogWhatsapp.vue';
 import CloudWhatsapp from './CloudWhatsapp.vue';
 import GupshupWhatsapp from './GupshupWhatsapp.vue';
@@ -15,7 +14,6 @@ const { t } = useI18n();
 
 const PROVIDER_TYPES = {
   WHATSAPP: 'whatsapp',
-  TWILIO: 'twilio',
   WHATSAPP_CLOUD: 'whatsapp_cloud',
   WHATSAPP_EMBEDDED: 'whatsapp_embedded',
   WHATSAPP_MANUAL: 'whatsapp_manual',
@@ -48,12 +46,6 @@ const availableProviders = computed(() => [
     title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.GUPSHUP'),
     description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.GUPSHUP_DESC'),
     icon: 'i-woot-whatsapp',
-  },
-  {
-    key: PROVIDER_TYPES.TWILIO,
-    title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.TWILIO'),
-    description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.TWILIO_DESC'),
-    icon: 'i-woot-twilio',
   },
 ]);
 
@@ -139,10 +131,8 @@ const handleManualLinkClick = () => {
         <CloudWhatsapp v-else-if="shouldShowCloudWhatsapp(selectedProvider)" />
 
         <!-- Other providers -->
-        <GupshupWhatsapp v-else-if="selectedProvider === PROVIDER_TYPES.GUPSHUP" />
-        <Twilio
-          v-else-if="selectedProvider === PROVIDER_TYPES.TWILIO"
-          type="whatsapp"
+        <GupshupWhatsapp
+          v-else-if="selectedProvider === PROVIDER_TYPES.GUPSHUP"
         />
         <ThreeSixtyDialogWhatsapp
           v-else-if="selectedProvider === PROVIDER_TYPES.THREE_SIXTY_DIALOG"

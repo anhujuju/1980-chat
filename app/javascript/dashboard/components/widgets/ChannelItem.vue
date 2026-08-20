@@ -44,20 +44,14 @@ const isActive = computed(() => {
     );
   }
 
-  if (key === 'voice') {
-    return props.enabledFeatures.channel_voice;
-  }
-
   return [
     'website',
-    'twilio',
     'api',
     'whatsapp',
     'sms',
     'telegram',
     'line',
     'instagram',
-    'voice',
   ].includes(key);
 });
 
@@ -65,7 +59,7 @@ const isComingSoon = computed(() => {
   const { key } = props.channel;
   // Show "Coming Soon" only if the channel is marked as coming soon
   // and the corresponding feature flag is not enabled yet.
-  return ['voice'].includes(key) && !isActive.value;
+  return [].includes(key) && !isActive.value;
 });
 
 const onItemClick = () => {

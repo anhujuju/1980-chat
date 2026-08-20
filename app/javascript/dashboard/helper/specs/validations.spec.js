@@ -2,6 +2,18 @@ import { describe, it, expect } from 'vitest';
 import { validateAutomation } from '../validations';
 
 describe('validateAutomation', () => {
+  it('allows contact created automations without conditions', () => {
+    const automation = {
+      name: 'Tag new contacts',
+      description: 'Adds a label to every new contact',
+      event_name: 'contact_created',
+      conditions: [],
+      actions: [{ action_name: 'add_label', action_params: ['new-contact'] }],
+    };
+
+    expect(validateAutomation(automation)).toEqual({});
+  });
+
   it('should return no errors for a valid automation', () => {
     const validAutomation = {
       name: 'Test Automation',

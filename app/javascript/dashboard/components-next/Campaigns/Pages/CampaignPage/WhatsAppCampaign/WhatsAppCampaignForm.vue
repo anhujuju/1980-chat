@@ -171,7 +171,7 @@ watch(
 </script>
 
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+  <form class="tic-campaign-form" @submit.prevent="handleSubmit">
     <Input
       v-model="state.title"
       :label="t('CAMPAIGN.WHATSAPP.CREATE.FORM.TITLE.LABEL')"
@@ -245,7 +245,7 @@ watch(
       :message-type="formErrors.scheduledAt ? 'error' : 'info'"
     />
 
-    <div class="flex gap-3 justify-between items-center w-full">
+    <div class="tic-campaign-form__actions">
       <Button
         variant="faded"
         color="slate"
@@ -264,3 +264,38 @@ watch(
     </div>
   </form>
 </template>
+
+<style scoped>
+.tic-campaign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.tic-campaign-form__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 1rem 0 1.25rem;
+  background: #071827;
+  border-top: 1px solid rgba(148, 234, 255, 0.16);
+}
+
+:global(body:not(.dark)) .tic-campaign-form__actions {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+@media (max-width: 420px) {
+  .tic-campaign-form__actions {
+    flex-direction: column-reverse;
+  }
+}
+</style>

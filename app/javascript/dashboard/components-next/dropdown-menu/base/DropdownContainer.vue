@@ -21,9 +21,13 @@ provideDropdownContext({
 </script>
 
 <template>
-  <div v-on-click-outside="closeMenu" class="relative space-y-2">
+  <div
+    v-on-click-outside="closeMenu"
+    class="relative space-y-2"
+    :class="{ 'z-[12000]': isOpen }"
+  >
     <slot name="trigger" :is-open :toggle="() => toggle()" />
-    <div v-if="isOpen" class="absolute">
+    <div v-if="isOpen" class="absolute z-[12000]">
       <slot />
     </div>
   </div>

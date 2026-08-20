@@ -9,7 +9,6 @@ import wootConstants from 'dashboard/constants/globals';
 import { INBOX_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 
 import InboxCard from 'dashboard/components-next/Inbox/InboxCard.vue';
-import InboxListHeader from './components/InboxListHeader.vue';
 import IntersectionObserver from 'dashboard/components/IntersectionObserver.vue';
 import CmdBarConversationSnooze from 'dashboard/routes/dashboard/commands/CmdBarConversationSnooze.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
@@ -26,6 +25,21 @@ const status = ref('');
 const type = ref('');
 const sortOrder = ref(wootConstants.INBOX_SORT_BY.NEWEST);
 const isInboxContextMenuOpen = ref(false);
+const activeAssigneeTab = ref('mine');
+const searchQuery = ref('');
+const selectedViewFilter = ref('all');
+const selectedChannelId = ref('');
+
+const INBOX_SIDEBAR_COPY = computed(() => ({
+  searchPlaceholder: t('CHAT_LIST.TIC_SIDEBAR.SEARCH_PLACEHOLDER'),
+  callTitle: t('CHAT_LIST.TIC_SIDEBAR.VOICE_DIALER_TITLE'),
+  mine: t('CHAT_LIST.ASSIGNEE_TYPE_TABS.me'),
+  unassigned: t('CHAT_LIST.ASSIGNEE_TYPE_TABS.unassigned'),
+  all: t('CHAT_LIST.ASSIGNEE_TYPE_TABS.all'),
+  unattended: t('CHAT_LIST.TIC_SIDEBAR.VIEW_UNATTENDED'),
+  mentions: t('CHAT_LIST.TIC_SIDEBAR.VIEW_MENTIONS'),
+  channels: t('CHAT_LIST.TIC_SIDEBAR.CHANNELS'),
+}));
 
 const infiniteLoaderOptions = computed(() => ({
   root: notificationList.value,
@@ -36,6 +50,8 @@ const meta = useMapGetter('notifications/getMeta');
 const uiFlags = useMapGetter('notifications/getUIFlags');
 const records = useMapGetter('notifications/getFilteredNotificationsV4');
 const inboxById = useMapGetter('inboxes/getInboxById');
+const inboxesList = useMapGetter('inboxes/getInboxes');
+const currentUser = useMapGetter('getCurrentUser');
 
 const currentConversationId = computed(() => Number(route.params.id));
 
@@ -50,12 +66,87 @@ const notifications = computed(() => {
   return records.value(inboxFilters.value);
 });
 
+const connectedInboxOptions = computed(() =>
+  inboxesList.value
+    .filter(inboxItem => inboxItem?.id && inboxItem?.name)
+    .map(inboxItem => ({
+      id: String(inboxItem.id),
+      name: inboxItem.name,
+    }))
+);
+
+const filteredNotifications = computed(() => {
+  const normalizedSearch = searchQuery.value.trim().toLowerCase();
+
+  return notifications.value.filter(notificationItem => {
+    const actor = notificationItem.primaryActor || {};
+    const sender = actor.meta?.sender || actor.meta?.contact || {};
+    const inboxId = actor.inboxId || actor.inbox_id;
+    const assigneeId = actor.assigneeId || actor.assignee_id;
+    const notificationType =
+      notificationItem.notificationType || notificationItem.notification_type;
+
+    if (
+      selectedChannelId.value &&
+      String(inboxId) !== selectedChannelId.value
+    ) {
+      return false;
+    }
+
+    if (activeAssigneeTab.value === 'mine') {
+      if (Number(assigneeId) !== Number(currentUser.value?.id)) return false;
+    } else if (activeAssigneeTab.value === 'unassigned' && assigneeId) {
+      return false;
+    }
+
+    if (selectedViewFilter.value === 'unattended' && assigneeId) {
+      return false;
+    }
+
+    if (
+      selectedViewFilter.value === 'mentions' &&
+      !String(notificationType || '')
+        .toLowerCase()
+        .includes('mention')
+    ) {
+      return false;
+    }
+
+    if (!normalizedSearch) return true;
+
+    const inboxName =
+      inboxesList.value.find(
+        inboxItem => Number(inboxItem.id) === Number(inboxId)
+      )?.name || '';
+    const haystack = [
+      sender.name,
+      sender.email,
+      sender.phoneNumber,
+      sender.phone_number,
+      actor.name,
+      actor.email,
+      actor.displayId,
+      actor.display_id,
+      actor.lastActivityAt,
+      inboxName,
+      notificationItem.message,
+      notificationItem.content,
+      notificationType,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    return haystack.includes(normalizedSearch);
+  });
+});
+
 const showEndOfList = computed(() => {
   return uiFlags.value.isAllNotificationsLoaded && !uiFlags.value.isFetching;
 });
 
 const showEmptyState = computed(() => {
-  return !uiFlags.value.isFetching && !notifications.value.length;
+  return !uiFlags.value.isFetching && !filteredNotifications.value.length;
 });
 
 const stateInbox = inboxId => {
@@ -142,18 +233,8 @@ const deleteNotification = async notificationItem => {
   }
 };
 
-const onFilterChange = option => {
-  const { STATUS, TYPE, SORT_ORDER } = wootConstants.INBOX_FILTER_TYPE;
-  if (option.type === STATUS) {
-    status.value = option.selected ? option.key : '';
-  }
-  if (option.type === TYPE) {
-    type.value = option.selected ? option.key : '';
-  }
-  if (option.type === SORT_ORDER) {
-    sortOrder.value = option.key;
-  }
-  fetchNotifications();
+const openVoiceDialer = () => {
+  window.dispatchEvent(new CustomEvent('voice:openDialer'));
 };
 
 const setSavedFilter = () => {
@@ -216,28 +297,96 @@ watch(currentConversationId, () => {
 
 onMounted(() => {
   scrollActiveIntoView();
+  store.dispatch('inboxes/get');
   setSavedFilter();
   fetchNotifications();
 });
 </script>
 
 <template>
-  <section class="flex w-full h-full bg-n-solid-1">
+  <section class="tic-inbox-layout flex w-full h-full bg-n-solid-1">
     <div
       class="flex flex-col h-full w-full lg:min-w-[340px] lg:max-w-[340px] ltr:border-r rtl:border-l border-n-weak"
       :class="!currentConversationId ? 'flex' : 'hidden xl:flex'"
     >
-      <InboxListHeader
-        :is-context-menu-open="isInboxContextMenuOpen"
-        @filter="onFilterChange"
-        @redirect="redirectToInbox"
-      />
+      <div class="tic-inbox-sidebar-header">
+        <div class="tic-inbox-search-row">
+          <label class="tic-inbox-search">
+            <span class="i-lucide-search size-4" />
+            <input
+              v-model="searchQuery"
+              type="search"
+              :placeholder="INBOX_SIDEBAR_COPY.searchPlaceholder"
+            />
+          </label>
+          <button
+            type="button"
+            class="tic-inbox-call-button"
+            :title="INBOX_SIDEBAR_COPY.callTitle"
+            @click="openVoiceDialer"
+          >
+            <span class="i-lucide-phone size-4" />
+          </button>
+        </div>
+
+        <div class="tic-inbox-tabs">
+          <button
+            type="button"
+            class="tic-inbox-tab"
+            :class="{ 'is-active': activeAssigneeTab === 'mine' }"
+            @click="activeAssigneeTab = 'mine'"
+          >
+            {{ INBOX_SIDEBAR_COPY.mine }}
+          </button>
+          <button
+            type="button"
+            class="tic-inbox-tab"
+            :class="{ 'is-active': activeAssigneeTab === 'unassigned' }"
+            @click="activeAssigneeTab = 'unassigned'"
+          >
+            {{ INBOX_SIDEBAR_COPY.unassigned }}
+          </button>
+          <button
+            type="button"
+            class="tic-inbox-tab"
+            :class="{ 'is-active': activeAssigneeTab === 'all' }"
+            @click="activeAssigneeTab = 'all'"
+          >
+            {{ INBOX_SIDEBAR_COPY.all }}
+          </button>
+        </div>
+
+        <div class="tic-inbox-filter-row">
+          <select v-model="selectedViewFilter" class="tic-inbox-select">
+            <option value="all">{{ INBOX_SIDEBAR_COPY.all }}</option>
+            <option value="unattended">
+              {{ INBOX_SIDEBAR_COPY.unattended }}
+            </option>
+            <option value="mentions">{{ INBOX_SIDEBAR_COPY.mentions }}</option>
+          </select>
+
+          <select
+            v-if="connectedInboxOptions.length"
+            v-model="selectedChannelId"
+            class="tic-inbox-select"
+          >
+            <option value="">{{ INBOX_SIDEBAR_COPY.channels }}</option>
+            <option
+              v-for="inboxItem in connectedInboxOptions"
+              :key="inboxItem.id"
+              :value="inboxItem.id"
+            >
+              {{ inboxItem.name }}
+            </option>
+          </select>
+        </div>
+      </div>
       <div
         ref="notificationList"
-        class="flex flex-col gap-0.5 w-full h-[calc(100%-56px)] pb-4 overflow-x-hidden px-2 overflow-y-auto divide-y divide-n-weak [&>*:hover]:!border-y-transparent [&>*.active]:!border-y-transparent [&>*:hover+*]:!border-t-transparent [&>*.active+*]:!border-t-transparent"
+        class="flex flex-col gap-0.5 w-full h-full pb-4 overflow-x-hidden px-2 overflow-y-auto divide-y divide-n-weak [&>*:hover]:!border-y-transparent [&>*.active]:!border-y-transparent [&>*:hover+*]:!border-t-transparent [&>*.active+*]:!border-t-transparent"
       >
         <InboxCard
-          v-for="notificationItem in notifications"
+          v-for="notificationItem in filteredNotifications"
           :key="notificationItem.id"
           :inbox-item="notificationItem"
           :state-inbox="stateInbox(notificationItem.primaryActor?.inboxId)"
@@ -274,3 +423,191 @@ onMounted(() => {
     <CmdBarConversationSnooze />
   </section>
 </template>
+
+<style scoped lang="scss">
+.tic-inbox-sidebar-header {
+  display: grid;
+  flex-shrink: 0;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+.tic-inbox-search-row,
+.tic-inbox-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.tic-inbox-search-row {
+  height: 2.375rem;
+}
+
+.tic-inbox-filter-row {
+  min-height: 2rem;
+}
+
+.tic-inbox-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 2.375rem;
+  padding: 0 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9bd8ff;
+  box-sizing: border-box;
+  line-height: 1;
+
+  input {
+    display: block;
+    width: 100%;
+    height: 1rem !important;
+    min-height: 0 !important;
+    min-width: 0;
+    margin: 0 0 0 0.5rem !important;
+    padding: 0 !important;
+    border: 0;
+    outline: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    appearance: none;
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.8125rem;
+    line-height: 1;
+
+    &::placeholder {
+      color: rgba(191, 219, 254, 0.8);
+    }
+
+    &::-webkit-search-decoration,
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+}
+
+.tic-inbox-call-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  flex-shrink: 0;
+  border: 1px solid rgba(38, 217, 247, 0.3);
+  border-radius: 0.75rem;
+  background: rgba(38, 217, 247, 0.12);
+  color: #26d9f7;
+  line-height: 1;
+}
+
+.tic-inbox-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.25rem;
+  height: 2.375rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.tic-inbox-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 1.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(191, 219, 254, 0.88);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+
+  &.is-active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    box-shadow: 0 0.65rem 1.5rem rgba(0, 0, 0, 0.16);
+  }
+}
+
+.tic-inbox-select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 0.75rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.75rem;
+  line-height: 1;
+
+  option {
+    background: #06040e;
+    color: #ffffff;
+  }
+}
+
+:global(body:not(.dark)) {
+  .tic-inbox-search {
+    border-color: rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    color: #0f6fa2;
+    box-shadow: none;
+
+    input {
+      color: #0f172a;
+
+      &::placeholder {
+        color: #53657f;
+      }
+    }
+  }
+
+  .tic-inbox-tabs {
+    border-color: rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    box-shadow: none;
+  }
+
+  .tic-inbox-tab {
+    color: #334155;
+
+    &.is-active {
+      background: rgba(139, 42, 201, 0.12);
+      color: #111827;
+      box-shadow: none;
+    }
+  }
+
+  .tic-inbox-select {
+    border-color: rgba(15, 23, 42, 0.08);
+    background: #ffffff;
+    color: #111827;
+    box-shadow: none;
+
+    option {
+      background: #ffffff;
+      color: #111827;
+    }
+  }
+
+  .tic-inbox-call-button {
+    border-color: rgba(14, 165, 233, 0.28);
+    background: rgba(38, 217, 247, 0.15);
+    color: #0284c7;
+  }
+}
+</style>

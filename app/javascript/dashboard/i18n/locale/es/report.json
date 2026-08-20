@@ -53,8 +53,8 @@
       "LAST_7_DAYS": "Últimos 7 días",
       "LAST_14_DAYS": "Últimos 14 días",
       "LAST_30_DAYS": "Últimos 30 días",
-      "THIS_MONTH": "This month",
-      "LAST_MONTH": "Last month",
+      "THIS_MONTH": "Este mes",
+      "LAST_MONTH": "Mes anterior",
       "LAST_3_MONTHS": "Últimos 3 meses",
       "LAST_6_MONTHS": "Últimos 6 meses",
       "LAST_YEAR": "Último año",
@@ -123,12 +123,12 @@
     },
     "PAGINATION": {
       "RESULTS": "Mostrando {start} a {end} de {total} resultados",
-      "PER_PAGE_TEMPLATE": "{size} / page"
+      "PER_PAGE_TEMPLATE": "{size} por pagina"
     }
   },
   "AGENT_REPORTS": {
     "HEADER": "Resumen de agentes",
-    "DESCRIPTION": "Easily track agent performance with key metrics such as conversations, response times, resolution times, and resolved cases. Click an agent’s name to learn more.",
+    "DESCRIPTION": "Consulta el rendimiento de los agentes con metricas clave como conversaciones, tiempos de respuesta, tiempos de resolucion y casos resueltos. Haz clic en el nombre de un agente para ver mas detalles.",
     "LOADING_CHART": "Cargando datos del gráfico...",
     "NO_ENOUGH_DATA": "No hemos recibido suficientes puntos de datos para generar el informe. Inténtalo de nuevo más tarde.",
     "DOWNLOAD_AGENT_REPORTS": "Descargar reportes de agente",
@@ -196,11 +196,11 @@
   },
   "LABEL_REPORTS": {
     "HEADER": "Resumen de etiquetas",
-    "DESCRIPTION": "Track label performance with key metrics including conversations, response times, resolution times, and resolved cases. Click a label name for detailed insights.",
+    "DESCRIPTION": "Consulta el rendimiento de las etiquetas con metricas clave como conversaciones, tiempos de respuesta, tiempos de resolucion y casos resueltos. Haz clic en una etiqueta para ver mas detalles.",
     "LOADING_CHART": "Cargando datos del gráfico...",
     "NO_ENOUGH_DATA": "No hemos recibido suficientes puntos de datos para generar el informe. Inténtalo de nuevo más tarde.",
     "DOWNLOAD_LABEL_REPORTS": "Descargar reportes de etiquetas",
-    "FILTER_DROPDOWN_LABEL": "Seleecionar etiqueta",
+    "FILTER_DROPDOWN_LABEL": "Seleccionar etiqueta",
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "Conversaciones",
@@ -264,13 +264,13 @@
   },
   "INBOX_REPORTS": {
     "HEADER": "Resumen de bandeja de entrada",
-    "DESCRIPTION": "Quickly view your inbox performance with key metrics like conversations, response times, resolution times, and resolved cases—all in one place. Click an inbox name for more details.",
+    "DESCRIPTION": "Consulta rapidamente el rendimiento de tus canales con metricas clave como conversaciones, tiempos de respuesta, tiempos de resolucion y casos resueltos.",
     "LOADING_CHART": "Cargando datos del gráfico...",
     "NO_ENOUGH_DATA": "No hemos recibido suficientes puntos de datos para generar el informe. Inténtalo de nuevo más tarde.",
     "DOWNLOAD_INBOX_REPORTS": "Descargar reportes de bandeja de entrada",
-    "FILTER_DROPDOWN_LABEL": "Seleccione una bandeja de entrada",
-    "ALL_INBOXES": "All Inboxes",
-    "SEARCH_INBOX": "Search Inbox",
+    "FILTER_DROPDOWN_LABEL": "Seleccionar canal",
+    "ALL_INBOXES": "Todos los canales",
+    "SEARCH_INBOX": "Buscar canal",
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "Conversaciones",
@@ -334,7 +334,7 @@
   },
   "TEAM_REPORTS": {
     "HEADER": "Vista general del equipo",
-    "DESCRIPTION": "Get a snapshot of your team’s performance with essential metrics, including conversations, response times, resolution times, and resolved cases. Click a team name for more details.",
+    "DESCRIPTION": "Consulta el rendimiento de tus equipos con metricas clave como conversaciones, tiempos de respuesta, tiempos de resolucion y casos resueltos. Haz clic en un equipo para ver mas detalles.",
     "LOADING_CHART": "Cargando datos del gráfico...",
     "NO_ENOUGH_DATA": "No hemos recibido suficientes puntos de datos para generar el informe. Inténtalo de nuevo más tarde.",
     "DOWNLOAD_TEAM_REPORTS": "Descargar informes del equipo",
@@ -473,7 +473,7 @@
       "DOWNLOAD_REPORT": "Descargar reporte"
     },
     "RESOLUTION_HEATMAP": {
-      "HEADER": "Resolutions",
+      "HEADER": "Resoluciones",
       "NO_CONVERSATIONS": "No hay conversaciones",
       "CONVERSATION": "{count} conversación",
       "CONVERSATIONS": "{count} conversaciones",
@@ -491,10 +491,10 @@
       }
     },
     "TEAM_CONVERSATIONS": {
-      "ALL_TEAMS": "All Teams",
-      "HEADER": "Conversations by teams",
-      "LOADING_MESSAGE": "Loading team metrics...",
-      "NO_TEAMS": "There is no data available",
+      "ALL_TEAMS": "Todos los equipos",
+      "HEADER": "Conversaciones por equipo",
+      "LOADING_MESSAGE": "Cargando metricas del equipo...",
+      "NO_TEAMS": "No hay datos disponibles",
       "TABLE_HEADER": {
         "TEAM": "Equipo",
         "OPEN": "Abrir",
@@ -573,9 +573,9 @@
     "AGENT": "Agente",
     "TEAM": "Equipo",
     "LABEL": "Etiqueta",
-    "AVG_RESOLUTION_TIME": "Avg. Resolution Time",
-    "AVG_FIRST_RESPONSE_TIME": "Avg. First Response Time",
-    "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
+    "AVG_RESOLUTION_TIME": "Tiempo medio de resolucion",
+    "AVG_FIRST_RESPONSE_TIME": "Tiempo medio de primera respuesta",
+    "AVG_REPLY_TIME": "Tiempo medio de espera del cliente",
     "RESOLUTION_COUNT": "Número de resoluciones",
     "CONVERSATIONS": "Núm. de conversaciones"
   }

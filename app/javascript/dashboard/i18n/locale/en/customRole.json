@@ -27,6 +27,16 @@
         "DESCRIPTION": "Description",
         "PERMISSIONS": "Permissions",
         "ACTIONS": "Actions"
+      },
+      "DUMMY": {
+        "ALL_PERMISSIONS": "All Permissions",
+        "ALL_PERMISSIONS_DESC": "All permissions",
+        "CONVERSATION_PERMISSIONS": "Conversation Permissions",
+        "CONVERSATION_PERMISSIONS_DESC": "Conversation permissions",
+        "CONTACT_PERMISSIONS": "Contact Permissions",
+        "CONTACT_PERMISSIONS_DESC": "Contact permissions",
+        "REPORT_PERMISSIONS": "Report Permissions",
+        "REPORT_PERMISSIONS_DESC": "Report permissions"
       }
     },
     "PERMISSIONS": {

@@ -122,8 +122,8 @@ es:
       resolution_count: Número de resoluciones
       avg_customer_waiting_time: Tiempo promedio de espera del cliente
     inbox_csv:
-      inbox_name: Nombre de la bandeja de entrada
-      inbox_type: Tipo de bandeja de entrada
+      inbox_name: Nombre del canal
+      inbox_type: Tipo de canal
       conversations_count: Núm. de conversaciones
       avg_first_response_time: Promedio de tiempo de la primera respuesta
       avg_resolution_time: Tiempo promedio de resolución
@@ -132,7 +132,7 @@ es:
       conversations_count: Núm. de conversaciones
       avg_first_response_time: Promedio de tiempo de la primera respuesta
       avg_resolution_time: Tiempo promedio de resolución
-      avg_reply_time: Avg reply time
+      avg_reply_time: Tiempo promedio de respuesta
       resolution_count: Número de resoluciones
     team_csv:
       team_name: Nombre del equipo
@@ -142,7 +142,7 @@ es:
       resolution_count: Número de resoluciones
       avg_customer_waiting_time: Tiempo promedio de espera del cliente
     conversation_traffic_csv:
-      timezone: Timezone
+      timezone: Zona horaria
     sla_csv:
       conversation_id: ID de conversación
       sla_policy_breached: Política de SLA

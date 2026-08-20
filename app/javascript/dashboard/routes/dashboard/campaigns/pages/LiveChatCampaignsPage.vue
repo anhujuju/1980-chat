@@ -73,6 +73,7 @@ const handleDelete = campaign => {
       v-else
       :title="t('CAMPAIGN.LIVE_CHAT.EMPTY_STATE.TITLE')"
       :subtitle="t('CAMPAIGN.LIVE_CHAT.EMPTY_STATE.SUBTITLE')"
+      :show-backdrop="false"
       class="pt-14"
     />
     <EditLiveChatCampaignDialog

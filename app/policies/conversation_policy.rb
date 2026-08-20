@@ -14,7 +14,7 @@ class ConversationPolicy < ApplicationPolicy
   private
 
   def agent_can_view_conversation?
-    inbox_access? || team_access?
+    assigned_to_user? || team_access?
   end
 
   def administrator?
@@ -23,10 +23,6 @@ class ConversationPolicy < ApplicationPolicy
 
   def agent_bot?
     user.is_a?(AgentBot)
-  end
-
-  def inbox_access?
-    user.inboxes.where(account_id: account&.id).exists?(id: record.inbox_id)
   end
 
   def team_access?

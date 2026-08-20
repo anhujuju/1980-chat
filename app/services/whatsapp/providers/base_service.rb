@@ -33,7 +33,7 @@ class Whatsapp::Providers::BaseService
 
   def process_response(response, message)
     parsed_response = response.parsed_response
-    if response.success? && parsed_response['error'].blank?
+    if response.success? && parsed_response.is_a?(Hash) && parsed_response['error'].blank?
       parsed_response['messages'].first['id']
     else
       handle_error(response, message)
@@ -52,6 +52,17 @@ class Whatsapp::Providers::BaseService
     message.external_error = error_message
     message.status = :failed
     message.save!
+  end
+
+  def attachment_download_url(attachment, message)
+    url = attachment.download_url
+    if url.blank?
+      message.update!(status: :failed, external_error: 'Attachment URL is blank. Check ActiveStorage and FRONTEND_URL configuration.')
+      return
+    end
+
+    Rails.logger.warn "[WHATSAPP] Sending attachment with non-HTTPS URL: #{url}" unless url.start_with?('https://')
+    url
   end
 
   def create_buttons(items)

@@ -18,6 +18,30 @@ RSpec.describe AutomationRules::ConditionsFilterService do
   end
 
   describe '#perform' do
+    context 'when filtering a newly created contact' do
+      let(:contact) { create(:contact, account: account, name: 'Nuevo Cliente', email: 'cliente@example.com') }
+
+      it 'returns true when a contact attribute matches' do
+        rule.update!(
+          event_name: 'contact_created',
+          conditions: [{ 'values': ['example.com'], 'attribute_key': 'email', 'query_operator': nil,
+                         'filter_operator': 'contains' }]
+        )
+
+        expect(described_class.new(rule, nil, { contact: contact }).perform).to be(true)
+      end
+
+      it 'returns false when a contact attribute does not match' do
+        rule.update!(
+          event_name: 'contact_created',
+          conditions: [{ 'values': ['another.example'], 'attribute_key': 'email', 'query_operator': nil,
+                         'filter_operator': 'contains' }]
+        )
+
+        expect(described_class.new(rule, nil, { contact: contact }).perform).to be(false)
+      end
+    end
+
     context 'when conditions based on filter_operator equal_to' do
       before do
         rule.conditions = [{ 'values': ['open'], 'attribute_key': 'status', 'query_operator': nil, 'filter_operator': 'equal_to' }]

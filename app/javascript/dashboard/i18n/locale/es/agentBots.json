@@ -2,8 +2,8 @@
   "AGENT_BOTS": {
     "HEADER": "Bots",
     "LOADING_EDITOR": "Cargando el editor...",
-    "DESCRIPTION": "Los bots de agentes son como los miembros más fabulosos de tu equipo. Ellos pueden manejar las cosas pequeñas, así que usted puede centrarse en las cosas que importan. Inténtalos. Puedes administrar tus bots desde esta página o crear nuevos usando el botón 'Configurar un nuevo bot'.",
-    "LEARN_MORE": "Learn about agent bots",
+    "DESCRIPTION": "Los bots ayudan al equipo a responder conversaciones iniciales y transferirlas a un agente cuando sea necesario. Puedes administrarlos desde esta p?gina o crear uno nuevo con el bot?n Configurar un nuevo bot.",
+    "LEARN_MORE": "Conoce m?s sobre los bots",
     "GLOBAL_BOT": "Bot del sistema",
     "GLOBAL_BOT_BADGE": "Sistema",
     "AVATAR": {

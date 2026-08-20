@@ -76,6 +76,8 @@ const contactCustomViews = useMapGetter('customViews/getContactCustomViews');
 const conversationCustomViews = useMapGetter(
   'customViews/getConversationCustomViews'
 );
+const currentRole = useMapGetter('getCurrentRole');
+const isAdministrator = computed(() => currentRole.value === 'administrator');
 
 onMounted(() => {
   store.dispatch('labels/get');
@@ -125,7 +127,7 @@ const newReportRoutes = () => [
 const reportRoutes = computed(() => newReportRoutes());
 
 const menuItems = computed(() => {
-  return [
+  const items = [
     {
       name: 'Inbox',
       label: t('SIDEBAR.INBOX'),
@@ -219,6 +221,7 @@ const menuItems = computed(() => {
     },
     {
       name: 'Captain',
+      adminOnly: true,
       icon: 'i-woot-captain',
       label: t('SIDEBAR.CAPTAIN'),
       activeOn: ['captain_assistants_create_index'],
@@ -290,6 +293,7 @@ const menuItems = computed(() => {
     },
     {
       name: 'Contacts',
+      adminOnly: true,
       label: t('SIDEBAR.CONTACTS'),
       icon: 'i-lucide-contact',
       children: [
@@ -353,6 +357,7 @@ const menuItems = computed(() => {
     },
     {
       name: 'Companies',
+      adminOnly: true,
       label: t('SIDEBAR.COMPANIES'),
       icon: 'i-lucide-building-2',
       children: [
@@ -370,6 +375,7 @@ const menuItems = computed(() => {
     },
     {
       name: 'Reports',
+      adminOnly: true,
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',
       children: [
@@ -403,6 +409,7 @@ const menuItems = computed(() => {
     },
     {
       name: 'Campaigns',
+      adminOnly: true,
       label: t('SIDEBAR.CAMPAIGNS'),
       icon: 'i-lucide-megaphone',
       children: [
@@ -417,6 +424,11 @@ const menuItems = computed(() => {
           to: accountScopedRoute('campaigns_sms_index'),
         },
         {
+          name: 'Email',
+          label: 'Email',
+          to: accountScopedRoute('campaigns_email_index'),
+        },
+        {
           name: 'WhatsApp',
           label: t('SIDEBAR.WHATSAPP'),
           to: accountScopedRoute('campaigns_whatsapp_index'),
@@ -425,6 +437,7 @@ const menuItems = computed(() => {
     },
     {
       name: 'Portals',
+      adminOnly: true,
       label: t('SIDEBAR.HELP_CENTER.TITLE'),
       icon: 'i-lucide-library-big',
       children: [
@@ -474,112 +487,117 @@ const menuItems = computed(() => {
       name: 'Settings',
       label: t('SIDEBAR.SETTINGS'),
       icon: 'i-lucide-bolt',
-      children: [
-        {
-          name: 'Settings Account Settings',
-          label: t('SIDEBAR.ACCOUNT_SETTINGS'),
-          icon: 'i-lucide-briefcase',
-          to: accountScopedRoute('general_settings_index'),
-        },
-        {
-          name: 'Settings Agents',
-          label: t('SIDEBAR.AGENTS'),
-          icon: 'i-lucide-square-user',
-          to: accountScopedRoute('agent_list'),
-        },
-        {
-          name: 'Settings Teams',
-          label: t('SIDEBAR.TEAMS'),
-          icon: 'i-lucide-users',
-          to: accountScopedRoute('settings_teams_list'),
-        },
-        {
-          name: 'Settings Agent Assignment',
-          label: t('SIDEBAR.AGENT_ASSIGNMENT'),
-          icon: 'i-lucide-user-cog',
-          to: accountScopedRoute('assignment_policy_index'),
-        },
-        {
-          name: 'Settings Inboxes',
-          label: t('SIDEBAR.INBOXES'),
-          icon: 'i-lucide-inbox',
-          to: accountScopedRoute('settings_inbox_list'),
-        },
-        {
-          name: 'Settings Labels',
-          label: t('SIDEBAR.LABELS'),
-          icon: 'i-lucide-tags',
-          to: accountScopedRoute('labels_list'),
-        },
-        {
-          name: 'Settings Custom Attributes',
-          label: t('SIDEBAR.CUSTOM_ATTRIBUTES'),
-          icon: 'i-lucide-code',
-          to: accountScopedRoute('attributes_list'),
-        },
-        {
-          name: 'Settings Automation',
-          label: t('SIDEBAR.AUTOMATION'),
-          icon: 'i-lucide-workflow',
-          to: accountScopedRoute('automation_list'),
-        },
-        {
-          name: 'Settings Agent Bots',
-          label: t('SIDEBAR.AGENT_BOTS'),
-          icon: 'i-lucide-bot',
-          to: accountScopedRoute('agent_bots'),
-        },
-        {
-          name: 'Settings Macros',
-          label: t('SIDEBAR.MACROS'),
-          icon: 'i-lucide-toy-brick',
-          to: accountScopedRoute('macros_wrapper'),
-        },
-        {
-          name: 'Settings Canned Responses',
-          label: t('SIDEBAR.CANNED_RESPONSES'),
-          icon: 'i-lucide-message-square-quote',
-          to: accountScopedRoute('canned_list'),
-        },
-        {
-          name: 'Settings Integrations',
-          label: t('SIDEBAR.INTEGRATIONS'),
-          icon: 'i-lucide-blocks',
-          to: accountScopedRoute('settings_applications'),
-        },
-        {
-          name: 'Settings Audit Logs',
-          label: t('SIDEBAR.AUDIT_LOGS'),
-          icon: 'i-lucide-briefcase',
-          to: accountScopedRoute('auditlogs_list'),
-        },
-        {
-          name: 'Settings Custom Roles',
-          label: t('SIDEBAR.CUSTOM_ROLES'),
-          icon: 'i-lucide-shield-plus',
-          to: accountScopedRoute('custom_roles_list'),
-        },
-        {
-          name: 'Settings Sla',
-          label: t('SIDEBAR.SLA'),
-          icon: 'i-lucide-clock-alert',
-          to: accountScopedRoute('sla_list'),
-        },
-        {
-          name: 'Settings Security',
-          label: t('SIDEBAR.SECURITY'),
-          icon: 'i-lucide-shield',
-          to: accountScopedRoute('security_settings_index'),
-        },
-        {
-          name: 'Settings Billing',
-          label: t('SIDEBAR.BILLING'),
-          icon: 'i-lucide-credit-card',
-          to: accountScopedRoute('billing_settings_index'),
-        },
-      ],
+      to: isAdministrator.value ? null : accountScopedRoute('settings_home'),
+      children: isAdministrator.value
+        ? [
+            {
+              name: 'Settings Account Settings',
+              label: t('SIDEBAR.ACCOUNT_SETTINGS'),
+              icon: 'i-lucide-briefcase',
+              to: accountScopedRoute('general_settings_index'),
+            },
+            {
+              name: 'Settings Agents',
+              label: t('SIDEBAR.AGENTS'),
+              icon: 'i-lucide-square-user',
+              to: accountScopedRoute('agent_list'),
+            },
+            {
+              name: 'Settings Teams',
+              label: t('SIDEBAR.TEAMS'),
+              icon: 'i-lucide-users',
+              to: accountScopedRoute('settings_teams_list'),
+            },
+            {
+              name: 'Settings Agent Assignment',
+              label: t('SIDEBAR.AGENT_ASSIGNMENT'),
+              icon: 'i-lucide-user-cog',
+              to: accountScopedRoute('assignment_policy_index'),
+            },
+            {
+              name: 'Settings Inboxes',
+              label: t('SIDEBAR.INBOXES'),
+              icon: 'i-lucide-inbox',
+              to: accountScopedRoute('settings_inbox_list'),
+            },
+            {
+              name: 'Settings Labels',
+              label: t('SIDEBAR.LABELS'),
+              icon: 'i-lucide-tags',
+              to: accountScopedRoute('labels_list'),
+            },
+            {
+              name: 'Settings Custom Attributes',
+              label: t('SIDEBAR.CUSTOM_ATTRIBUTES'),
+              icon: 'i-lucide-code',
+              to: accountScopedRoute('attributes_list'),
+            },
+            {
+              name: 'Settings Automation',
+              label: t('SIDEBAR.AUTOMATION'),
+              icon: 'i-lucide-workflow',
+              to: accountScopedRoute('automation_list'),
+            },
+            {
+              name: 'Settings Agent Bots',
+              label: t('SIDEBAR.AGENT_BOTS'),
+              icon: 'i-lucide-bot',
+              to: accountScopedRoute('agent_bots'),
+            },
+            {
+              name: 'Settings Macros',
+              label: t('SIDEBAR.MACROS'),
+              icon: 'i-lucide-toy-brick',
+              to: accountScopedRoute('macros_wrapper'),
+            },
+            {
+              name: 'Settings Canned Responses',
+              label: t('SIDEBAR.CANNED_RESPONSES'),
+              icon: 'i-lucide-message-square-quote',
+              to: accountScopedRoute('canned_list'),
+            },
+            {
+              name: 'Settings Integrations',
+              label: t('SIDEBAR.INTEGRATIONS'),
+              icon: 'i-lucide-blocks',
+              to: accountScopedRoute('settings_applications'),
+            },
+            {
+              name: 'Settings Audit Logs',
+              label: t('SIDEBAR.AUDIT_LOGS'),
+              icon: 'i-lucide-briefcase',
+              to: accountScopedRoute('auditlogs_list'),
+            },
+            {
+              name: 'Settings Custom Roles',
+              label: t('SIDEBAR.CUSTOM_ROLES'),
+              icon: 'i-lucide-shield-plus',
+              to: accountScopedRoute('custom_roles_list'),
+            },
+            {
+              name: 'Settings Sla',
+              label: t('SIDEBAR.SLA'),
+              icon: 'i-lucide-clock-alert',
+              to: accountScopedRoute('sla_list'),
+            },
+            {
+              name: 'Settings Security',
+              label: t('SIDEBAR.SECURITY'),
+              icon: 'i-lucide-shield',
+              to: accountScopedRoute('security_settings_index'),
+            },
+            {
+              name: 'Settings Billing',
+              label: t('SIDEBAR.BILLING'),
+              icon: 'i-lucide-credit-card',
+              to: accountScopedRoute('billing_settings_index'),
+            },
+          ]
+        : undefined,
     },
   ];
+
+  return items.filter(item => !item.adminOnly || isAdministrator.value);
 });
 </script>
 

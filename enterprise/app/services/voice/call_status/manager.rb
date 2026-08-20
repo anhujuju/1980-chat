@@ -52,6 +52,12 @@ class Voice::CallStatus::Manager
     data = (message.content_attributes || {}).dup
     data['data'] ||= {}
     data['data']['status'] = status
+    data['data']['call_status'] = status
+
+    attrs = conversation.additional_attributes || {}
+    data['data']['call_duration'] = attrs['call_duration'] if attrs['call_duration'].present?
+    data['data']['call_started_at'] = attrs['call_started_at'] if attrs['call_started_at'].present?
+    data['data']['call_ended_at'] = attrs['call_ended_at'] if attrs['call_ended_at'].present?
 
     message.update!(content_attributes: data)
   end

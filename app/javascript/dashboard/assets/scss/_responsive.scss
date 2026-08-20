@@ -1,0 +1,358 @@
+// Responsive structure for the 19 80 Tic Cloud dashboard skin.
+// Keep layout rules here so module-level styles do not fight each other.
+
+:root {
+  --tic-page-max-width: 96rem;
+  --tic-page-gutter: clamp(0.75rem, 2vw, 1.5rem);
+  --tic-panel-radius: 1.25rem;
+  --tic-control-height: 2.5rem;
+}
+
+.dashboard-gradient-shell,
+.dashboard-gradient-shell *,
+.tic-app-shell,
+.tic-workspace {
+  min-width: 0;
+}
+
+.dashboard-gradient-shell {
+  overflow-x: hidden;
+}
+
+.tic-workspace,
+.tic-module-layout,
+.tic-inbox-layout,
+.tic-contacts-page,
+.settings-wrapper,
+.settings-layout,
+.reports--wrapper,
+.tic-campaign-shell,
+.conversation-details-wrap,
+.conversations-list-wrap {
+  max-width: 100%;
+}
+
+.tic-home,
+.tic-module-layout > main,
+.settings-wrapper > main,
+.settings-layout > main,
+.reports--wrapper > main,
+.tic-campaign-content,
+.tic-campaign-main {
+  width: 100%;
+}
+
+.tic-module-layout table,
+.settings-wrapper table,
+.settings-layout table,
+.reports--wrapper table,
+.tic-campaign-shell table {
+  min-width: max-content;
+}
+
+.tic-module-layout [class*='overflow-x-auto'],
+.settings-wrapper [class*='overflow-x-auto'],
+.settings-layout [class*='overflow-x-auto'],
+.reports--wrapper [class*='overflow-x-auto'],
+.tic-campaign-shell [class*='overflow-x-auto'] {
+  max-width: 100%;
+}
+
+.dashboard-gradient-shell {
+  .multiselect,
+  .mx-datepicker,
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+
+  .v-popper__popper,
+  .n-dropdown,
+  .n-dropdown-body,
+  .multiselect__content-wrapper,
+  .mx-datepicker-popup,
+  .emoji-dialog,
+  .mention--box,
+  .tic-combobox-dropdown,
+  .tic-dropdown-menu {
+    max-width: min(92vw, 32rem) !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  .tic-home,
+  .tic-campaign-content,
+  .tic-module-layout > main,
+  .reports--wrapper > main {
+    max-width: var(--tic-page-max-width);
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 1280px) {
+  .tic-home__grid,
+  .tic-campaign-content,
+  .tic-campaign-shell > .tic-campaign-content {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tic-home__card--wide {
+    grid-column: auto !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .tic-workspace {
+    padding-inline: var(--tic-page-gutter) !important;
+  }
+
+  .dashboard-gradient-shell {
+    .settings-wrapper,
+    .settings-layout,
+    .reports--wrapper,
+    .tic-module-layout,
+    .tic-campaign-shell {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 1rem;
+      overflow: hidden;
+    }
+
+    .settings-wrapper aside,
+    .settings-layout aside,
+    .reports--wrapper aside,
+    .tic-module-layout aside,
+    .tic-campaign-sidebar {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: auto !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .settings-wrapper nav,
+    .settings-layout nav,
+    .reports--wrapper nav,
+    .tic-module-layout nav,
+    .tic-campaign-sidebar nav,
+    .tic-report-tabs,
+    [role='tablist'] {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .settings-wrapper nav > *,
+    .settings-layout nav > *,
+    .reports--wrapper nav > *,
+    .tic-module-layout nav > *,
+    .tic-campaign-sidebar nav > *,
+    .tic-report-tabs > *,
+    [role='tablist'] > * {
+      flex: 0 0 auto;
+    }
+  }
+
+  .tic-home__metrics,
+  .tic-home__traffic-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .tic-inbox-layout {
+    border-radius: var(--tic-panel-radius);
+  }
+
+  .conversation-details-wrap,
+  .conversations-list-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --tic-page-gutter: 0.75rem;
+    --tic-panel-radius: 1rem;
+  }
+
+  .tic-workspace {
+    padding-inline: var(--tic-page-gutter) !important;
+  }
+
+  .dashboard-gradient-shell {
+    .dashboard-canvas,
+    .tic-module-layout,
+    .tic-inbox-layout,
+    .tic-contacts-page,
+    .settings-wrapper,
+    .settings-layout,
+    .reports--wrapper,
+    .tic-campaign-shell,
+    .conversations-list-wrap,
+    .conversation-details-wrap {
+      border-radius: var(--tic-panel-radius) !important;
+    }
+
+    .tic-home,
+    .tic-module-layout > main,
+    .settings-wrapper > main,
+    .settings-layout > main,
+    .reports--wrapper > main,
+    .tic-campaign-main {
+      padding: 1rem !important;
+    }
+
+    .tic-home__hero,
+    .tic-campaign-main > header,
+    .settings-wrapper header,
+    .settings-layout header,
+    .reports--wrapper header,
+    .tic-module-layout header {
+      align-items: stretch !important;
+      flex-direction: column !important;
+      gap: 0.875rem !important;
+    }
+
+    .tic-home__action,
+    .tic-campaign-main > header button,
+    .settings-wrapper header button,
+    .settings-layout header button,
+    .reports--wrapper header button,
+    .tic-module-layout header button {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .tic-inbox-sidebar-header {
+      padding: 1rem !important;
+    }
+
+    .tic-inbox-filter-row,
+    .tic-inbox-search-row {
+      flex-wrap: wrap;
+      height: auto;
+    }
+
+    .tic-inbox-search {
+      flex: 1 1 calc(100% - 3rem);
+    }
+
+    .tic-inbox-select {
+      flex: 1 1 100%;
+    }
+  }
+
+  .tic-home__agent-status,
+  .tic-home__metrics,
+  .tic-home__traffic-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-gradient-shell {
+    .tic-home__card,
+    .tic-campaign-panel,
+    .tic-settings-card,
+    .tic-reports-panel,
+    .settings-wrapper .bg-n-solid-1,
+    .settings-wrapper .bg-n-solid-2,
+    .settings-layout .bg-n-solid-1,
+    .settings-layout .bg-n-solid-2,
+    .reports--wrapper .bg-n-solid-1,
+    .reports--wrapper .bg-n-solid-2,
+    .tic-module-layout .bg-n-solid-1,
+    .tic-module-layout .bg-n-solid-2 {
+      padding: 1rem !important;
+    }
+
+    .tic-home__agent-status,
+    .tic-home__metrics,
+    .tic-home__traffic-summary {
+      grid-template-columns: 1fr !important;
+    }
+
+    .tic-home__chart {
+      min-width: 0;
+      padding: 0.75rem !important;
+    }
+
+    .tic-home__day {
+      min-width: 3.75rem;
+    }
+
+    .tic-home__conversation,
+    .tic-home__notification,
+    .tic-home__table div {
+      align-items: flex-start;
+    }
+
+    .modal,
+    .modal-container,
+    .woot-modal,
+    .dialog,
+    [role='dialog'] {
+      width: calc(100vw - 1.5rem) !important;
+      max-width: calc(100vw - 1.5rem) !important;
+      max-height: calc(100dvh - 1.5rem) !important;
+      overflow-y: auto;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-gradient-shell {
+    .tic-home,
+    .tic-module-layout > main,
+    .settings-wrapper > main,
+    .settings-layout > main,
+    .reports--wrapper > main,
+    .tic-campaign-main {
+      padding: 0.75rem !important;
+    }
+
+    .tic-home__hero h1 {
+      font-size: 1.35rem !important;
+    }
+
+    .tic-inbox-tabs {
+      border-radius: 0.875rem;
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+
+    .tic-inbox-tab {
+      min-height: 2rem;
+    }
+
+    .tic-inbox-search,
+    .tic-inbox-call-button,
+    .tic-inbox-select {
+      height: 2.25rem;
+    }
+
+    .tic-inbox-call-button {
+      width: 2.25rem;
+    }
+
+    .tic-home__chips span,
+    .tic-report-tabs > *,
+    .settings-wrapper nav > *,
+    .settings-layout nav > *,
+    .reports--wrapper nav > *,
+    .tic-module-layout nav > * {
+      white-space: nowrap;
+    }
+  }
+}

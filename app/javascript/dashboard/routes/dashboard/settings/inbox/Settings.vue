@@ -196,7 +196,7 @@ export default {
       if (
         this.isAWhatsAppChannel &&
         !this.isATwilioChannel &&
-        this.whatsAppAPIProvider === 'gupshup'
+        ['gupshup', 'whatsapp_cloud'].includes(this.whatsAppAPIProvider)
       ) {
         visibleToAllChannelTabs = [
           ...visibleToAllChannelTabs,

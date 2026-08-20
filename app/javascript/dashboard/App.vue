@@ -155,10 +155,17 @@ export default {
 
 .v-popper--theme-tooltip .v-popper__inner {
   background: black !important;
+  opacity: 1 !important;
   font-size: 0.75rem;
   padding: 4px 8px !important;
   border-radius: 6px;
   font-weight: 400;
+}
+
+.v-popper--theme-tooltip .v-popper__arrow-outer,
+.v-popper--theme-tooltip .v-popper__arrow-inner {
+  border-color: black !important;
+  opacity: 1 !important;
 }
 
 .v-popper--theme-tooltip .v-popper__arrow-container {

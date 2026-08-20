@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_11_19_161025) do
+ActiveRecord::Schema[7.1].define(version: 2026_07_08_190000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -52,6 +52,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_11_19_161025) do
     t.boolean "auto_offline", default: true, null: false
     t.bigint "custom_role_id"
     t.bigint "agent_capacity_policy_id"
+    t.jsonb "sip_config", default: {}, null: false
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
     t.index ["agent_capacity_policy_id"], name: "index_account_users_on_agent_capacity_policy_id"
@@ -526,7 +527,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_11_19_161025) do
   end
 
   create_table "channel_voice", force: :cascade do |t|
-    t.string "phone_number", null: false
+    t.string "phone_number"
     t.string "provider", default: "twilio", null: false
     t.jsonb "provider_config", null: false
     t.integer "account_id", null: false
@@ -534,7 +535,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_11_19_161025) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_channel_voice_on_account_id"
-    t.index ["phone_number"], name: "index_channel_voice_on_phone_number", unique: true
+    t.index ["phone_number"], name: "index_channel_voice_on_phone_number", unique: true, where: "(phone_number IS NOT NULL)"
   end
 
   create_table "channel_web_widgets", id: :serial, force: :cascade do |t|

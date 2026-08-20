@@ -3,57 +3,57 @@ import { INBOX_TYPES } from 'dashboard/helper/inbox';
 export const assistantsList = [
   {
     account_id: 2,
-    config: { product_name: 'HelpDesk Pro' },
+    config: { product_name: 'Soporte Pro' },
     created_at: 1736033561,
     description:
-      'An advanced AI assistant designed to enhance customer support solutions by automating workflows and providing instant responses.',
+      'Asistente de IA avanzado para mejorar la atención al cliente automatizando flujos y entregando respuestas instantáneas.',
     id: 4,
-    name: 'Support Genie',
+    name: 'Genio de Soporte',
   },
   {
     account_id: 3,
-    config: { product_name: 'CRM Tools' },
+    config: { product_name: 'Herramientas CRM' },
     created_at: 1736033562,
     description:
-      'Helps streamline customer relationship management by organizing contacts, automating follow-ups, and providing insights.',
+      'Ayuda a optimizar la gestión de clientes organizando contactos, automatizando seguimientos y entregando información clave.',
     id: 5,
-    name: 'CRM Assistant',
+    name: 'Asistente CRM',
   },
   {
     account_id: 4,
     config: { product_name: 'SalesFlow' },
     created_at: 1736033563,
     description:
-      'Optimizes your sales pipeline by tracking prospects, forecasting sales, and automating administrative tasks.',
+      'Optimiza tu proceso comercial con seguimiento de prospectos, proyección de ventas y automatización de tareas administrativas.',
     id: 6,
-    name: 'SalesBot',
+    name: 'Bot de Ventas',
   },
   {
     account_id: 5,
-    config: { product_name: 'TicketMaster AI' },
+    config: { product_name: 'Tickets AI' },
     created_at: 1736033564,
     description:
-      'Automates ticket assignment, categorization, and customer query responses to enhance support efficiency.',
+      'Automatiza la asignación, categorización y respuesta de tickets para mejorar la eficiencia del soporte.',
     id: 7,
-    name: 'TicketBot',
+    name: 'Bot de Tickets',
   },
   {
     account_id: 6,
     config: { product_name: 'FinanceAssist' },
     created_at: 1736033565,
     description:
-      'Provides financial analytics, reporting, and insights, helping teams make data-driven financial decisions.',
+      'Entrega analítica financiera, reportes e información para tomar decisiones basadas en datos.',
     id: 8,
-    name: 'Finance Wizard',
+    name: 'Asistente Financiero',
   },
   {
     account_id: 8,
-    config: { product_name: 'HR Assistant' },
+    config: { product_name: 'Asistente RRHH' },
     created_at: 1736033567,
     description:
-      'Streamlines HR operations including employee management, payroll, and recruitment processes.',
+      'Optimiza operaciones de recursos humanos como gestión de empleados, nómina y reclutamiento.',
     id: 10,
-    name: 'HR Helper',
+    name: 'Asistente RRHH',
   },
 ];
 

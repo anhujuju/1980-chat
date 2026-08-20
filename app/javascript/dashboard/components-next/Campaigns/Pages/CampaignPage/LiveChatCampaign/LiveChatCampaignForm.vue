@@ -205,7 +205,7 @@ defineExpose({ prepareCampaignDetails, isSubmitDisabled });
 </script>
 
 <template>
-  <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+  <form class="tic-campaign-form" @submit.prevent="handleSubmit">
     <Input
       v-model="state.title"
       :label="t('CAMPAIGN.LIVE_CHAT.CREATE.FORM.TITLE.LABEL')"
@@ -297,10 +297,7 @@ defineExpose({ prepareCampaignDetails, isSubmitDisabled });
       </label>
     </fieldset>
 
-    <div
-      v-if="showActionButtons"
-      class="flex items-center justify-between w-full gap-3"
-    >
+    <div v-if="showActionButtons" class="tic-campaign-form__actions">
       <Button
         type="button"
         variant="faded"

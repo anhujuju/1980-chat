@@ -3,7 +3,7 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
   include DateRangeHelper
   include HmacConcern
 
-  before_action :conversation, except: [:index, :meta, :search, :create, :filter]
+  before_action :conversation, except: [:index, :meta, :search, :create, :filter, :export_all_pdf]
   before_action :inbox, :contact, :contact_inbox, only: [:create]
 
   ATTACHMENT_RESULTS_PER_PAGE = 100
@@ -73,6 +73,30 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
     ConversationReplyMailer.with(account: @conversation.account).conversation_transcript(@conversation, params[:email])&.deliver_later
     head :ok
+  end
+
+  def download_pdf
+    pdf_data = Conversations::PdfExportService.new(
+      conversation: @conversation,
+      **pdf_date_range
+    ).perform
+    send_data pdf_data,
+              filename: "conversation-#{@conversation.display_id}.pdf",
+              type: 'application/pdf',
+              disposition: 'attachment'
+  end
+
+  def export_all_pdf
+    return head :forbidden unless Current.account_user&.administrator?
+
+    zip_data = Conversations::BulkPdfExportService.new(
+      account: Current.account,
+      **pdf_date_range
+    ).perform
+    send_data zip_data,
+              filename: "conversations-account-#{Current.account.id}.zip",
+              type: 'application/zip',
+              disposition: 'attachment'
   end
 
   def toggle_status
@@ -205,6 +229,25 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
   def assignee?
     @conversation.assignee_id? && Current.user == @conversation.assignee
+  end
+
+  def pdf_date_range
+    {
+      start_date: parse_pdf_date(params[:start_date], :beginning),
+      end_date: parse_pdf_date(params[:end_date], :end)
+    }
+  end
+
+  def parse_pdf_date(value, boundary)
+    return if value.blank?
+
+    date_value = value.to_s
+    parsed = Time.zone.parse(date_value)
+    return if parsed.blank?
+
+    boundary == :end && date_value.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? parsed.end_of_day : parsed
+  rescue ArgumentError, TypeError
+    nil
   end
 end
 

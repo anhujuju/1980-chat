@@ -23,7 +23,9 @@ watch(
 
 <template>
   <div class="flex w-full h-full min-h-0">
-    <section class="flex flex-1 h-full px-0 overflow-hidden bg-n-background">
+    <section
+      class="flex flex-1 h-full px-0 overflow-hidden dashboard-diagonal-gradient"
+    >
       <router-view />
     </section>
   </div>

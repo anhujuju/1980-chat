@@ -96,11 +96,11 @@ const validateBasicFields = automation => {
  * @param {Array} conditions - The conditions to validate.
  * @returns {Object} An object containing any validation errors.
  */
-export const validateConditions = conditions => {
+export const validateConditions = (conditions, required = true) => {
   const errors = {};
 
   if (!conditions || conditions.length === 0) {
-    errors.conditions = ATLEAST_ONE_CONDITION_REQUIRED;
+    if (required) errors.conditions = ATLEAST_ONE_CONDITION_REQUIRED;
     return errors;
   }
 
@@ -177,7 +177,11 @@ export const validateActions = actions => {
  */
 export const validateAutomation = automation => {
   const basicErrors = validateBasicFields(automation);
-  const conditionErrors = validateConditions(automation.conditions);
+  const conditionsRequired = automation.event_name !== 'contact_created';
+  const conditionErrors = validateConditions(
+    automation.conditions,
+    conditionsRequired
+  );
   const actionErrors = validateActions(automation.actions);
 
   return {

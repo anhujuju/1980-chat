@@ -1,14 +1,14 @@
 {
   "INBOX_MGMT": {
-    "HEADER": "Inboxes",
-    "DESCRIPTION": "A channel is the mode of communication your customer chooses to interact with you. An inbox is where you manage interactions for a specific channel. It can include communications from various sources such as email, live chat, and social media.",
-    "LEARN_MORE": "Learn more about inboxes",
-    "RECONNECTION_REQUIRED": "Your inbox is disconnected. You won't receive new messages until you reauthorize it.",
+    "HEADER": "Channels",
+    "DESCRIPTION": "A channel is the communication method your customer uses to interact with you, such as WhatsApp, email, live chat, or social media. Manage each connected channel from here.",
+    "LEARN_MORE": "Learn more about channels",
+    "RECONNECTION_REQUIRED": "Your channel is disconnected. You won't receive new messages until you reauthorize it.",
     "CLICK_TO_RECONNECT": "Click here to reconnect.",
     "WHATSAPP_REGISTRATION_INCOMPLETE": "Your WhatsApp Business registration isn’t complete. Please check your display name status in Meta Business Manager before reconnecting.",
     "COMPLETE_REGISTRATION": "Complete Registration",
     "LIST": {
-      "404": "There are no inboxes attached to this account."
+      "404": "There are no channels connected to this account."
     },
     "CREATE_FLOW": {
       "CHANNEL": {
@@ -16,12 +16,12 @@
         "BODY": "Choose the provider you want to integrate with Chatwoot."
       },
       "INBOX": {
-        "TITLE": "Create Inbox",
-        "BODY": "Authenticate your account and create an inbox."
+        "TITLE": "Create channel",
+        "BODY": "Authenticate your account and create a channel."
       },
       "AGENT": {
         "TITLE": "Add Agents",
-        "BODY": "Add agents to the created inbox."
+        "BODY": "Add agents to the created channel."
       },
       "FINISH": {
         "TITLE": "Voilà!",
@@ -30,9 +30,9 @@
     },
     "ADD": {
       "CHANNEL_NAME": {
-        "LABEL": "Inbox Name",
-        "PLACEHOLDER": "Enter your inbox name (eg: Acme Inc)",
-        "ERROR": "Please enter a valid inbox name"
+        "LABEL": "Channel name",
+        "PLACEHOLDER": "Enter your channel name (eg: WhatsApp sales)",
+        "ERROR": "Please enter a valid channel name"
       },
       "WEBSITE_NAME": {
         "LABEL": "Website Name",
@@ -42,11 +42,11 @@
         "HELP": "PS: By signing in, we only get access to your Page's messages. Your private messages can never be accessed by Chatwoot.",
         "CHOOSE_PAGE": "Choose Page",
         "CHOOSE_PLACEHOLDER": "Select a page from the list",
-        "INBOX_NAME": "Inbox Name",
-        "ADD_NAME": "Add a name for your inbox",
-        "PICK_NAME": "Pick a Name for your Inbox",
+        "INBOX_NAME": "Channel name",
+        "ADD_NAME": "Add a name for your channel",
+        "PICK_NAME": "Pick a name for your channel",
         "PICK_A_VALUE": "Pick a value",
-        "CREATE_INBOX": "Create Inbox"
+        "CREATE_INBOX": "Create channel"
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Continue with Instagram",
@@ -235,7 +235,7 @@
         },
         "SELECT_PROVIDER": {
           "TITLE": "Select your API provider",
-          "DESCRIPTION": "Choose your WhatsApp provider. You can connect directly through Meta which requires no setup, or connect through Twilio using your account credentials."
+          "DESCRIPTION": "Choose your WhatsApp provider. You can connect directly through Meta or use an available compatible provider."
         },
         "INBOX_NAME": {
           "LABEL": "Inbox Name",
@@ -467,7 +467,7 @@
           },
           "SMS": {
             "TITLE": "SMS",
-            "DESCRIPTION": "Integrate SMS channel with Twilio or bandwidth"
+            "DESCRIPTION": "Integrate SMS channel with Bandwidth"
           },
           "API": {
             "TITLE": "API",
@@ -487,7 +487,7 @@
           },
           "VOICE": {
             "TITLE": "Voice",
-            "DESCRIPTION": "Integrate with Twilio Voice"
+            "DESCRIPTION": "Integrate phone calls"
           }
         }
       },
@@ -1016,7 +1016,7 @@
       "MESSENGER": "Messenger",
       "WEB_WIDGET": "Website",
       "TWITTER_PROFILE": "Twitter",
-      "TWILIO_SMS": "Twilio SMS",
+      "TWILIO_SMS": "SMS",
       "WHATSAPP": "WhatsApp",
       "SMS": "SMS",
       "EMAIL": "Email",

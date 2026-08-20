@@ -37,11 +37,15 @@ class ActionService
   end
 
   def assign_agent(agent_ids = [])
-    return @conversation.update!(assignee_id: nil) if agent_ids[0] == 'nil'
+    selected_agent_ids = Array(agent_ids)
+    if selected_agent_ids.map(&:to_s).include?('nil')
+      return @conversation.update!(assignee_id: nil)
+    end
 
-    return unless agent_belongs_to_inbox?(agent_ids)
+    candidate_agent_ids = assignable_agent_ids_for(selected_agent_ids)
+    return if candidate_agent_ids.blank?
 
-    @agent = @account.users.find_by(id: agent_ids)
+    @agent = @account.users.find_by(id: candidate_agent_ids.sample)
 
     @conversation.update!(assignee_id: @agent.id) if @agent.present?
   end
@@ -81,11 +85,16 @@ class ActionService
 
   private
 
-  def agent_belongs_to_inbox?(agent_ids)
+  def assignable_agent_ids
     member_ids = @conversation.inbox.members.pluck(:user_id)
-    assignable_agent_ids = member_ids + @account.administrators.ids
+    member_ids + @account.administrators.ids
+  end
 
-    assignable_agent_ids.include?(agent_ids[0])
+  def assignable_agent_ids_for(agent_ids)
+    valid_agent_ids = assignable_agent_ids
+    return valid_agent_ids if agent_ids.map(&:to_s).include?('random')
+
+    agent_ids.map(&:to_i) & valid_agent_ids
   end
 
   def team_belongs_to_account?(team_ids)

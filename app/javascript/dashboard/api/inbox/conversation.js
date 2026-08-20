@@ -1,6 +1,11 @@
 /* global axios */
 import ApiClient from '../ApiClient';
 
+const pdfDateRangeParams = ({ startDate, endDate } = {}) => ({
+  start_date: startDate || undefined,
+  end_date: endDate || undefined,
+});
+
 class ConversationApi extends ApiClient {
   constructor() {
     super('conversations', { accountScoped: true });
@@ -111,6 +116,20 @@ class ConversationApi extends ApiClient {
 
   sendEmailTranscript({ conversationId, email }) {
     return axios.post(`${this.url}/${conversationId}/transcript`, { email });
+  }
+
+  downloadPDF(conversationId, dateRange = {}) {
+    return axios.get(`${this.url}/${conversationId}/download_pdf`, {
+      params: pdfDateRangeParams(dateRange),
+      responseType: 'blob',
+    });
+  }
+
+  downloadAllPDFs(dateRange = {}) {
+    return axios.get(`${this.url}/export_all_pdf`, {
+      params: pdfDateRangeParams(dateRange),
+      responseType: 'blob',
+    });
   }
 
   updateCustomAttributes({ conversationId, customAttributes }) {

@@ -42,6 +42,11 @@
     "BOT_HANDOFF_ERROR": "Failed to take over the conversation. Please try again.",
     "TWILIO_WHATSAPP_CAN_REPLY": "Sólo puede responder a esta conversación usando una plantilla de mensaje debido a",
     "TWILIO_WHATSAPP_24_HOURS_WINDOW": "Restricción de la ventana de mensajes de 24 horas",
+    "WHATSAPP_TEMPLATE_ONLY": {
+      "TITLE": "Solo plantillas de WhatsApp",
+      "DESCRIPTION": "La ventana de 24 horas esta cerrada. Para continuar esta conversacion debes enviar una plantilla aprobada.",
+      "BUTTON": "Enviar plantilla"
+    },
     "OLD_INSTAGRAM_INBOX_REPLY_BANNER": "Esta cuenta de Instagram fue migrada a la nueva bandeja de entrada del canal Instagram. Todos los nuevos mensajes aparecerán allí. Ya no podrás enviar mensajes de esta conversación.",
     "REPLYING_TO": "Esta respondiendo a:",
     "REMOVE_SELECTION": "Eliminar selección",

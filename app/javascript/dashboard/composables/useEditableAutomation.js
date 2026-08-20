@@ -67,7 +67,11 @@ export function useEditableAutomation() {
     const inputType = automationActionTypes.find(
       item => item.key === action.action_name
     ).inputType;
-    if (inputType === 'multi_select' || inputType === 'search_select') {
+    if (
+      inputType === 'multi_select' ||
+      inputType === 'search_select' ||
+      inputType === 'agent_multi_select'
+    ) {
       return [...getActionDropdownValues(action.action_name)].filter(item =>
         [...params].includes(item.id)
       );

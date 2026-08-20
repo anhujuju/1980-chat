@@ -102,17 +102,18 @@ export default {
       }));
     },
     hasAutomationMutated() {
-      if (
-        this.automation.conditions[0].values ||
-        this.automation.actions[0].action_params.length
-      )
-        return true;
-      return false;
+      const conditionValue = this.automation.conditions[0]?.values;
+      const actionParams = this.automation.actions[0]?.action_params;
+      return Boolean(conditionValue || actionParams?.length);
     },
     automationActionTypes() {
-      const actionTypes = this.isFeatureEnabled('sla')
+      let actionTypes = this.isFeatureEnabled('sla')
         ? AUTOMATION_ACTION_TYPES
         : AUTOMATION_ACTION_TYPES.filter(({ key }) => key !== 'add_sla');
+
+      if (this.automation.event_name === 'contact_created') {
+        actionTypes = actionTypes.filter(({ key }) => key === 'add_label');
+      }
 
       return actionTypes.map(action => ({
         ...action,
@@ -171,9 +172,9 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="tic-automation-form">
     <woot-modal-header :header-title="$t('AUTOMATION.ADD.TITLE')" />
-    <div class="flex flex-col modal-content">
+    <div class="flex flex-col modal-content tic-automation-form__content">
       <div class="w-full">
         <woot-input
           v-model="automation.name"
@@ -222,12 +223,13 @@ export default {
         </div>
         <!-- // Conditions Start -->
         <section>
-          <label>
+          <label v-if="automation.event_name === 'contact_created'">
+            {{ $t('AUTOMATION.ADD.FORM.CONDITIONS.OPTIONAL_LABEL') }}
+          </label>
+          <label v-else>
             {{ $t('AUTOMATION.ADD.FORM.CONDITIONS.LABEL') }}
           </label>
-          <div
-            class="w-full p-4 mb-4 border border-solid rounded-lg bg-n-slate-2 dark:bg-n-solid-2 border-n-strong"
-          >
+          <div class="tic-automation-form__group">
             <FilterInputBox
               v-for="(condition, i) in automation.conditions"
               :key="i"
@@ -291,9 +293,7 @@ export default {
           <label>
             {{ $t('AUTOMATION.ADD.FORM.ACTIONS.LABEL') }}
           </label>
-          <div
-            class="w-full p-4 mb-4 border border-solid rounded-lg bg-n-slate-2 dark:bg-n-solid-2 border-n-strong"
-          >
+          <div class="tic-automation-form__group">
             <AutomationActionInput
               v-for="(action, i) in automation.actions"
               :key="i"
@@ -330,7 +330,7 @@ export default {
         </section>
         <!-- // Actions End -->
         <div class="w-full">
-          <div class="flex flex-row justify-end w-full gap-2 px-0 py-2">
+          <div class="tic-automation-form__actions">
             <NextButton
               faded
               slate

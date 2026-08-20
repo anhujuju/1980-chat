@@ -39,6 +39,18 @@ class Channel::Whatsapp < ApplicationRecord
     'Whatsapp'
   end
 
+  def whatsapp?
+    true
+  end
+
+  def whatsapp_cloud?
+    provider == 'whatsapp_cloud'
+  end
+
+  def gupshup?
+    provider == 'gupshup'
+  end
+
   def provider_service
     case provider
     when 'whatsapp_cloud'

@@ -95,17 +95,14 @@ defineExpose({ open, close });
   <TeleportWithDirection to="body">
     <dialog
       ref="dialogRef"
-      class="w-full transition-all duration-300 ease-in-out shadow-xl rounded-xl"
-      :class="[
-        maxWidthClass,
-        overflowYAuto ? 'overflow-y-auto' : 'overflow-visible',
-      ]"
+      class="w-full max-h-[calc(100dvh-2rem)] p-0 overflow-y-auto overscroll-contain transition-all duration-300 ease-in-out bg-transparent shadow-xl rounded-xl"
+      :class="[maxWidthClass, overflowYAuto ? 'overflow-y-auto' : '']"
       @close="close"
     >
       <OnClickOutside @trigger="close">
         <form
           ref="dialogContentRef"
-          class="flex flex-col w-full h-auto gap-6 p-6 overflow-visible text-left align-middle transition-all duration-300 ease-in-out transform bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+          class="flex flex-col w-full h-auto min-w-0 gap-6 p-6 text-left align-middle transition-all duration-300 ease-in-out transform tic-solid-surface shadow-xl rounded-xl"
           @submit.prevent="confirm"
           @click.stop
         >
@@ -154,6 +151,8 @@ defineExpose({ open, close });
 
 <style scoped>
 dialog::backdrop {
-  @apply bg-n-alpha-black1 backdrop-blur-[4px];
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 </style>

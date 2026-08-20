@@ -15,6 +15,7 @@ const store = useStore();
 const templates = ref([]);
 const isLoading = ref(false);
 const isSyncing = ref(false);
+const isSaving = ref(false);
 const showCreateForm = ref(false);
 const editingTemplate = ref(null);
 const searchQuery = ref('');
@@ -63,6 +64,44 @@ const BUTTON_TYPE_OPTIONS = [
   { value: 'COPY_CODE', label: 'Copiar código' },
 ];
 
+const TEXT_TEMPLATE_TYPE_OPTIONS = [{ value: 'TEXT', label: 'Texto' }];
+const ALL_TEMPLATE_TYPE_OPTIONS = [
+  ...TEXT_TEMPLATE_TYPE_OPTIONS,
+  { value: 'IMAGE', label: 'Imagen' },
+  { value: 'VIDEO', label: 'Video' },
+  { value: 'DOCUMENT', label: 'Documento' },
+];
+
+const isCloudProvider = computed(
+  () => props.inbox.provider === 'whatsapp_cloud'
+);
+
+const providerLabel = computed(() =>
+  isCloudProvider.value ? 'Meta Cloud API' : 'Gupshup'
+);
+
+const sectionSubtitle = computed(
+  () =>
+    `Gestiona las plantillas de mensajes para tu canal de ${providerLabel.value}. ` +
+    'Las plantillas deben ser aprobadas por Meta antes de su uso.'
+);
+
+const categoryOptions = computed(() =>
+  isCloudProvider.value
+    ? CATEGORY_OPTIONS.filter(option => option.value !== 'AUTHENTICATION')
+    : CATEGORY_OPTIONS
+);
+
+const templateTypeOptions = computed(() =>
+  isCloudProvider.value ? TEXT_TEMPLATE_TYPE_OPTIONS : ALL_TEMPLATE_TYPE_OPTIONS
+);
+
+const buttonTypeOptions = computed(() =>
+  isCloudProvider.value
+    ? BUTTON_TYPE_OPTIONS.filter(option => option.value !== 'COPY_CODE')
+    : BUTTON_TYPE_OPTIONS
+);
+
 const showMediaUrlField = computed(() =>
   ['IMAGE', 'VIDEO', 'DOCUMENT'].includes(form.value.templateType)
 );
@@ -104,6 +143,20 @@ function getHeaderExample(template) {
   if (header?.example?.header_handle)
     return header.example.header_handle.join(', ');
   return '';
+}
+
+function getTemplateType(template) {
+  const header = (template.components || []).find(c => c.type === 'HEADER');
+  return header?.format || template.templateType || 'TEXT';
+}
+
+function canEditTemplate(template) {
+  if (!isCloudProvider.value) return true;
+
+  return (
+    template.category !== 'AUTHENTICATION' &&
+    getTemplateType(template) === 'TEXT'
+  );
 }
 
 function getButtons(template) {
@@ -155,6 +208,10 @@ async function loadTemplates() {
   }
 }
 
+async function refreshTemplateData() {
+  await Promise.all([loadTemplates(), store.dispatch('inboxes/get')]);
+}
+
 async function syncTemplates() {
   isSyncing.value = true;
   try {
@@ -162,9 +219,7 @@ async function syncTemplates() {
     useAlert(
       'Sincronización iniciada. Las plantillas se actualizarán en unos segundos.'
     );
-    // Refresh Vuex store so conversation picker sees updated templates
-    await store.dispatch('inboxes/get');
-    setTimeout(() => loadTemplates(), 3000);
+    setTimeout(() => refreshTemplateData(), 3000);
   } catch {
     useAlert('Error al sincronizar plantillas');
   } finally {
@@ -210,24 +265,67 @@ function resetForm() {
   editingTemplate.value = null;
 }
 
+function toggleCreateForm() {
+  if (showCreateForm.value) {
+    resetForm();
+    return;
+  }
+
+  resetForm();
+  showCreateForm.value = true;
+}
+
+function formattedButtons() {
+  return buttons.value.map(btn => {
+    const button = { type: btn.type, text: btn.text.trim() };
+    if (btn.type === 'URL') {
+      button.url = btn.url.trim();
+      if (btn.example) button.example = [btn.example.trim()];
+    } else if (btn.type === 'PHONE_NUMBER') {
+      button.phone_number = btn.phone_number.trim();
+    } else if (btn.type === 'COPY_CODE') {
+      button.example = btn.example.trim();
+    }
+    return button;
+  });
+}
+
+function validateForm() {
+  if (
+    !editingTemplate.value &&
+    !/^[a-z0-9_]+$/.test(form.value.elementName.trim())
+  ) {
+    useAlert(
+      'El nombre solo puede contener letras minúsculas, números y guiones bajos.'
+    );
+    return false;
+  }
+
+  if (!form.value.content.trim()) {
+    useAlert('El contenido de la plantilla es obligatorio.');
+    return false;
+  }
+
+  const invalidButton = buttons.value.some(button => {
+    if (!button.text.trim()) return true;
+    if (button.type === 'URL') return !button.url.trim();
+    if (button.type === 'PHONE_NUMBER') return !button.phone_number.trim();
+    return false;
+  });
+
+  if (invalidButton) {
+    useAlert('Completa el texto y los datos requeridos de todos los botones.');
+    return false;
+  }
+
+  return true;
+}
+
 function buildPayload() {
   const payload = { ...form.value };
 
-  // Add buttons as JSON string if present
   if (buttons.value.length > 0) {
-    const formattedButtons = buttons.value.map(btn => {
-      const button = { type: btn.type, text: btn.text };
-      if (btn.type === 'URL') {
-        button.url = btn.url;
-        if (btn.example) button.example = [btn.example];
-      } else if (btn.type === 'PHONE_NUMBER') {
-        button.phone_number = btn.phone_number;
-      } else if (btn.type === 'COPY_CODE') {
-        button.example = btn.example;
-      }
-      return button;
-    });
-    payload.buttons = JSON.stringify(formattedButtons);
+    payload.buttons = formattedButtons();
   }
 
   // Remove empty optional fields
@@ -242,6 +340,9 @@ function buildPayload() {
 }
 
 async function createTemplate() {
+  if (!validateForm()) return;
+
+  isSaving.value = true;
   try {
     const payload = buildPayload();
     await whatsappChannel.createTemplate(props.inbox.id, payload);
@@ -249,47 +350,38 @@ async function createTemplate() {
       'Plantilla creada y enviada para aprobación. Aparecerá en conversaciones una vez aprobada por Meta.'
     );
     resetForm();
-    await loadTemplates();
+    await refreshTemplateData();
   } catch (error) {
     const msg =
       error?.response?.data?.error ||
       error?.message ||
       'Error al crear plantilla';
     useAlert(msg);
+  } finally {
+    isSaving.value = false;
   }
 }
 
 async function updateTemplate() {
+  if (!validateForm()) return;
+
+  isSaving.value = true;
   try {
     const { id } = editingTemplate.value;
-    const payload = { ...form.value };
-
-    if (buttons.value.length > 0) {
-      const formattedButtons = buttons.value.map(btn => {
-        const button = { type: btn.type, text: btn.text };
-        if (btn.type === 'URL') {
-          button.url = btn.url;
-          if (btn.example) button.example = [btn.example];
-        } else if (btn.type === 'PHONE_NUMBER') {
-          button.phone_number = btn.phone_number;
-        } else if (btn.type === 'COPY_CODE') {
-          button.example = btn.example;
-        }
-        return button;
-      });
-      payload.buttons = JSON.stringify(formattedButtons);
-    }
+    const payload = buildPayload();
 
     await whatsappChannel.updateTemplate(props.inbox.id, id, payload);
     useAlert('Plantilla actualizada exitosamente');
     resetForm();
-    await loadTemplates();
+    await refreshTemplateData();
   } catch (error) {
     const msg =
       error?.response?.data?.error ||
       error?.message ||
       'Error al actualizar plantilla';
     useAlert(msg);
+  } finally {
+    isSaving.value = false;
   }
 }
 
@@ -299,7 +391,7 @@ function startEdit(template) {
     elementName: template.elementName || template.name,
     languageCode: template.languageCode || template.language || 'es',
     category: template.category || 'UTILITY',
-    templateType: template.templateType || 'TEXT',
+    templateType: getTemplateType(template),
     content: getBodyText(template) || '',
     example: '',
     enableSample: true,
@@ -333,7 +425,7 @@ async function doDelete() {
       elementName
     );
     useAlert('Plantilla eliminada exitosamente');
-    await loadTemplates();
+    await refreshTemplateData();
   } catch (error) {
     const msg =
       error?.response?.data?.error ||
@@ -386,19 +478,13 @@ onMounted(() => {
     <!-- Header with Sync -->
     <SettingsSection
       title="Plantillas de WhatsApp"
-      sub-title="Gestiona las plantillas de mensajes para tu canal de Gupshup. Las plantillas deben ser aprobadas por Meta antes de su uso."
+      :sub-title="sectionSubtitle"
     >
       <div class="flex gap-2 items-center mt-2">
         <NextButton :disabled="isSyncing" @click="syncTemplates">
           {{ isSyncing ? 'Sincronizando...' : 'Sincronizar plantillas' }}
         </NextButton>
-        <NextButton
-          variant="primary"
-          @click="
-            resetForm();
-            showCreateForm = !showCreateForm;
-          "
-        >
+        <NextButton variant="primary" @click="toggleCreateForm">
           {{ showCreateForm ? 'Cancelar' : 'Crear plantilla' }}
         </NextButton>
       </div>
@@ -414,6 +500,15 @@ onMounted(() => {
       >
         {{ editingTemplate ? 'Editar plantilla' : 'Crear nueva plantilla' }}
       </h3>
+
+      <p
+        v-if="isCloudProvider"
+        class="mb-4 rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:bg-blue-950/40 dark:text-blue-200"
+      >
+        Desde aquí puedes crear plantillas de texto de utilidad y marketing con
+        Meta Cloud API. Para crear plantillas multimedia o de autenticación,
+        créalas en WhatsApp Manager y luego usa Sincronizar plantillas.
+      </p>
 
       <!-- Basic fields -->
       <div class="grid grid-cols-2 gap-4">
@@ -460,7 +555,7 @@ onMounted(() => {
             class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
           >
             <option
-              v-for="cat in CATEGORY_OPTIONS"
+              v-for="cat in categoryOptions"
               :key="cat.value"
               :value="cat.value"
             >
@@ -478,10 +573,13 @@ onMounted(() => {
             v-model="form.templateType"
             class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
           >
-            <option value="TEXT">Texto</option>
-            <option value="IMAGE">Imagen</option>
-            <option value="VIDEO">Video</option>
-            <option value="DOCUMENT">Documento</option>
+            <option
+              v-for="type in templateTypeOptions"
+              :key="type.value"
+              :value="type.value"
+            >
+              {{ type.label }}
+            </option>
           </select>
         </div>
       </div>
@@ -510,12 +608,12 @@ onMounted(() => {
         <label
           class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
         >
-          Ejemplo
+          Valores de ejemplo de las variables, separados por comas
         </label>
         <textarea
           v-model="form.example"
           rows="2"
-          placeholder="Hola Juan, tu pedido #1234 ha sido confirmado."
+          placeholder="Juan, #1234"
           class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
         />
       </div>
@@ -596,7 +694,7 @@ onMounted(() => {
             class="min-w-[130px] px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
           >
             <option
-              v-for="opt in BUTTON_TYPE_OPTIONS"
+              v-for="opt in buttonTypeOptions"
               :key="opt.value"
               :value="opt.value"
             >
@@ -650,6 +748,8 @@ onMounted(() => {
       <!-- Actions -->
       <div class="flex gap-2 mt-4">
         <NextButton
+          :disabled="isSaving"
+          :is-loading="isSaving"
           @click="editingTemplate ? updateTemplate() : createTemplate()"
         >
           {{ editingTemplate ? 'Actualizar plantilla' : 'Crear plantilla' }}
@@ -687,7 +787,7 @@ onMounted(() => {
         class="text-center py-8 text-slate-500"
       >
         No se encontraron plantillas. Crea una nueva plantilla o sincroniza las
-        existentes desde Gupshup.
+        existentes desde {{ providerLabel }}.
       </div>
       <div v-else class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -750,7 +850,7 @@ onMounted(() => {
                 {{ template.languageCode || template.language }}
               </td>
               <td class="py-2 px-3 text-slate-700 dark:text-slate-300">
-                {{ template.templateType || 'TEXT' }}
+                {{ getTemplateType(template) }}
               </td>
               <td class="py-2 px-3 text-slate-700 dark:text-slate-300">
                 {{ template.category }}
@@ -785,6 +885,7 @@ onMounted(() => {
               </td>
               <td class="py-2 px-3 text-right">
                 <button
+                  v-if="canEditTemplate(template)"
                   class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 mr-3 text-xs"
                   @click="startEdit(template)"
                 >

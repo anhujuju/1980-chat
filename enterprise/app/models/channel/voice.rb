@@ -4,7 +4,7 @@
 #
 #  id                    :bigint           not null, primary key
 #  additional_attributes :jsonb
-#  phone_number          :string           not null
+#  phone_number          :string
 #  provider              :string           default("twilio"), not null
 #  provider_config       :jsonb            not null
 #  created_at            :datetime         not null
@@ -14,7 +14,7 @@
 # Indexes
 #
 #  index_channel_voice_on_account_id    (account_id)
-#  index_channel_voice_on_phone_number  (phone_number) UNIQUE
+#  index_channel_voice_on_phone_number  (phone_number) UNIQUE WHERE (phone_number IS NOT NULL)
 #
 class Channel::Voice < ApplicationRecord
   include Channelable

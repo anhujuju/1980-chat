@@ -64,6 +64,7 @@ const handleDelete = campaign => {
       v-else
       :title="t('CAMPAIGN.WHATSAPP.EMPTY_STATE.TITLE')"
       :subtitle="t('CAMPAIGN.WHATSAPP.EMPTY_STATE.SUBTITLE')"
+      :show-backdrop="false"
       class="pt-14"
     />
     <ConfirmDeleteCampaignDialog

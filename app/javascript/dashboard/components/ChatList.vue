@@ -21,11 +21,9 @@ import {
 // from the current one. But we should consider using tanstack virtual in the future
 // https://tanstack.com/virtual/latest/docs/framework/vue/examples/variable
 import { DynamicScroller, DynamicScrollerItem } from 'vue-virtual-scroller';
-import ChatListHeader from './ChatListHeader.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import ConversationFilter from 'next/filter/ConversationFilter.vue';
 import SaveCustomView from 'next/filter/SaveCustomView.vue';
-import ChatTypeTabs from './widgets/ChatTypeTabs.vue';
 import ConversationItem from './ConversationItem.vue';
 import DeleteCustomViews from 'dashboard/routes/dashboard/customviews/DeleteCustomViews.vue';
 import ConversationBulkActions from './widgets/conversation/conversationBulkActions/Index.vue';
@@ -95,7 +93,21 @@ provide('contextMenuElementTarget', conversationDynamicScroller);
 const activeAssigneeTab = ref(wootConstants.ASSIGNEE_TYPE.ME);
 const activeStatus = ref(wootConstants.STATUS_TYPE.OPEN);
 const activeSortBy = ref(wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC);
+const sidebarSearchQuery = ref('');
+const selectedChannelId = ref('');
 const showAdvancedFilters = ref(false);
+const CHAT_SIDEBAR_COPY = computed(() => ({
+  advancedFiltersTitle: t('CHAT_LIST.TIC_SIDEBAR.ADVANCED_FILTERS_TITLE'),
+  searchPlaceholder: t('CHAT_LIST.TIC_SIDEBAR.SEARCH_PLACEHOLDER'),
+  voiceDialerTitle: t('CHAT_LIST.TIC_SIDEBAR.VOICE_DIALER_TITLE'),
+  viewAll: t('CHAT_LIST.TIC_SIDEBAR.VIEW_ALL'),
+  viewUnattended: t('CHAT_LIST.TIC_SIDEBAR.VIEW_UNATTENDED'),
+  viewMentions: t('CHAT_LIST.TIC_SIDEBAR.VIEW_MENTIONS'),
+  channels: t('CHAT_LIST.TIC_SIDEBAR.CHANNELS'),
+  saveView: t('CHAT_LIST.TIC_SIDEBAR.SAVE_VIEW'),
+  clear: t('CHAT_LIST.TIC_SIDEBAR.CLEAR'),
+  deleteView: t('CHAT_LIST.TIC_SIDEBAR.DELETE_VIEW'),
+}));
 // chatsOnView is to store the chats that are currently visible on the screen,
 // which mirrors the conversationList.
 const chatsOnView = ref([]);
@@ -207,6 +219,21 @@ const assigneeTabItems = computed(() => {
     name: t(`CHAT_LIST.ASSIGNEE_TYPE_TABS.${key}`),
     count: conversationStats.value[countKey] || 0,
   }));
+});
+
+const connectedInboxOptions = computed(() =>
+  inboxesList.value
+    .filter(inboxItem => inboxItem?.id && inboxItem?.name)
+    .map(inboxItem => ({
+      id: String(inboxItem.id),
+      name: inboxItem.name,
+    }))
+);
+
+const conversationViewFilter = computed(() => {
+  if (props.conversationType === 'mention') return 'mention';
+  if (props.conversationType === 'unattended') return 'unattended';
+  return 'all';
 });
 
 const showAssigneeInConversationCard = computed(() => {
@@ -342,9 +369,42 @@ const conversationList = computed(() => {
   return localConversationList;
 });
 
+const displayedConversationList = computed(() => {
+  const normalizedSearch = sidebarSearchQuery.value.trim().toLowerCase();
+
+  return conversationList.value.filter(conversation => {
+    const matchesChannel =
+      !selectedChannelId.value ||
+      String(conversation.inbox_id) === selectedChannelId.value;
+
+    if (!matchesChannel) return false;
+    if (!normalizedSearch) return true;
+
+    const sender = conversation.meta?.sender || {};
+    const inboxName =
+      inboxesList.value.find(
+        inboxItem => Number(inboxItem.id) === Number(conversation.inbox_id)
+      )?.name || '';
+    const lastMessage = [...(conversation.messages || [])].pop();
+    const haystack = [
+      sender.name,
+      sender.email,
+      sender.phone_number,
+      sender.identifier,
+      inboxName,
+      lastMessage?.content,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    return haystack.includes(normalizedSearch);
+  });
+});
+
 const showEndOfListMessage = computed(() => {
   return (
-    conversationList.value.length &&
+    displayedConversationList.value.length &&
     hasCurrentPageEndReached.value &&
     !chatListLoading.value
   );
@@ -352,8 +412,9 @@ const showEndOfListMessage = computed(() => {
 
 const allConversationsSelected = computed(() => {
   return (
-    conversationList.value.length === selectedConversations.value.length &&
-    conversationList.value.every(el =>
+    displayedConversationList.value.length ===
+      selectedConversations.value.length &&
+    displayedConversationList.value.every(el =>
       selectedConversations.value.includes(el.id)
     )
   );
@@ -364,6 +425,29 @@ const uniqueInboxes = computed(() => {
 });
 
 // ---------------------- Methods -----------------------
+function openVoiceDialer() {
+  window.dispatchEvent(new CustomEvent('voice:openDialer'));
+}
+
+function updateConversationViewFilter(value) {
+  const conversationTypeMap = {
+    all: '',
+    mention: 'mention',
+    unattended: 'unattended',
+  };
+
+  router.push(
+    conversationListPageURL({
+      accountId: currentAccountId.value,
+      conversationType: conversationTypeMap[value],
+      customViewId: props.foldersId,
+      inboxId: props.conversationInbox,
+      label: props.label,
+      teamId: props.teamId,
+    })
+  );
+}
+
 function setFiltersFromUISettings() {
   const { conversations_filter_by: filterBy = {} } = uiSettings.value;
   const { status, order_by: orderBy } = filterBy;
@@ -622,15 +706,6 @@ function updateAssigneeTab(selectedTab) {
   }
 }
 
-function onBasicFilterChange(value, type) {
-  if (type === 'status') {
-    activeStatus.value = value;
-  } else {
-    activeSortBy.value = value;
-  }
-  resetAndFetchData();
-}
-
 function openLastSavedItemInFolder() {
   const lastItemOfFolder = folders.value[folders.value.length - 1];
   const lastItemId = lastItemOfFolder.id;
@@ -753,7 +828,7 @@ function onContextMenuToggle(state) {
 }
 
 function toggleSelectAll(check) {
-  selectAllConversations(check, conversationList);
+  selectAllConversations(check, displayedConversationList);
 }
 
 useEmitter('fetch_conversation_stats', () => {
@@ -764,6 +839,7 @@ useEmitter('fetch_conversation_stats', () => {
 useEventListener(conversationDynamicScroller, 'scroll', handleScroll);
 
 onMounted(() => {
+  store.dispatch('inboxes/get');
   store.dispatch('setChatListFilters', conversationFilters.value);
   setFiltersFromUISettings();
   store.dispatch('setChatStatusFilter', activeStatus.value);
@@ -849,20 +925,123 @@ watch(conversationFilters, (newVal, oldVal) => {
     ]"
   >
     <slot />
-    <ChatListHeader
-      :page-title="pageTitle"
-      :has-applied-filters="hasAppliedFilters"
-      :has-active-folders="hasActiveFolders"
-      :active-status="activeStatus"
-      :is-on-expanded-layout="isOnExpandedLayout"
-      :conversation-stats="conversationStats"
-      :is-list-loading="chatListLoading && !conversationList.length"
-      @add-folders="onClickOpenAddFoldersModal"
-      @delete-folders="onClickOpenDeleteFoldersModal"
-      @filters-modal="onToggleAdvanceFiltersModal"
-      @reset-filters="resetAndFetchData"
-      @basic-filter-change="onBasicFilterChange"
-    />
+    <div class="tic-chat-sidebar-header">
+      <div class="tic-chat-sidebar-title-row">
+        <h2 class="tic-chat-sidebar-title">{{ pageTitle }}</h2>
+        <span v-if="activeStatus" class="tic-chat-status-pill">
+          {{ activeStatus }}
+        </span>
+        <button
+          type="button"
+          class="tic-chat-filter-button ltr:ml-auto rtl:mr-auto"
+          :title="CHAT_SIDEBAR_COPY.advancedFiltersTitle"
+          @click="onToggleAdvanceFiltersModal"
+        >
+          <span class="i-lucide-sliders-horizontal size-4" />
+        </button>
+      </div>
+
+      <div class="tic-chat-search-row">
+        <label class="tic-chat-search">
+          <span class="i-lucide-search size-4" />
+          <input
+            v-model="sidebarSearchQuery"
+            type="search"
+            class="reset-base tic-chat-search-input"
+            :placeholder="CHAT_SIDEBAR_COPY.searchPlaceholder"
+          />
+        </label>
+        <button
+          type="button"
+          class="tic-chat-call-button"
+          :title="CHAT_SIDEBAR_COPY.voiceDialerTitle"
+          @click="openVoiceDialer"
+        >
+          <span class="i-lucide-phone size-4" />
+        </button>
+      </div>
+
+      <div v-if="!hasAppliedFiltersOrActiveFolders" class="tic-chat-tabs">
+        <button
+          v-for="item in assigneeTabItems"
+          :key="item.key"
+          type="button"
+          class="tic-chat-tab"
+          :class="{ 'is-active': activeAssigneeTab === item.key }"
+          @click="updateAssigneeTab(item.key)"
+        >
+          <span>{{ item.name }}</span>
+          <span v-if="item.count" class="tic-chat-tab-count">
+            {{ item.count }}
+          </span>
+        </button>
+      </div>
+
+      <div class="tic-chat-filter-row">
+        <select
+          class="tic-chat-select"
+          :value="conversationViewFilter"
+          @change="updateConversationViewFilter($event.target.value)"
+        >
+          <option value="all">{{ CHAT_SIDEBAR_COPY.viewAll }}</option>
+          <option value="unattended">
+            {{ CHAT_SIDEBAR_COPY.viewUnattended }}
+          </option>
+          <option value="mention">{{ CHAT_SIDEBAR_COPY.viewMentions }}</option>
+        </select>
+
+        <select
+          v-if="connectedInboxOptions.length"
+          v-model="selectedChannelId"
+          class="tic-chat-select"
+        >
+          <option value="">{{ CHAT_SIDEBAR_COPY.channels }}</option>
+          <option
+            v-for="inboxItem in connectedInboxOptions"
+            :key="inboxItem.id"
+            :value="inboxItem.id"
+          >
+            {{ inboxItem.name }}
+          </option>
+        </select>
+      </div>
+
+      <div
+        v-if="hasAppliedFilters || hasActiveFolders"
+        class="tic-chat-active-filter-row"
+      >
+        <button
+          v-if="hasAppliedFilters && !hasActiveFolders"
+          type="button"
+          class="tic-chat-utility-button"
+          @click="onClickOpenAddFoldersModal"
+        >
+          {{ CHAT_SIDEBAR_COPY.saveView }}
+        </button>
+        <button
+          v-if="hasAppliedFilters"
+          type="button"
+          class="tic-chat-utility-button"
+          @click="resetAndFetchData"
+        >
+          {{ CHAT_SIDEBAR_COPY.clear }}
+        </button>
+        <button
+          v-if="hasActiveFolders"
+          type="button"
+          class="tic-chat-utility-button"
+          @click="onClickOpenDeleteFoldersModal"
+        >
+          {{ CHAT_SIDEBAR_COPY.deleteView }}
+        </button>
+      </div>
+
+      <div id="saveFilterTeleportTarget" class="tic-chat-teleport-target" />
+      <div
+        id="conversationFilterTeleportTarget"
+        class="tic-chat-teleport-target"
+      />
+    </div>
 
     <TeleportWithDirection
       v-if="showAddFoldersModal"
@@ -885,16 +1064,8 @@ watch(conversationFilters, (newVal, oldVal) => {
       @close="onCloseDeleteFoldersModal"
     />
 
-    <ChatTypeTabs
-      v-if="!hasAppliedFiltersOrActiveFolders"
-      :items="assigneeTabItems"
-      :active-tab="activeAssigneeTab"
-      is-compact
-      @chat-tab-change="updateAssigneeTab"
-    />
-
     <p
-      v-if="!chatListLoading && !conversationList.length"
+      v-if="!chatListLoading && !displayedConversationList.length"
       class="flex items-center justify-center p-4 overflow-auto"
     >
       {{ $t('CHAT_LIST.LIST.404') }}
@@ -920,7 +1091,7 @@ watch(conversationFilters, (newVal, oldVal) => {
     >
       <DynamicScroller
         ref="conversationDynamicScroller"
-        :items="conversationList"
+        :items="displayedConversationList"
         :min-item-size="24"
         class="w-full h-full overflow-auto"
       >
@@ -999,3 +1170,268 @@ watch(conversationFilters, (newVal, oldVal) => {
     </TeleportWithDirection>
   </div>
 </template>
+
+<style scoped lang="scss">
+.tic-chat-sidebar-header {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  gap: 0.875rem;
+  padding: 1rem 1rem 0.875rem;
+}
+
+.tic-chat-sidebar-title-row,
+.tic-chat-search-row,
+.tic-chat-filter-row,
+.tic-chat-active-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tic-chat-sidebar-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tic-chat-status-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 1.25rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.tic-chat-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 2.375rem;
+  padding: 0 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9bd8ff;
+
+  .tic-chat-search-input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    margin: 0 0 0 0.5rem;
+    border: 0;
+    padding: 0;
+    outline: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.8125rem;
+    line-height: 1;
+
+    &::placeholder {
+      color: rgba(191, 219, 254, 0.8);
+    }
+
+    &::-webkit-search-decoration,
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-results-button,
+    &::-webkit-search-results-decoration {
+      display: none;
+    }
+  }
+}
+
+.tic-chat-call-button,
+.tic-chat-filter-button,
+.tic-chat-utility-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(38, 217, 247, 0.3);
+  border-radius: 0.75rem;
+  background: rgba(38, 217, 247, 0.12);
+  color: #26d9f7;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
+
+  &:hover {
+    border-color: rgba(38, 217, 247, 0.56);
+    background: rgba(38, 217, 247, 0.2);
+    color: #ffffff;
+  }
+}
+
+.tic-chat-call-button,
+.tic-chat-filter-button {
+  width: 2.375rem;
+  height: 2.375rem;
+  flex-shrink: 0;
+}
+
+.tic-chat-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.tic-chat-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 2rem;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(191, 219, 254, 0.88);
+  font-size: 0.8125rem;
+  font-weight: 700;
+
+  &.is-active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    box-shadow: 0 0.65rem 1.5rem rgba(0, 0, 0, 0.16);
+  }
+}
+
+.tic-chat-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.6875rem;
+}
+
+.tic-chat-select {
+  flex: 1;
+  min-width: 0;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.75rem;
+
+  option {
+    background: #06040e;
+    color: #ffffff;
+  }
+}
+
+.tic-chat-utility-button {
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tic-chat-teleport-target {
+  position: absolute;
+  top: calc(100% - 0.25rem);
+  right: 1rem;
+  z-index: 12000;
+  left: 1rem;
+  width: auto;
+  max-width: none;
+}
+
+:global(body:not(.dark)) {
+  .tic-chat-sidebar-title {
+    color: #111827;
+  }
+
+  .tic-chat-status-pill {
+    background: rgba(15, 23, 42, 0.06);
+    color: #334155;
+  }
+
+  .tic-chat-search {
+    border-color: rgba(15, 23, 42, 0.08);
+    background: #ffffff !important;
+    color: #0f6fa2;
+    box-shadow: none !important;
+
+    .tic-chat-search-input {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      color: #0f172a;
+      box-shadow: none !important;
+
+      &::placeholder {
+        color: #53657f;
+      }
+    }
+  }
+
+  .tic-chat-tabs {
+    border-color: rgba(15, 23, 42, 0.08);
+    background: #ffffff !important;
+    box-shadow: 0 0.45rem 1.15rem rgba(31, 38, 135, 0.08);
+  }
+
+  .tic-chat-tab {
+    color: #475569;
+
+    &.is-active {
+      background: rgba(139, 42, 201, 0.09) !important;
+      color: #111827;
+      box-shadow: 0 0.45rem 1rem rgba(31, 38, 135, 0.1);
+    }
+  }
+
+  .tic-chat-select {
+    border-color: rgba(15, 23, 42, 0.08);
+    background: #ffffff !important;
+    color: #111827;
+    box-shadow: none !important;
+
+    option {
+      background: #ffffff;
+      color: #111827;
+    }
+  }
+
+  .tic-chat-call-button,
+  .tic-chat-filter-button,
+  .tic-chat-utility-button {
+    border-color: rgba(14, 165, 233, 0.28);
+    background: rgba(38, 217, 247, 0.15);
+    color: #0284c7;
+
+    &:hover {
+      background: rgba(38, 217, 247, 0.26);
+      color: #075985;
+    }
+  }
+}
+</style>

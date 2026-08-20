@@ -47,8 +47,11 @@ export function useAutomation(startValue = null) {
    * Handles the event change for an automation.value.
    */
   const onEventChange = () => {
-    automation.value.conditions = getDefaultConditions(eventName.value);
-    automation.value.actions = getDefaultActions();
+    automation.value.conditions =
+      eventName.value === 'contact_created'
+        ? []
+        : getDefaultConditions(eventName.value);
+    automation.value.actions = getDefaultActions(eventName.value);
   };
 
   /**
@@ -66,7 +69,7 @@ export function useAutomation(startValue = null) {
    * Appends a new action to the automation.value.
    */
   const appendNewAction = () => {
-    const defaultAction = getDefaultActions();
+    const defaultAction = getDefaultActions(eventName.value);
     automation.value.actions = [...automation.value.actions, ...defaultAction];
   };
 
@@ -75,7 +78,8 @@ export function useAutomation(startValue = null) {
    * @param {number} index - The index of the filter to remove.
    */
   const removeFilter = index => {
-    if (automation.value.conditions.length <= 1) {
+    const conditionsAreOptional = eventName.value === 'contact_created';
+    if (automation.value.conditions.length <= 1 && !conditionsAreOptional) {
       useAlert(t('AUTOMATION.CONDITION.DELETE_MESSAGE'));
     } else {
       automation.value.conditions = automation.value.conditions.filter(
@@ -171,6 +175,16 @@ export function useAutomation(startValue = null) {
         ...manifestedCustomAttributes,
       ];
     });
+
+    automationTypes.contact_created.conditions = [
+      ...automationTypes.contact_created.conditions,
+      ...generateCustomAttributes(
+        [],
+        contactCustomAttributeTypes,
+        t('AUTOMATION.CONDITION.CONVERSATION_CUSTOM_ATTR_LABEL'),
+        t('AUTOMATION.CONDITION.CONTACT_CUSTOM_ATTR_LABEL')
+      ),
+    ];
   };
 
   return {

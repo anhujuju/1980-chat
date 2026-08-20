@@ -105,9 +105,9 @@ const outsideClickHandler = [
 <template>
   <div
     v-on-click-outside="outsideClickHandler"
-    class="z-40 max-w-3xl lg:w-[750px] overflow-visible w-full border border-n-weak bg-n-alpha-3 backdrop-blur-[100px] shadow-lg rounded-xl p-6 grid gap-6"
+    class="tic-conversation-filter-popover z-40 overflow-visible border border-n-weak tic-solid-popover shadow-lg rounded-xl"
   >
-    <h3 class="text-base font-medium leading-6 text-n-slate-12">
+    <h3 class="tic-conversation-filter-popover__title">
       {{ filterModalHeaderTitle }}
     </h3>
     <div v-if="props.isFolderView">
@@ -119,7 +119,7 @@ const outsideClickHandler = [
         />
       </div>
     </div>
-    <ul class="grid gap-4 list-none">
+    <ul class="tic-conversation-filter-popover__list">
       <template v-for="(filter, index) in filters" :key="filter.id">
         <ConditionRow
           v-if="index === 0"
@@ -146,11 +146,17 @@ const outsideClickHandler = [
         />
       </template>
     </ul>
-    <div class="flex gap-2 justify-between">
-      <Button sm ghost blue @click="addFilter">
+    <div class="tic-conversation-filter-popover__actions">
+      <Button
+        sm
+        ghost
+        blue
+        class="tic-conversation-filter-popover__add"
+        @click="addFilter"
+      >
         {{ $t('FILTER.ADD_NEW_FILTER') }}
       </Button>
-      <div class="flex gap-2">
+      <div class="tic-conversation-filter-popover__buttons">
         <Button sm faded slate @click="resetFilter">
           {{ t('FILTER.CLEAR_BUTTON_LABEL') }}
         </Button>
@@ -171,3 +177,70 @@ const outsideClickHandler = [
     </div>
   </div>
 </template>
+
+<style scoped lang="scss">
+.tic-conversation-filter-popover {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: #071827;
+  color: rgba(248, 250, 252, 0.96);
+}
+
+.tic-conversation-filter-popover__title {
+  margin: 0;
+  color: rgba(248, 250, 252, 0.96);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tic-conversation-filter-popover__list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.tic-conversation-filter-popover__actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tic-conversation-filter-popover__add {
+  justify-self: start;
+}
+
+.tic-conversation-filter-popover__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.tic-conversation-filter-popover__buttons :deep(button) {
+  width: 100%;
+  justify-content: center;
+}
+
+.tic-conversation-filter-popover :deep(.n-dropdown-body) {
+  z-index: 13000;
+}
+
+@media (max-width: 720px) {
+  .tic-conversation-filter-popover {
+    padding: 1rem;
+  }
+}
+
+:global(body:not(.dark)) .tic-conversation-filter-popover {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+:global(body:not(.dark)) .tic-conversation-filter-popover__title {
+  color: #0f172a;
+}
+</style>

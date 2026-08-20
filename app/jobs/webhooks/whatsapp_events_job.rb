@@ -1,9 +1,10 @@
 class Webhooks::WhatsappEventsJob < ApplicationJob
-  queue_as :low
+  queue_as :default
 
   def perform(params = {})
     params = params.deep_symbolize_keys
     channel = find_channel_from_whatsapp_business_payload(params)
+    Rails.logger.info("[WHATSAPP] Processing webhook for #{params[:phone_number]} channel=#{channel&.id} provider=#{channel&.provider}")
 
     if channel_is_inactive?(channel)
       Rails.logger.warn("Inactive WhatsApp channel: #{channel&.phone_number || "unknown - #{params[:phone_number]}"}")
@@ -24,11 +25,27 @@ class Webhooks::WhatsappEventsJob < ApplicationJob
 
   def channel_is_inactive?(channel)
     return true if channel.blank?
-    # Gupshup uses static API keys (not OAuth), so reauthorization_required
-    # doesn't mean the auth is invalid. Only block non-Gupshup channels.
-    return true if channel.reauthorization_required? && channel.provider != 'gupshup'
     return true unless channel.account.active?
 
+    # Incoming Meta webhooks are already matched by phone_number_id in get_channel_from_wb_payload.
+    # Do not drop inbound messages/media just because the outbound Graph token needs reauthorization.
+    return false if channel.whatsapp_cloud?
+
+    # Gupshup uses static API keys (not OAuth), so reauthorization_required
+    # doesn't mean the auth is invalid. Only block non-Gupshup channels.
+    return true if channel.reauthorization_required? && !channel.gupshup?
+
+    false
+  end
+
+  def valid_whatsapp_cloud_channel?(channel)
+    return false unless channel.whatsapp_cloud?
+
+    health_status = Whatsapp::HealthService.new(channel).fetch_health_status
+    channel.reauthorized! if health_status.present?
+    health_status.present?
+  rescue StandardError => e
+    Rails.logger.warn("[WHATSAPP] Channel health check failed for #{channel.phone_number}: #{e.message}")
     false
   end
 

@@ -6,6 +6,52 @@ import {
 } from './operators';
 
 export const AUTOMATIONS = {
+  contact_created: {
+    conditions: [
+      {
+        key: 'name',
+        name: 'CONTACT_NAME',
+        inputType: 'plain_text',
+        filterOperators: OPERATOR_TYPES_2,
+      },
+      {
+        key: 'email',
+        name: 'EMAIL',
+        inputType: 'plain_text',
+        filterOperators: OPERATOR_TYPES_2,
+      },
+      {
+        key: 'phone_number',
+        name: 'PHONE_NUMBER',
+        inputType: 'plain_text',
+        filterOperators: OPERATOR_TYPES_6,
+      },
+      {
+        key: 'country_code',
+        name: 'COUNTRY_NAME',
+        inputType: 'search_select',
+        filterOperators: OPERATOR_TYPES_1,
+      },
+      {
+        key: 'city',
+        name: 'CITY',
+        inputType: 'plain_text',
+        filterOperators: OPERATOR_TYPES_2,
+      },
+      {
+        key: 'company',
+        name: 'COMPANY',
+        inputType: 'plain_text',
+        filterOperators: OPERATOR_TYPES_2,
+      },
+    ],
+    actions: [
+      {
+        key: 'add_label',
+        name: 'ADD_LABEL',
+      },
+    ],
+  },
   message_created: {
     conditions: [
       {
@@ -596,6 +642,10 @@ export const AUTOMATIONS = {
 
 export const AUTOMATION_RULE_EVENTS = [
   {
+    key: 'contact_created',
+    value: 'CONTACT_CREATED',
+  },
+  {
     key: 'conversation_created',
     value: 'CONVERSATION_CREATED',
   },
@@ -621,7 +671,7 @@ export const AUTOMATION_ACTION_TYPES = [
   {
     key: 'assign_agent',
     label: 'ASSIGN_AGENT',
-    inputType: 'search_select',
+    inputType: 'agent_multi_select',
   },
   {
     key: 'assign_team',

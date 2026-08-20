@@ -81,6 +81,31 @@ describe Twilio::SendOnTwilioService do
       expect(messages_double).to have_received(:create).with(hash_including(media_url: [anything]))
     end
 
+    it 'marks regular whatsapp messages as failed after the reply window closes' do
+      whatsapp_contact_inbox = create(:contact_inbox, contact: contact, inbox: twilio_whatsapp_inbox)
+      whatsapp_conversation = create(
+        :conversation,
+        contact: contact,
+        inbox: twilio_whatsapp_inbox,
+        contact_inbox: whatsapp_contact_inbox
+      )
+      message = create(
+        :message,
+        message_type: 'outgoing',
+        inbox: twilio_whatsapp_inbox,
+        account: account,
+        conversation: whatsapp_conversation
+      )
+
+      described_class.new(message: message).perform
+
+      expect(messages_double).not_to have_received(:create)
+      expect(message.reload.status).to eq('failed')
+      expect(message.reload.external_error).to eq(
+        'WhatsApp 24 hour window is closed. Send an approved template instead.'
+      )
+    end
+
     it 'if outgoing message has attachment and is for sms' do
       # check for message attachment url
       allow(messages_double).to receive(:create).with(hash_including(media_url: [anything])).and_return(message_record_double)

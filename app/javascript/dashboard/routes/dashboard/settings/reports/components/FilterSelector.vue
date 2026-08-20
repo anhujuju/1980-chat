@@ -1,5 +1,4 @@
 <script>
-import WootDateRangePicker from 'dashboard/components/ui/DateRangePicker.vue';
 import ReportsFiltersDateRange from './Filters/DateRange.vue';
 import ReportsFiltersDateGroupBy from './Filters/DateGroupBy.vue';
 import ReportsFiltersAgents from './Filters/Agents.vue';
@@ -14,7 +13,6 @@ import ToggleSwitch from 'dashboard/components-next/switch/Switch.vue';
 
 export default {
   components: {
-    WootDateRangePicker,
     ReportsFiltersDateRange,
     ReportsFiltersDateGroupBy,
     ReportsFiltersAgents,
@@ -65,30 +63,20 @@ export default {
       selectedTeam: null,
       selectedRating: null,
       selectedAgents: [],
-      customDateRange: [new Date(), new Date()],
       businessHoursSelected: false,
     };
   },
   computed: {
     isDateRangeSelected() {
-      return (
-        this.selectedDateRange.id === DATE_RANGE_OPTIONS.CUSTOM_DATE_RANGE.id
-      );
+      return false;
     },
     isGroupByPossible() {
       return this.selectedDateRange.id !== DATE_RANGE_OPTIONS.LAST_7_DAYS.id;
     },
     to() {
-      if (this.isDateRangeSelected) {
-        return getUnixEndOfDay(this.customDateRange[1]);
-      }
       return getUnixEndOfDay(new Date());
     },
     from() {
-      if (this.isDateRangeSelected) {
-        return getUnixStartOfDay(this.customDateRange[0]);
-      }
-
       const { offset } = this.selectedDateRange;
       const fromDate = subDays(new Date(), offset);
       return getUnixStartOfDay(fromDate);
@@ -141,11 +129,6 @@ export default {
       this.selectedGroupByFilter = this.validGroupBy;
       this.emitChange();
     },
-    onCustomDateRangeChange(value) {
-      this.customDateRange = value;
-      this.selectedGroupByFilter = this.validGroupBy;
-      this.emitChange();
-    },
     onGroupingChange(payload) {
       this.selectedGroupByFilter = payload;
       this.emitChange();
@@ -180,15 +163,6 @@ export default {
       class="w-full grid gap-y-2 gap-x-1.5 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]"
     >
       <ReportsFiltersDateRange @on-range-change="onDateRangeChange" />
-      <WootDateRangePicker
-        v-if="isDateRangeSelected"
-        show-range
-        class="no-margin auto-width"
-        :value="customDateRange"
-        :confirm-text="$t('REPORT.CUSTOM_DATE_RANGE.CONFIRM')"
-        :placeholder="$t('REPORT.CUSTOM_DATE_RANGE.PLACEHOLDER')"
-        @change="onCustomDateRangeChange"
-      />
       <ReportsFiltersDateGroupBy
         v-if="showGroupByFilter && isGroupByPossible"
         :valid-group-options="validGroupOptions"

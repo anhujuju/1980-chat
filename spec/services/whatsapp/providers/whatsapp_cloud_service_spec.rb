@@ -19,13 +19,14 @@ describe Whatsapp::Providers::WhatsappCloudService do
   let(:whatsapp_response) { { messages: [{ id: 'message_id' }] } }
 
   before do
-    stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key')
+    webhook_setup_service = instance_double(Whatsapp::WebhookSetupService, perform: true)
+    allow(Whatsapp::WebhookSetupService).to receive(:new).and_return(webhook_setup_service)
   end
 
   describe '#send_message' do
     context 'when called' do
       it 'calls message endpoints for normal messages' do
-        stub_request(:post, 'https://graph.facebook.com/v13.0/123456789/messages')
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
             body: {
               messaging_product: 'whatsapp',
@@ -40,7 +41,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
       end
 
       it 'calls message endpoints for a reply to messages' do
-        stub_request(:post, 'https://graph.facebook.com/v13.0/123456789/messages')
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
             body: {
               messaging_product: 'whatsapp',
@@ -60,7 +61,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
         attachment = message.attachments.new(account_id: message.account_id, file_type: :image)
         attachment.file.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
 
-        stub_request(:post, 'https://graph.facebook.com/v13.0/123456789/messages')
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
             body: hash_including({
                                    messaging_product: 'whatsapp',
@@ -79,7 +80,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
 
         # ref: https://github.com/bblimke/webmock/issues/900
         # reason for Webmock::API.hash_including
-        stub_request(:post, 'https://graph.facebook.com/v13.0/123456789/messages')
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
             body: hash_including({
                                    messaging_product: 'whatsapp',
@@ -106,7 +107,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
                                        { title: 'Sushi', value: 'Sushi' }
                                      ]
                                    })
-        stub_request(:post, 'https://graph.facebook.com/v13.0/123456789/messages')
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
             body: {
               messaging_product: 'whatsapp', to: '+123456789',
@@ -133,7 +134,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
           sections: [{ rows: %w[Burito Pasta Sushi Salad].map { |i| { id: i, title: i } } }]
         }.to_json
 
-        stub_request(:post, 'https://graph.facebook.com/v13.0/123456789/messages')
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
             body: {
               messaging_product: 'whatsapp', to: '+123456789',
@@ -181,7 +182,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
 
     context 'when called' do
       it 'calls message endpoints with template params for template messages' do
-        stub_request(:post, 'https://graph.facebook.com/v13.0/123456789/messages')
+        stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
           .with(
             body: template_body.to_json
           )
@@ -189,43 +190,169 @@ describe Whatsapp::Providers::WhatsappCloudService do
 
         expect(service.send_template('+123456789', template_info, message)).to eq('message_id')
       end
+
+      it 'omits components when the template has no parameters' do
+        template_info[:parameters] = []
+        template_body[:template].delete(:components)
+
+        request = stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/messages')
+                  .with(body: template_body.to_json)
+                  .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+        expect(service.send_template('+123456789', template_info, message)).to eq('message_id')
+        expect(request).to have_been_requested
+      end
+    end
+  end
+
+  describe '#create_template' do
+    let(:template_params) do
+      {
+        elementName: 'confirmacion_pedido',
+        languageCode: 'es',
+        category: 'UTILITY',
+        templateType: 'TEXT',
+        header: 'Pedido confirmado',
+        content: 'Hola {{1}}, tu pedido {{2}} fue confirmado.',
+        example: 'Juan, 1234',
+        footer: 'Gracias por tu compra',
+        buttons: [
+          { type: 'QUICK_REPLY', text: 'Entendido' },
+          { type: 'URL', text: 'Ver pedido', url: 'https://example.com/{{1}}', example: ['1234'] }
+        ]
+      }
+    end
+
+    it 'creates the template in the Meta WABA and refreshes the local cache' do
+      sync_request = stub_request(:get, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+                     .with(query: { fields: described_class::TEMPLATE_FIELDS })
+                     .to_return(status: 200, body: { data: [] }.to_json, headers: response_headers)
+      request = stub_request(:post, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+                .with(
+                  headers: { 'Authorization' => 'Bearer test_key', 'Content-Type' => 'application/json' },
+                  body: {
+                    name: 'confirmacion_pedido',
+                    language: 'es',
+                    category: 'UTILITY',
+                    allow_category_change: false,
+                    components: [
+                      { type: 'HEADER', format: 'TEXT', text: 'Pedido confirmado' },
+                      {
+                        type: 'BODY',
+                        text: 'Hola {{1}}, tu pedido {{2}} fue confirmado.',
+                        example: { body_text: [%w[Juan 1234]] }
+                      },
+                      { type: 'FOOTER', text: 'Gracias por tu compra' },
+                      {
+                        type: 'BUTTONS',
+                        buttons: [
+                          { type: 'QUICK_REPLY', text: 'Entendido' },
+                          { type: 'URL', text: 'Ver pedido', url: 'https://example.com/{{1}}', example: ['1234'] }
+                        ]
+                      }
+                    ]
+                  }.to_json
+                )
+                .to_return(
+                  status: 200,
+                  body: { id: 'template-id', status: 'PENDING' }.to_json,
+                  headers: response_headers
+                )
+
+      expect(service.create_template(template_params)).to include('id' => 'template-id')
+      expect(request).to have_been_requested
+      expect(sync_request).to have_been_requested
+    end
+  end
+
+  describe '#update_template' do
+    it 'updates an editable template and refreshes the local cache' do
+      sync_request = stub_request(:get, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+                     .with(query: { fields: described_class::TEMPLATE_FIELDS })
+                     .to_return(status: 200, body: { data: [] }.to_json, headers: response_headers)
+      request = stub_request(:post, 'https://graph.facebook.com/v24.0/template-id')
+                .with(
+                  headers: { 'Authorization' => 'Bearer test_key', 'Content-Type' => 'application/json' },
+                  body: {
+                    category: 'MARKETING',
+                    components: [{ type: 'BODY', text: 'Nueva promocion disponible.' }]
+                  }.to_json
+                )
+                .to_return(status: 200, body: { success: true }.to_json, headers: response_headers)
+
+      result = service.update_template('template-id', category: 'MARKETING', templateType: 'TEXT',
+                                                      content: 'Nueva promocion disponible.')
+
+      expect(result).to eq('success' => true)
+      expect(request).to have_been_requested
+      expect(sync_request).to have_been_requested
+    end
+  end
+
+  describe '#delete_template' do
+    it 'deletes the selected template by name and id' do
+      sync_request = stub_request(:get, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+                     .with(query: { fields: described_class::TEMPLATE_FIELDS })
+                     .to_return(status: 200, body: { data: [] }.to_json, headers: response_headers)
+      request = stub_request(:delete, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+                .with(
+                  headers: { 'Authorization' => 'Bearer test_key' },
+                  query: { name: 'confirmacion_pedido', hsm_id: 'template-id' }
+                )
+                .to_return(status: 200, body: { success: true }.to_json, headers: response_headers)
+
+      expect(service.delete_template('confirmacion_pedido', 'template-id')).to eq('success' => true)
+      expect(request).to have_been_requested
+      expect(sync_request).to have_been_requested
     end
   end
 
   describe '#sync_templates' do
     context 'when called' do
       it 'updated the message templates' do
-        stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key')
+        next_page = 'https://graph.facebook.com/v24.0/123456789/message_templates?after=cursor'
+        last_page = 'https://graph.facebook.com/v24.0/123456789/message_templates?after=last-cursor'
+        stub_request(:get, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+          .with(
+            headers: { 'Authorization' => 'Bearer test_key' },
+            query: { fields: described_class::TEMPLATE_FIELDS }
+          )
           .to_return(
-            { status: 200, headers: response_headers,
-              body: { data: [
-                { id: '123456789', name: 'test_template' }
-              ], paging: { next: 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key' } }.to_json },
-            { status: 200, headers: response_headers,
-              body: { data: [
-                { id: '123456789', name: 'next_template' }
-              ], paging: { next: 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key' } }.to_json },
-            { status: 200, headers: response_headers,
-              body: { data: [
-                { id: '123456789', name: 'last_template' }
-              ], paging: { prev: 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key' } }.to_json }
+            status: 200,
+            headers: response_headers,
+            body: { data: [{ id: '123456789', name: 'test_template' }], paging: { next: next_page } }.to_json
+          )
+        stub_request(:get, next_page)
+          .with(headers: { 'Authorization' => 'Bearer test_key' })
+          .to_return(
+            status: 200,
+            headers: response_headers,
+            body: { data: [{ id: '123456789', name: 'next_template' }], paging: { next: last_page } }.to_json
+          )
+        stub_request(:get, last_page)
+          .with(headers: { 'Authorization' => 'Bearer test_key' })
+          .to_return(
+            status: 200,
+            headers: response_headers,
+            body: { data: [{ id: '123456789', name: 'last_template' }], paging: {} }.to_json
           )
 
-        timstamp = whatsapp_channel.reload.message_templates_last_updated
+        timestamp = whatsapp_channel.reload.message_templates_last_updated
         expect(subject.sync_templates).to be(true)
         expect(whatsapp_channel.reload.message_templates.first).to eq({ id: '123456789', name: 'test_template' }.stringify_keys)
         expect(whatsapp_channel.reload.message_templates.second).to eq({ id: '123456789', name: 'next_template' }.stringify_keys)
         expect(whatsapp_channel.reload.message_templates.last).to eq({ id: '123456789', name: 'last_template' }.stringify_keys)
-        expect(whatsapp_channel.reload.message_templates_last_updated).not_to eq(timstamp)
+        expect(whatsapp_channel.reload.message_templates_last_updated).not_to eq(timestamp)
       end
 
-      it 'updates message_templates_last_updated even when template request fails' do
-        stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key')
+      it 'raises the Meta error and still records the synchronization attempt' do
+        stub_request(:get, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+          .with(query: { fields: described_class::TEMPLATE_FIELDS })
           .to_return(status: 401)
 
-        timstamp = whatsapp_channel.reload.message_templates_last_updated
-        subject.sync_templates
-        expect(whatsapp_channel.reload.message_templates_last_updated).not_to eq(timstamp)
+        timestamp = whatsapp_channel.reload.message_templates_last_updated
+        expect { subject.sync_templates }.to raise_error(/template sync failed/)
+        expect(whatsapp_channel.reload.message_templates_last_updated).not_to eq(timestamp)
       end
     end
   end
@@ -233,13 +360,16 @@ describe Whatsapp::Providers::WhatsappCloudService do
   describe '#validate_provider_config' do
     context 'when called' do
       it 'returns true if valid' do
-        stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key')
+        stub_request(:get, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+          .with(headers: { 'Authorization' => 'Bearer test_key' }, query: { limit: 1 })
         expect(subject.validate_provider_config?).to be(true)
         expect(whatsapp_channel.errors.present?).to be(false)
       end
 
       it 'returns false if invalid' do
-        stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates?access_token=test_key').to_return(status: 401)
+        stub_request(:get, 'https://graph.facebook.com/v24.0/123456789/message_templates')
+          .with(headers: { 'Authorization' => 'Bearer test_key' }, query: { limit: 1 })
+          .to_return(status: 401)
         expect(subject.validate_provider_config?).to be(false)
       end
     end

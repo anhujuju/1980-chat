@@ -1,8 +1,7 @@
 <script>
 import { defineAsyncComponent, ref } from 'vue';
-import { mapGetters } from 'vuex';
 
-import NextSidebar from 'next/sidebar/Sidebar.vue';
+import TicTopbar from 'next/topbar/TicTopbar.vue';
 import WootKeyShortcutModal from 'dashboard/components/widgets/modal/WootKeyShortcutModal.vue';
 import AddAccountModal from 'dashboard/components/app/AddAccountModal.vue';
 import UpgradePage from 'dashboard/routes/dashboard/upgrade/UpgradePage.vue';
@@ -20,20 +19,18 @@ const CommandBar = defineAsyncComponent(
 import CopilotLauncher from 'dashboard/components-next/copilot/CopilotLauncher.vue';
 import CopilotContainer from 'dashboard/components/copilot/CopilotContainer.vue';
 
-import MobileSidebarLauncher from 'dashboard/components-next/sidebar/MobileSidebarLauncher.vue';
 import VoiceCallModals from 'dashboard/components/widgets/VoiceCallModals.vue';
 import VoiceSIPInit from 'dashboard/components/widgets/VoiceSIPInit.vue';
 
 export default {
   components: {
-    NextSidebar,
+    TicTopbar,
     CommandBar,
     WootKeyShortcutModal,
     AddAccountModal,
     UpgradePage,
     CopilotLauncher,
     CopilotContainer,
-    MobileSidebarLauncher,
     VoiceCallModals,
     VoiceSIPInit,
   },
@@ -53,16 +50,11 @@ export default {
   },
   data() {
     return {
-      showAccountModal: false,
       showCreateAccountModal: false,
       showShortcutModal: false,
-      isMobileSidebarOpen: false,
     };
   },
   computed: {
-    ...mapGetters({
-      inboxes: 'inboxes/getInboxes',
-    }),
     isSmallScreen() {
       return this.windowWidth < wootConstants.SMALL_SCREEN_BREAKPOINT;
     },
@@ -102,21 +94,11 @@ export default {
     },
   },
   methods: {
-    toggleMobileSidebar() {
-      this.isMobileSidebarOpen = !this.isMobileSidebarOpen;
-    },
-    closeMobileSidebar() {
-      this.isMobileSidebarOpen = false;
-    },
     openCreateAccountModal() {
-      this.showAccountModal = false;
       this.showCreateAccountModal = true;
     },
     closeCreateAccountModal() {
       this.showCreateAccountModal = false;
-    },
-    toggleAccountModal() {
-      this.showAccountModal = !this.showAccountModal;
     },
     toggleKeyShortcutModal() {
       this.showShortcutModal = true;
@@ -129,35 +111,24 @@ export default {
 </script>
 
 <template>
-  <div class="flex flex-grow overflow-hidden text-n-slate-12">
-    <NextSidebar
-      :is-mobile-sidebar-open="isMobileSidebarOpen"
-      @toggle-account-modal="toggleAccountModal"
+  <div
+    class="tic-app-shell flex flex-col flex-grow text-n-slate-12 dashboard-gradient-shell dashboard-diagonal-gradient"
+  >
+    <TicTopbar
       @open-key-shortcut-modal="toggleKeyShortcutModal"
-      @close-key-shortcut-modal="closeKeyShortcutModal"
       @show-create-account-modal="openCreateAccountModal"
-      @close-mobile-sidebar="closeMobileSidebar"
     />
 
-    <main class="flex flex-1 h-full w-full min-h-0 px-0 overflow-hidden">
+    <main class="tic-workspace flex flex-1 h-full w-full min-h-0 px-3 pb-3">
       <UpgradePage
         v-show="showUpgradePage"
         ref="upgradePageRef"
         :bypass-upgrade-page="bypassUpgradePage"
-      >
-        <MobileSidebarLauncher
-          :is-mobile-sidebar-open="isMobileSidebarOpen"
-          @toggle="toggleMobileSidebar"
-        />
-      </UpgradePage>
+      />
       <template v-if="!showUpgradePage">
         <router-view />
         <CommandBar />
         <CopilotLauncher />
-        <MobileSidebarLauncher
-          :is-mobile-sidebar-open="isMobileSidebarOpen"
-          @toggle="toggleMobileSidebar"
-        />
         <VoiceCallModals />
         <VoiceSIPInit />
         <CopilotContainer />

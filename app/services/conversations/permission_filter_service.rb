@@ -16,7 +16,17 @@ class Conversations::PermissionFilterService
   private
 
   def accessible_conversations
-    conversations.where(inbox: user.inboxes.where(account_id: account.id))
+    assigned_conversations.or(team_conversations)
+  end
+
+  def assigned_conversations
+    conversations.where(assignee_id: user.id)
+  end
+
+  def team_conversations
+    conversations.where(
+      team_id: user.teams.where(account_id: account.id).select(:id)
+    )
   end
 
   def account_user

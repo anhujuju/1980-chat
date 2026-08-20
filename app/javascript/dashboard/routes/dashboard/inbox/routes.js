@@ -1,7 +1,4 @@
 import { frontendURL } from 'dashboard/helper/URLHelper';
-import InboxListView from './InboxList.vue';
-import InboxDetailView from './InboxView.vue';
-import InboxEmptyStateView from './InboxEmptyState.vue';
 import {
   ROLES,
   CONVERSATION_PERMISSIONS,
@@ -10,12 +7,21 @@ import {
 export const routes = [
   {
     path: frontendURL('accounts/:accountId/inbox-view'),
-    component: InboxListView,
+    redirect: to => ({
+      name: 'conversations',
+      params: { accountId: to.params.accountId },
+    }),
+    meta: {
+      permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
+    },
     children: [
       {
         path: '',
         name: 'inbox_view',
-        component: InboxEmptyStateView,
+        redirect: to => ({
+          name: 'conversations',
+          params: { accountId: to.params.accountId },
+        }),
         meta: {
           permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
         },
@@ -23,7 +29,10 @@ export const routes = [
       {
         path: ':type/:id',
         name: 'inbox_view_conversation',
-        component: InboxDetailView,
+        redirect: to => ({
+          name: 'conversations',
+          params: { accountId: to.params.accountId },
+        }),
         meta: {
           permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
         },

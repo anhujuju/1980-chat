@@ -39,6 +39,15 @@ export const login = async ({
         mfaToken: error.response.data.mfa_token,
       };
     }
+    if (
+      error.response?.status === 409 &&
+      error.response?.data?.error === 'active_session_exists'
+    ) {
+      return {
+        sessionConflict: true,
+        message: error.response.data.message,
+      };
+    }
     throwErrorMessage(error);
     return null;
   }

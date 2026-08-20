@@ -33,7 +33,7 @@ const setAppearance = theme => {
   const isOSOnDarkMode = window.matchMedia(
     '(prefers-color-scheme: dark)'
   ).matches;
-  setColorTheme(isOSOnDarkMode);
+  setColorTheme(isOSOnDarkMode, theme);
 };
 
 export function useAppearanceHotKeys() {

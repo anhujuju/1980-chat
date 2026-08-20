@@ -13,6 +13,8 @@ describe Whatsapp::SendOnWhatsappService do
     before do
       stub_request(:post, 'https://waba.360dialog.io/v1/configs/webhook')
       stub_request(:post, 'https://waba.360dialog.io/v1/messages')
+      webhook_setup_service = instance_double(Whatsapp::WebhookSetupService, perform: true)
+      allow(Whatsapp::WebhookSetupService).to receive(:new).and_return(webhook_setup_service)
     end
 
     context 'when a valid message' do
@@ -135,7 +137,7 @@ describe Whatsapp::SendOnWhatsappService do
           processed_params: { 'body' => { 'last_name' => 'Dale', 'ticket_id' => '2332' } }
         }
 
-        stub_request(:post, "https://graph.facebook.com/v13.0/#{whatsapp_cloud_channel.provider_config['phone_number_id']}/messages")
+        stub_request(:post, "https://graph.facebook.com/v24.0/#{whatsapp_cloud_channel.provider_config['phone_number_id']}/messages")
           .with(
             :headers => {
               'Accept' => '*/*',
@@ -287,12 +289,12 @@ describe Whatsapp::SendOnWhatsappService do
         expect(message.reload.source_id).to eq('123456789')
       end
 
-      it 'handles nil template_params gracefully' do
-        # Test service behavior when template_params is completely nil
+      it 'handles nil template_params gracefully within the reply window' do
+        create(:message, message_type: :incoming, content: 'test',
+                         conversation: conversation)
         message = create(:message, additional_attributes: {},
                                    conversation: conversation, message_type: :outgoing)
 
-        # Should send regular message, not template
         stub_request(:post, 'https://waba.360dialog.io/v1/messages')
           .with(
             headers: headers,
@@ -304,6 +306,18 @@ describe Whatsapp::SendOnWhatsappService do
           ).to_return(status: 200, body: success_response, headers: { 'content-type' => 'application/json' })
 
         expect { described_class.new(message: message).perform }.not_to raise_error
+      end
+
+      it 'marks regular messages as failed after the reply window closes' do
+        message = create(:message, additional_attributes: {},
+                                   conversation: conversation, message_type: :outgoing)
+
+        described_class.new(message: message).perform
+
+        expect(message.reload.status).to eq('failed')
+        expect(message.reload.external_error).to eq(
+          'WhatsApp 24 hour window is closed. Send an approved template instead.'
+        )
       end
 
       it 'processes template with rich text formatting' do
