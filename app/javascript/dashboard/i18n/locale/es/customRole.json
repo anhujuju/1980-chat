@@ -3,8 +3,11 @@
     "HEADER": "Roles personalizados",
     "LEARN_MORE": "Obtenga más información sobre los roles personalizados",
     "DESCRIPTION": "Los roles personalizados son creados por el propietario o administrador de la cuenta. Se pueden asignar a agentes para definir su acceso y permisos dentro de la cuenta, con niveles específicos según las necesidades de la organización.",
+    "COUNT": "{n} custom role | {n} custom roles",
     "HEADER_BTN_TXT": "Agregar rol personalizado",
     "LOADING": "Obteniendo roles personalizados...",
+    "SEARCH_PLACEHOLDER": "Search custom roles...",
+    "NO_RESULTS": "No custom roles found matching your search",
     "SEARCH_404": "No hay elementos que coincidan con esta consulta.",
     "PAYWALL": {
       "TITLE": "Actualiza para crear roles personalizados",

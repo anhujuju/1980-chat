@@ -9,10 +9,7 @@ class Whatsapp::SendOnWhatsappService < Base::SendOnChannelService
     return send_template_message if template_params.present?
     return send_session_message if message.conversation.can_reply?
 
-    message.update!(
-      status: :failed,
-      external_error: 'WhatsApp 24 hour window is closed. Send an approved template instead.'
-    )
+    message.update!(status: :failed, external_error: I18n.t('errors.whatsapp.message_outside_messaging_window'))
   end
 
   def send_template_message

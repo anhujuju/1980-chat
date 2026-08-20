@@ -28,6 +28,7 @@
       "TYPES": {
         "MEDIA": "Multimedia",
         "QUICK_REPLY": "Respuesta r?pida",
+        "CALL_TO_ACTION": "Call to Action",
         "TEXT": "Texto"
       }
     },

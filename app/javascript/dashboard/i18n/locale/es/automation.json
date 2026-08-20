@@ -3,8 +3,11 @@
     "HEADER": "Automatización",
     "DESCRIPTION": "La automatización puede reemplazar y agilizar los procesos existentes que requieren esfuerzo manual, como añadir etiquetas y asignar conversaciones al agente más adecuado. Esto permite al equipo concentrarse en sus fortalezas, mientras que reduce el tiempo dedicado a las tareas de rutina.",
     "LEARN_MORE": "Aprende más sobre automatización",
+    "COUNT": "{n} automation | {n} automations",
     "HEADER_BTN_TXT": "Añadir regla de automatización",
     "LOADING": "Obteniendo reglas de automatización",
+    "SEARCH_PLACEHOLDER": "Search automation rules...",
+    "NO_RESULTS": "No automation rules found matching your search",
     "ADD": {
       "TITLE": "Añadir regla de automatización",
       "SUBMIT": "Crear",
@@ -41,13 +44,14 @@
       }
     },
     "LIST": {
+      "404": "No se encontraron reglas de automatización",
       "TABLE_HEADER": {
         "NAME": "Nombre",
-        "DESCRIPTION": "Descripción",
         "ACTIVE": "Activo",
-        "CREATED_ON": "Creado el"
-      },
-      "404": "No se encontraron reglas de automatización"
+        "CREATED_ON": "Creado el",
+        "ACTIONS": "Acciones",
+        "DESCRIPTION": "Descripción"
+      }
     },
     "DELETE": {
       "TITLE": "Eliminar regla de automatización",
@@ -96,9 +100,9 @@
       "DELETE_MESSAGE": "Necesitas tener al menos una acción para guardar",
       "TEAM_MESSAGE_INPUT_PLACEHOLDER": "Introduzca su mensaje aquí",
       "TEAM_DROPDOWN_PLACEHOLDER": "Seleccionar equipos",
-      "AGENT_DROPDOWN_PLACEHOLDER": "Seleccionar agentes",
       "EMAIL_INPUT_PLACEHOLDER": "Introducir email",
-      "URL_INPUT_PLACEHOLDER": "Introducir URL"
+      "URL_INPUT_PLACEHOLDER": "Introducir URL",
+      "AGENT_DROPDOWN_PLACEHOLDER": "Seleccionar agentes"
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Activar regla de automatización",
@@ -129,18 +133,20 @@
       "ATLEAST_ONE_ACTION_REQUIRED": "Se requiere al menos una acción"
     },
     "NONE_OPTION": "Ninguna",
-    "RANDOM_AGENT_OPTION": "Aleatorio entre agentes disponibles",
+    "LAST_RESPONDING_AGENT": "Último agente de respuesta",
     "EVENTS": {
-      "CONTACT_CREATED": "Contacto creado",
       "CONVERSATION_CREATED": "Conversación creada",
       "CONVERSATION_UPDATED": "Conversación actualizada",
       "MESSAGE_CREATED": "Mensaje creado",
       "CONVERSATION_RESOLVED": "Conversación Resuelta",
-      "CONVERSATION_OPENED": "Conversación abierta"
+      "CONVERSATION_OPENED": "Conversación abierta",
+      "CONTACT_CREATED": "Contacto creado"
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Asignar al agente",
       "ASSIGN_TEAM": "Asignar equipo",
+      "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
+      "REMOVE_ASSIGNED_TEAM": "Remove Assigned Team",
       "ADD_LABEL": "Añadir etiqueta",
       "REMOVE_LABEL": "Eliminar etiqueta",
       "SEND_EMAIL_TO_TEAM": "Enviar un email al equipo",
@@ -154,7 +160,8 @@
       "ADD_PRIVATE_NOTE": "Añadir una nota privada",
       "CHANGE_PRIORITY": "Cambiar prioridad",
       "ADD_SLA": "Añadir SLA",
-      "OPEN_CONVERSATION": "Abrir conversación"
+      "OPEN_CONVERSATION": "Abrir conversación",
+      "PENDING_CONVERSATION": "Marca la conversación como pendiente"
     },
     "MESSAGE_TYPES": {
       "INCOMING": "Mensaje entrante",
@@ -168,10 +175,8 @@
       "URGENT": "Urgente"
     },
     "ATTRIBUTES": {
-      "CONTACT_NAME": "Nombre del contacto",
-      "CITY": "Ciudad",
-      "COMPANY": "Empresa",
       "MESSAGE_TYPE": "Tipo de mensaje",
+      "PRIVATE_NOTE": "Nota privada",
       "MESSAGE_CONTAINS": "El mensaje contiene",
       "EMAIL": "E-mail",
       "INBOX": "Bandeja de entrada",
@@ -181,11 +186,16 @@
       "BROWSER_LANGUAGE": "Idioma del navegador",
       "MAIL_SUBJECT": "Asunto de Email",
       "COUNTRY_NAME": "País",
+      "COMPANY_NAME": "Empresa",
       "REFERER_LINK": "Enlace de referencia",
       "ASSIGNEE_NAME": "Asignado a",
       "TEAM_NAME": "Equipo",
       "PRIORITY": "Prioridad",
-      "LABELS": "Etiquetas"
-    }
+      "LABELS": "Etiquetas",
+      "CONTACT_NAME": "Nombre del contacto",
+      "CITY": "Ciudad",
+      "COMPANY": "Empresa"
+    },
+    "RANDOM_AGENT_OPTION": "Aleatorio entre agentes disponibles"
   }
 }

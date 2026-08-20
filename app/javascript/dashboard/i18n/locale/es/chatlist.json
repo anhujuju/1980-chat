@@ -76,6 +76,12 @@
       },
       "waiting_since_desc": {
         "TEXT": "Respuesta pendiente: la más corta primero"
+      },
+      "priority_desc_created_at_asc": {
+        "TEXT": "Priority: Highest first, Created: Oldest first"
+      },
+      "unread": {
+        "TEXT": "Conteo de no leídos: el más alto primero"
       }
     },
     "ATTACHMENTS": {
@@ -102,6 +108,9 @@
       },
       "contact": {
         "CONTENT": "Contacto compartido"
+      },
+      "embed": {
+        "CONTENT": "Contenido incrustado"
       }
     },
     "CHAT_SORT_BY_FILTER": {
@@ -134,6 +143,8 @@
     "HIDE_QUOTED_TEXT": "Ocultar texto citado",
     "SHOW_QUOTED_TEXT": "Mostrar texto citado",
     "MESSAGE_READ": "Leído",
+    "SENDING": "Enviando",
+    "UNREAD_COUNT_OVERFLOW": "9+",
     "TIC_SIDEBAR": {
       "ADVANCED_FILTERS_TITLE": "Filtros avanzados",
       "SEARCH_PLACEHOLDER": "Buscar chat...",
@@ -145,7 +156,6 @@
       "SAVE_VIEW": "Guardar vista",
       "CLEAR": "Limpiar",
       "DELETE_VIEW": "Eliminar vista"
-    },
-    "SENDING": "Enviando"
+    }
   }
 }

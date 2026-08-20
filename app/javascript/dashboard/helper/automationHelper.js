@@ -7,9 +7,7 @@ import {
   DEFAULT_MESSAGE_CREATED_CONDITION,
   DEFAULT_CONVERSATION_CONDITION,
   DEFAULT_OTHER_CONDITION,
-  DEFAULT_CONTACT_CREATED_CONDITION,
   DEFAULT_ACTIONS,
-  DEFAULT_CONTACT_CREATED_ACTIONS,
 } from 'dashboard/constants/automation';
 import filterQueryGenerator from './filterQueryGenerator';
 import actionQueryGenerator from './actionQueryGenerator';
@@ -103,18 +101,10 @@ export const getActionOptions = ({
   slaPolicies,
   type,
   addNoneToListFn,
-  addAgentAssignmentOptionsFn,
   priorityOptions,
 }) => {
-  let agentOptions = agents;
-  if (addAgentAssignmentOptionsFn) {
-    agentOptions = addAgentAssignmentOptionsFn(agents);
-  } else if (addNoneToListFn) {
-    agentOptions = addNoneToListFn(agents);
-  }
-
   const actionsMap = {
-    assign_agent: agentOptions,
+    assign_agent: addNoneToListFn ? addNoneToListFn(agents) : agents,
     assign_team: addNoneToListFn ? addNoneToListFn(teams) : teams,
     send_email_to_team: teams,
     add_label: generateConditionOptions(labels, 'title'),
@@ -160,6 +150,7 @@ export const getConditionOptions = ({
     conversation_language: languages,
     country_code: countries,
     message_type: messageTypeOptions,
+    private_note: booleanFilterOptions,
     priority: priorityOptions,
     labels: generateConditionOptions(labels, 'title'),
   };
@@ -178,25 +169,20 @@ export const getFileName = (action, files = []) => {
 };
 
 export const getDefaultConditions = eventName => {
-  if (eventName === 'contact_created') {
-    return DEFAULT_CONTACT_CREATED_CONDITION;
-  }
   if (eventName === 'message_created') {
-    return DEFAULT_MESSAGE_CREATED_CONDITION;
+    return structuredClone(DEFAULT_MESSAGE_CREATED_CONDITION);
   }
   if (
     eventName === 'conversation_opened' ||
     eventName === 'conversation_resolved'
   ) {
-    return DEFAULT_CONVERSATION_CONDITION;
+    return structuredClone(DEFAULT_CONVERSATION_CONDITION);
   }
-  return DEFAULT_OTHER_CONDITION;
+  return structuredClone(DEFAULT_OTHER_CONDITION);
 };
 
-export const getDefaultActions = eventName => {
-  return eventName === 'contact_created'
-    ? DEFAULT_CONTACT_CREATED_ACTIONS
-    : DEFAULT_ACTIONS;
+export const getDefaultActions = () => {
+  return structuredClone(DEFAULT_ACTIONS);
 };
 
 export const filterCustomAttributes = customAttributes => {
@@ -216,11 +202,8 @@ export const getStandardAttributeInputType = (automationTypes, event, key) => {
 
 export const generateAutomationPayload = payload => {
   const automation = JSON.parse(JSON.stringify(payload));
-  if (automation.conditions.length) {
-    automation.conditions[automation.conditions.length - 1].query_operator =
-      null;
-    automation.conditions = filterQueryGenerator(automation.conditions).payload;
-  }
+  automation.conditions[automation.conditions.length - 1].query_operator = null;
+  automation.conditions = filterQueryGenerator(automation.conditions).payload;
   automation.actions = actionQueryGenerator(automation.actions);
   return automation;
 };
