@@ -161,7 +161,7 @@ const automationRuleEvents = computed(() =>
 const hasAutomationMutated = computed(() => {
   return Boolean(
     automation.value?.conditions[0]?.values ||
-      automation.value?.actions[0]?.action_params?.length
+    automation.value?.actions[0]?.action_params?.length
   );
 });
 
@@ -249,7 +249,10 @@ defineExpose({ open, close });
     :show-confirm-button="false"
     overflow-y-auto
   >
-    <div v-if="automation" class="flex flex-col w-full">
+    <div
+      v-if="automation"
+      class="tic-automation-form__content flex flex-col w-full"
+    >
       <woot-input
         v-model="automation.name"
         :label="$t('AUTOMATION.ADD.FORM.NAME.LABEL')"
@@ -299,7 +302,7 @@ defineExpose({ open, close });
           {{ $t('AUTOMATION.ADD.FORM.CONDITIONS.LABEL') }}
         </label>
         <ul
-          class="grid gap-4 list-none p-3 mb-4 outline outline-1 rounded-xl -outline-offset-1"
+          class="tic-automation-form__group grid gap-4 list-none p-3 mb-4 outline outline-1 rounded-xl -outline-offset-1"
           :class="
             hasConditionErrors
               ? 'outline-n-ruby-5 bg-n-ruby-2/50'
@@ -350,7 +353,7 @@ defineExpose({ open, close });
           {{ $t('AUTOMATION.ADD.FORM.ACTIONS.LABEL') }}
         </label>
         <ul
-          class="grid list-none p-3 mb-4 outline outline-1 rounded-xl -outline-offset-1 border-solid"
+          class="tic-automation-form__group grid list-none p-3 mb-4 outline outline-1 rounded-xl -outline-offset-1 border-solid"
           :class="
             hasActionErrors
               ? 'outline-n-ruby-5 bg-n-ruby-2/50'
@@ -391,8 +394,8 @@ defineExpose({ open, close });
         </ul>
       </section>
       <!-- Actions End -->
-      <div class="w-full mt-8">
-        <div class="flex flex-row justify-end w-full gap-2 px-0 py-4">
+      <div class="tic-automation-form__actions">
+        <div class="flex flex-row flex-wrap justify-end w-full gap-2">
           <NextButton
             faded
             slate
@@ -412,3 +415,38 @@ defineExpose({ open, close });
     </div>
   </Dialog>
 </template>
+
+<style scoped>
+.tic-automation-form__content {
+  min-width: 0;
+}
+
+.tic-automation-form__group {
+  width: 100%;
+  border-color: rgba(var(--border-container));
+  background: rgb(var(--solid-3));
+}
+
+.tic-automation-form__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid rgba(var(--border-container));
+  background: rgb(var(--solid-2));
+  box-shadow: 0 -0.75rem 1.25rem rgba(2, 6, 23, 0.12);
+}
+
+@media (max-width: 640px) {
+  .tic-automation-form__actions > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tic-automation-form__actions button {
+    width: 100%;
+  }
+}
+</style>

@@ -6,6 +6,9 @@ import yaml from '@rollup/plugin-yaml';
 
 export default defineConfig({
   plugins: [ruby(), vue(vueOptions), yaml()],
+  server: {
+    allowedHosts: ['vite', 'localhost'],
+  },
   css: {
     preprocessorOptions: {
       scss: {
@@ -15,4 +18,3 @@ export default defineConfig({
   },
   resolve: { alias: aliases },
 });
-

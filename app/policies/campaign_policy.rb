@@ -18,4 +18,12 @@ class CampaignPolicy < ApplicationPolicy
   def destroy?
     @account_user.administrator?
   end
+
+  def analytics?
+    @account_user.administrator?
+  end
+
+  def analytics_index?
+    @account_user.administrator?
+  end
 end

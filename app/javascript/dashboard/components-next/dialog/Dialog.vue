@@ -118,18 +118,15 @@ defineExpose({ open, close });
   <TeleportWithDirection to="body">
     <dialog
       ref="dialogRef"
-      class="w-full transition-all duration-300 ease-in-out shadow-xl rounded-xl"
-      :class="[
-        maxWidthClass,
-        positionClass,
-        overflowYAuto ? 'overflow-y-auto' : 'overflow-visible',
-      ]"
+      class="w-full max-h-[calc(100dvh-2rem)] overflow-visible bg-transparent transition-all duration-300 ease-in-out shadow-xl rounded-xl"
+      :class="[maxWidthClass, positionClass]"
       @close.prevent="handleDialogClose"
     >
       <OnClickOutside @trigger="handleClickOutside">
         <form
           ref="dialogContentRef"
-          class="flex flex-col w-full h-auto gap-6 p-6 overflow-visible text-start align-middle transition-all duration-300 ease-in-out transform bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+          class="tic-dialog-panel flex flex-col w-full h-auto max-h-[calc(100dvh-2rem)] gap-6 p-6 text-start text-n-slate-12 align-middle transition-all duration-300 ease-in-out transform !bg-n-solid-2 border border-n-container shadow-xl rounded-xl"
+          :class="overflowYAuto ? 'overflow-y-auto' : 'overflow-visible'"
           @submit.prevent="confirm"
           @click.stop
         >
@@ -178,11 +175,33 @@ defineExpose({ open, close });
 
 <style scoped>
 dialog::backdrop {
-  @apply bg-n-alpha-black1 backdrop-blur-[4px];
+  background: rgba(2, 6, 23, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+.tic-dialog-panel {
+  color: inherit;
 }
 
 .dialog-position-top {
   margin-top: clamp(2rem, 5vh, 5rem);
   margin-bottom: auto;
+}
+
+@media (max-width: 640px) {
+  dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .tic-dialog-panel {
+    max-height: calc(100dvh - 1rem);
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .dialog-position-top {
+    margin-top: 0.5rem;
+  }
 }
 </style>

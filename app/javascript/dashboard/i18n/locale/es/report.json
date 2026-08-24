@@ -1,4 +1,45 @@
 {
+  "CAMPAIGN_REPORTS": {
+    "TITLE": "Rendimiento de campañas",
+    "DESCRIPTION": "Consulta resultados reales por destinatario, canal y campaña.",
+    "ERROR": "No fue posible cargar los resultados de las campañas.",
+    "EMPTY": "No hay campañas disponibles para el periodo seleccionado.",
+    "NOT_SCHEDULED": "Sin programación",
+    "FOOTNOTE": "Sin respuesta incluye los envíos aceptados que no han recibido contestación. Las métricas históricas solo pueden reconstruirse cuando Chatwoot conserva la conversación o el mensaje asociado.",
+    "FILTERS": {
+      "FROM": "Desde",
+      "TO": "Hasta",
+      "CLEAR": "Ver todo",
+      "APPLY": "Aplicar fechas"
+    },
+    "METRICS": {
+      "RECIPIENTS": "Destinatarios",
+      "PENDING": "Pendientes",
+      "SENT": "Enviados",
+      "DELIVERED": "Entregados",
+      "READ": "Leídos",
+      "FAILED": "Fallidos",
+      "RESPONDED": "Respondieron",
+      "IGNORED": "Sin respuesta",
+      "DELIVERY_RATE": "Tasa de entrega",
+      "READ_RATE": "Tasa de lectura",
+      "RESPONSE_RATE": "Tasa de respuesta"
+    },
+    "TABLE": {
+      "TITLE": "Resultados por campaña",
+      "DESCRIPTION": "Cada fila resume el recorrido completo de sus destinatarios.",
+      "CAMPAIGN": "Campaña",
+      "CHANNEL": "Canal",
+      "DATE": "Fecha"
+    },
+    "CHANNELS": {
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Correo",
+      "SMS": "SMS",
+      "TWILIO_SMS": "Twilio SMS",
+      "WEBSITE": "Chat web"
+    }
+  },
   "REPORT": {
     "HEADER": "Conversaciones",
     "LOADING_CHART": "Cargando datos del gráfico...",

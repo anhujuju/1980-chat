@@ -1210,7 +1210,7 @@ watch(conversationFilters, (newVal, oldVal) => {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.72);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -1326,7 +1326,7 @@ watch(conversationFilters, (newVal, oldVal) => {
   padding: 0 0.25rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 .tic-chat-select {

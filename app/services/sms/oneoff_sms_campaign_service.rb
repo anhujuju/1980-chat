@@ -20,14 +20,25 @@ class Sms::OneoffSmsCampaignService
     campaign.account.contacts.tagged_with(audience_labels, any: true).each do |contact|
       next if contact.phone_number.blank?
 
+      delivery = build_delivery(contact)
       content = Liquid::CampaignTemplateService.new(campaign: campaign, contact: contact).call(campaign.message)
-      send_message(to: contact.phone_number, content: content)
+      send_message(to: contact.phone_number, content: content, delivery: delivery)
     end
   end
 
-  def send_message(to:, content:)
-    channel.send_text_message(to, content)
+  def send_message(to:, content:, delivery:)
+    provider_id = channel.send_text_message(to, content)
+    delivery.mark_sent!(provider_id: provider_id)
   rescue StandardError => e
+    delivery.mark_failed!(e.message)
     Rails.logger.error("[SMS Campaign #{campaign.id}] Failed to send to #{to}: #{e.message}")
+  end
+
+  def build_delivery(contact)
+    campaign.campaign_deliveries.find_or_create_by!(recipient: contact.phone_number) do |delivery|
+      delivery.account = campaign.account
+      delivery.inbox = inbox
+      delivery.contact = contact
+    end
   end
 end

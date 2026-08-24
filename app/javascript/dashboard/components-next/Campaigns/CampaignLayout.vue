@@ -77,13 +77,13 @@ const handleButtonClick = () => {
 
     <div class="tic-campaign-content">
       <header class="tic-campaign-header">
-        <div class="flex items-center justify-between w-full gap-2">
+        <div class="tic-campaign-header__row">
           <span class="text-xl font-medium text-n-slate-12">
             {{ headerTitle }}
           </span>
           <div
             v-on-clickaway="() => emit('close')"
-            class="relative group/campaign-button"
+            class="tic-campaign-header__action relative group/campaign-button"
           >
             <Button
               :label="buttonLabel"
@@ -196,6 +196,14 @@ const handleButtonClick = () => {
   padding-bottom: 1.5rem;
 }
 
+.tic-campaign-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
 .tic-campaign-main {
   flex: 1;
   min-height: 0;
@@ -251,12 +259,15 @@ const handleButtonClick = () => {
 
   .tic-campaign-sidebar {
     flex: 0 0 auto;
+    gap: 1rem;
+    padding: 1rem;
   }
 
   .tic-campaign-nav {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-    overflow-x: auto;
+    overflow: visible;
     padding-left: 0;
 
     &::before {
@@ -266,6 +277,49 @@ const handleButtonClick = () => {
 
   .tic-campaign-nav__item::before {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .tic-campaign-shell {
+    gap: 0.75rem;
+    padding: 0.75rem;
+    overflow-y: auto;
+  }
+
+  .tic-campaign-sidebar {
+    padding: 0.75rem;
+  }
+
+  .tic-campaign-nav__item {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .tic-campaign-content {
+    flex: 0 0 auto;
+    min-height: 24rem;
+    padding: 1rem;
+  }
+
+  .tic-campaign-header {
+    padding-bottom: 1rem;
+  }
+
+  .tic-campaign-header__row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tic-campaign-header__action,
+  .tic-campaign-header__action :deep(button) {
+    width: 100%;
+  }
+
+  .tic-campaign-main {
+    overflow: visible;
   }
 }
 </style>

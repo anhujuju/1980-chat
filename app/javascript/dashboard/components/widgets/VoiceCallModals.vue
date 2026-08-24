@@ -967,7 +967,6 @@ export default {
     const _sipNotConfiguredHandler = () => {
       sipConfigured.value = false;
       sipRegistered.value = false;
-      openSipConfig();
     };
     const _sipRegisteredHandler = e => {
       sipRegistered.value = true;
@@ -2244,9 +2243,7 @@ export default {
 // Tarjeta de configuración SIP
 .vc-sip-config {
   position: fixed;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.1), transparent 42%),
-    linear-gradient(135deg, rgba(6, 4, 14, 0.96), rgba(24, 84, 101, 0.88));
+  background: #102735;
   border: 1px solid rgba(38, 217, 247, 0.3);
   border-radius: 1.15rem;
   padding: 1.5rem;

@@ -14,6 +14,7 @@ defineProps({
 const emit = defineEmits(['useSuggestion']);
 const { t } = useI18n();
 const route = useRoute();
+const copilotImage = '/assets/images/dashboard/captain/robo.png';
 
 const routePromptMap = {
   conversations: [
@@ -66,7 +67,7 @@ const handleSuggestion = opt => {
         class="mx-auto size-16 rounded-full overflow-hidden bg-[#06040e] ring-1 ring-n-weak shadow-lg"
       >
         <img
-          src="/assets/images/dashboard/captain/robo.png"
+          :src="copilotImage"
           alt=""
           draggable="false"
           class="size-full object-cover"

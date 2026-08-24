@@ -1,4 +1,45 @@
 {
+  "CAMPAIGN_REPORTS": {
+    "TITLE": "Campaign performance",
+    "DESCRIPTION": "Review actual results by recipient, channel, and campaign.",
+    "ERROR": "Campaign results could not be loaded.",
+    "EMPTY": "There are no campaigns in the selected period.",
+    "NOT_SCHEDULED": "Not scheduled",
+    "FOOTNOTE": "No response includes accepted sends that have not received a reply. Historical metrics can only be rebuilt when Chatwoot retained the linked conversation or message.",
+    "FILTERS": {
+      "FROM": "From",
+      "TO": "To",
+      "CLEAR": "View all",
+      "APPLY": "Apply dates"
+    },
+    "METRICS": {
+      "RECIPIENTS": "Recipients",
+      "PENDING": "Pending",
+      "SENT": "Sent",
+      "DELIVERED": "Delivered",
+      "READ": "Read",
+      "FAILED": "Failed",
+      "RESPONDED": "Responded",
+      "IGNORED": "No response",
+      "DELIVERY_RATE": "Delivery rate",
+      "READ_RATE": "Read rate",
+      "RESPONSE_RATE": "Response rate"
+    },
+    "TABLE": {
+      "TITLE": "Results by campaign",
+      "DESCRIPTION": "Each row summarizes the complete recipient journey.",
+      "CAMPAIGN": "Campaign",
+      "CHANNEL": "Channel",
+      "DATE": "Date"
+    },
+    "CHANNELS": {
+      "WHATSAPP": "WhatsApp",
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "TWILIO_SMS": "Twilio SMS",
+      "WEBSITE": "Live chat"
+    }
+  },
   "REPORT": {
     "HEADER": "Conversations",
     "LOADING_CHART": "Loading chart data...",

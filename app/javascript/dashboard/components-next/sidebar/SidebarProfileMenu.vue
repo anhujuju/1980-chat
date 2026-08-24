@@ -236,6 +236,8 @@ const displayName = computed(() => {
     <template #trigger="{ toggle, isOpen }">
       <button
         class="flex gap-2 items-center p-1 w-full text-left rounded-lg cursor-pointer hover:bg-n-alpha-1"
+        :aria-label="displayName"
+        :title="displayName"
         :class="[
           { 'bg-n-alpha-1': isOpen },
           compact ? 'justify-center !p-0 size-12' : '',

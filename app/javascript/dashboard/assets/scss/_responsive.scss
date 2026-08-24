@@ -160,6 +160,22 @@
     [role='tablist'] > * {
       flex: 0 0 auto;
     }
+
+    .tic-campaign-sidebar {
+      overflow: visible !important;
+    }
+
+    .tic-campaign-sidebar .tic-campaign-nav {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      overflow: visible !important;
+      padding-bottom: 0;
+    }
+
+    .tic-campaign-sidebar .tic-campaign-nav > * {
+      flex: initial;
+      min-width: 0;
+    }
   }
 
   .tic-home__metrics,

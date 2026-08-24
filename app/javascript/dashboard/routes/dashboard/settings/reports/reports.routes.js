@@ -23,6 +23,7 @@ import CsatResponses from './CsatResponses.vue';
 import BotReports from './BotReports.vue';
 import LiveReports from './LiveReports.vue';
 import SLAReports from './SLAReports.vue';
+import CampaignReports from './CampaignReports.vue';
 
 const meta = {
   featureFlag: FEATURE_FLAGS.REPORTS,
@@ -150,6 +151,12 @@ export default {
         },
         ...oldReportRoutes,
         ...revisedReportRoutes,
+        {
+          path: 'campaigns',
+          name: 'campaign_reports',
+          meta,
+          component: CampaignReports,
+        },
         {
           path: 'sla',
           name: 'sla_reports',

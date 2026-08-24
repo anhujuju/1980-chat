@@ -50,7 +50,11 @@ class Whatsapp::IncomingMessageBaseService
 
   def process_statuses
     status = @processed_params[:statuses].first
-    return unless find_message_by_source_id(status[:id])
+    unless find_message_by_source_id(status[:id])
+      campaign_delivery = inbox.account.campaign_deliveries.find_by(provider_message_id: status[:id])
+      campaign_delivery&.sync_from_whatsapp_status!(status)
+      return
+    end
 
     update_whatsapp_identifiers_from_status(status)
     update_message_with_status(@message, status)
@@ -210,13 +214,13 @@ class Whatsapp::IncomingMessageBaseService
   def log_non_binary_media_response(media_url, attachment_payload, response)
     body_preview = response.body.to_s.squish.first(240)
     Rails.logger.warn(
-      "[WHATSAPP] Media URL did not return binary attachment " \
+      '[WHATSAPP] Media URL did not return binary attachment ' \
       "media_id=#{attachment_payload[:id]} status=#{response.code} content_type=#{response.headers['content-type']} " \
       "host=#{URI.parse(media_url).host} body=#{body_preview}"
     )
   rescue URI::InvalidURIError
     Rails.logger.warn(
-      "[WHATSAPP] Media URL did not return binary attachment " \
+      '[WHATSAPP] Media URL did not return binary attachment ' \
       "media_id=#{attachment_payload[:id]} status=#{response.code} content_type=#{response.headers['content-type']}"
     )
   end
@@ -232,7 +236,9 @@ class Whatsapp::IncomingMessageBaseService
   def incoming_attachment_filename(attachment_file, attachment_payload)
     payload_filename = attachment_payload[:filename].presence || attachment_payload[:file_name].presence
     file_filename = attachment_file.original_filename if attachment_file.respond_to?(:original_filename)
-    payload_filename.presence || file_filename.presence || "whatsapp-media-#{attachment_payload[:id]}#{extension_for_content_type(incoming_attachment_content_type(attachment_file, attachment_payload))}"
+    payload_filename.presence || file_filename.presence || "whatsapp-media-#{attachment_payload[:id]}#{extension_for_content_type(incoming_attachment_content_type(
+                                                                                                                                    attachment_file, attachment_payload
+                                                                                                                                  ))}"
   end
 
   def incoming_attachment_content_type(attachment_file, attachment_payload)
@@ -328,4 +334,3 @@ class Whatsapp::IncomingMessageBaseService
     @contact.name == phone_number || @contact.name == formatted_phone_number
   end
 end
-

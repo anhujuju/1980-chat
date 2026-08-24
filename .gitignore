@@ -29,6 +29,7 @@ master.key
 
 # Ignore env files
 .env
+.env.image
 
 public/uploads
 public/packs*
@@ -104,3 +105,28 @@ CLAUDE.local.md
 .pnpm-store/*
 local/
 Procfile.worktree
+
+# Local build and review artifacts
+/dist/
+/output/
+/vite.config.v9.txt
+/docker/Dockerfile.production
+
+# Local administration and diagnostic helpers
+/SUBIR_ARCHIVOS.bat
+/activate_admin.rb
+/check_voice.rb
+/crear_voice_inbox.rb
+/create_admin.rb
+/enable_voice_feature.rb
+/enable_voice_fixed.rb
+/make_super_admin.rb
+/setup_super_admin.rb
+/update_3cx_url.rb
+/update_password.rb
+
+# Superseded local webphone prototypes; the active implementation uses
+# VoiceCallModals.vue and VoiceSIPInit.vue.
+/app/javascript/dashboard/components/widgets/VoiceWebPhone.vue
+/app/javascript/dashboard/components/widgets/WebPhone.vue
+/app/javascript/dashboard/components/widgets/conversation/WebPhone.vue

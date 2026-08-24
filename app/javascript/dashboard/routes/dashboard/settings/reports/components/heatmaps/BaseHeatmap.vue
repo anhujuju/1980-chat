@@ -119,7 +119,7 @@ const tooltip = useHeatmapTooltip();
 <!-- eslint-disable vue/no-static-inline-styles -->
 <template>
   <div
-    class="grid relative w-full gap-x-4 gap-y-2.5 overflow-y-scroll md:overflow-visible grid-cols-[80px_1fr]"
+    class="grid relative min-w-0 w-full gap-x-4 gap-y-2.5 overflow-x-auto overflow-y-visible grid-cols-[80px_minmax(700px,1fr)] pb-2"
   >
     <template v-if="isLoading">
       <div class="grid gap-[5px] flex-shrink-0">
@@ -144,7 +144,7 @@ const tooltip = useHeatmapTooltip();
       </div>
       <div />
       <div
-        class="grid grid-cols-[repeat(24,_1fr)] gap-[5px] w-full text-[8px] font-semibold h-5 text-n-slate-11"
+        class="grid grid-cols-[repeat(24,_1fr)] gap-[5px] w-full text-xs font-semibold h-6 text-n-slate-11"
       >
         <div
           v-for="ii in 24"
@@ -161,7 +161,7 @@ const tooltip = useHeatmapTooltip();
           v-for="row in dataRows"
           :key="row.dateKey"
           v-memo="[row.dateKey]"
-          class="h-8 min-w-[70px] text-n-slate-12 text-[10px] font-semibold flex flex-col items-end justify-center"
+          class="h-8 min-w-[70px] text-n-slate-12 text-xs font-semibold flex flex-col items-end justify-center leading-tight"
         >
           {{ getDayOfTheWeek(new Date(row.dateKey)) }}
           <time class="font-normal text-n-slate-11">
@@ -192,7 +192,7 @@ const tooltip = useHeatmapTooltip();
       </div>
       <div />
       <div
-        class="grid grid-cols-[repeat(24,_1fr)] gap-[5px] w-full text-[8px] font-semibold h-5 text-n-slate-12"
+        class="grid grid-cols-[repeat(24,_1fr)] gap-[5px] w-full text-xs font-semibold h-6 text-n-slate-12"
       >
         <div
           v-for="ii in 24"

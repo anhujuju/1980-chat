@@ -605,11 +605,8 @@ onUnmounted(() => {
   padding: 0.75rem 1.25rem;
   border: 1px solid var(--tic-border);
   border-radius: 1.55rem;
-  background: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.04),
-      transparent 44%
-    ),
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 44%),
     var(--tic-glass);
   box-shadow:
     0 1.35rem 3rem rgba(0, 0, 0, 0.28),
@@ -681,7 +678,7 @@ onUnmounted(() => {
 
   span {
     color: rgba(226, 232, 240, 0.68);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -732,7 +729,8 @@ onUnmounted(() => {
   &.is-active {
     color: #fff;
     border-color: rgba(38, 217, 247, 0.34);
-    background: linear-gradient(
+    background:
+      linear-gradient(
         135deg,
         rgba(139, 42, 201, 0.48),
         rgba(38, 217, 247, 0.22)

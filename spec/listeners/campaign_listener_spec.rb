@@ -38,4 +38,53 @@ describe CampaignListener do
       end
     end
   end
+
+  describe '#message_created' do
+    let(:conversation) { create(:conversation, account: account, inbox: inbox, contact: contact) }
+
+    it 'tracks outgoing messages linked to a campaign' do
+      message = create(
+        :message,
+        account: account,
+        inbox: inbox,
+        conversation: conversation,
+        message_type: :outgoing,
+        additional_attributes: { campaign_id: campaign.id }
+      )
+      message_event = Events::Base.new('message_created', Time.zone.now, message: message)
+
+      listener.message_created(message_event)
+
+      delivery = campaign.campaign_deliveries.find_by!(message: message)
+      expect(delivery).to be_sent
+      expect(delivery.contact).to eq(contact)
+    end
+
+    it 'marks the latest campaign delivery as responded to an incoming message' do
+      delivery = create(
+        :campaign_delivery,
+        campaign: campaign,
+        account: account,
+        inbox: inbox,
+        contact: contact,
+        conversation: conversation,
+        status: :sent,
+        sent_at: 5.minutes.ago
+      )
+      message = create(
+        :message,
+        account: account,
+        inbox: inbox,
+        conversation: conversation,
+        message_type: :incoming,
+        created_at: Time.current
+      )
+      message_event = Events::Base.new('message_created', Time.zone.now, message: message)
+
+      listener.message_created(message_event)
+
+      expect(delivery.reload).to be_responded
+      expect(delivery.response_count).to eq(1)
+    end
+  end
 end

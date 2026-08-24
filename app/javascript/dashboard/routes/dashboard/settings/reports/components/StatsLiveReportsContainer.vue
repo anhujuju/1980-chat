@@ -77,10 +77,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col items-center md:flex-row gap-4">
-    <div
-      class="flex-1 w-full max-w-full md:w-[65%] md:max-w-[65%] conversation-metric"
-    >
+  <div
+    class="grid min-w-0 w-full grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]"
+  >
+    <div class="min-w-0 w-full conversation-metric">
       <MetricCard
         :header="t(`${accounti18nKey}.HEADER`)"
         :is-loading="uiFlags.isFetchingAccountConversationMetric"
@@ -111,7 +111,7 @@ onMounted(() => {
         <div
           v-for="(metric, name, index) in conversationMetrics"
           :key="index"
-          class="flex-1 min-w-0 pb-2"
+          class="flex-none basis-[calc(50%-0.5rem)] min-w-0 pb-2 sm:flex-1 sm:basis-0"
         >
           <h3 class="text-base text-n-slate-11">
             {{ name }}
@@ -122,7 +122,7 @@ onMounted(() => {
         </div>
       </MetricCard>
     </div>
-    <div class="flex-1 w-full max-w-full md:w-[35%] md:max-w-[35%]">
+    <div class="min-w-0 w-full">
       <MetricCard :header="$t('OVERVIEW_REPORTS.AGENT_STATUS.HEADER')">
         <div
           v-for="(metric, name, index) in agentStatusMetrics"

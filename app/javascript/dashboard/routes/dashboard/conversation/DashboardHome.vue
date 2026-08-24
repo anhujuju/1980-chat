@@ -531,7 +531,7 @@ onMounted(() => {
 
   span:last-child {
     color: #2fffd2;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 900;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -568,7 +568,7 @@ onMounted(() => {
   background: rgba(255, 255, 255, 0.035);
 
   span {
-    color: #475569;
+    color: #cbd5e1;
     font-size: 0.75rem;
     font-weight: 850;
   }
@@ -646,6 +646,12 @@ onMounted(() => {
   color: rgba(226, 232, 240, 0.68);
 }
 
+.tic-home__conversation small,
+.tic-home__table small {
+  font-size: max(0.8125rem, 13px);
+  line-height: 1.35;
+}
+
 .tic-home__chart {
   display: flex;
   align-items: stretch;
@@ -676,7 +682,7 @@ onMounted(() => {
 
   span {
     display: block;
-    color: #475569;
+    color: #cbd5e1;
     font-size: 0.74rem;
     font-weight: 750;
   }
@@ -698,8 +704,8 @@ onMounted(() => {
   min-width: 4.25rem;
 
   small {
-    color: #475569;
-    font-size: 0.68rem;
+    color: #cbd5e1;
+    font-size: 0.75rem;
     font-weight: 800;
     line-height: 1.15;
     text-align: center;
@@ -737,7 +743,7 @@ onMounted(() => {
   align-items: center;
   margin-top: 0.75rem;
   color: #475569;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
 
   span {
@@ -868,6 +874,24 @@ onMounted(() => {
 :global(body:not(.dark)) .tic-home__metric span,
 :global(body:not(.dark)) .tic-home__agent-status span {
   color: rgba(51, 65, 85, 0.9);
+}
+
+:global(body:not(.dark)) .is-cyan strong,
+:global(html:not(.dark)) .is-cyan strong,
+:global(.light) .is-cyan strong {
+  color: #0369a1;
+}
+
+:global(body:not(.dark)) .is-pink strong,
+:global(html:not(.dark)) .is-pink strong,
+:global(.light) .is-pink strong {
+  color: #be185d;
+}
+
+:global(body:not(.dark)) .is-purple strong,
+:global(html:not(.dark)) .is-purple strong,
+:global(.light) .is-purple strong {
+  color: #7e22ce;
 }
 
 :global(body:not(.dark)) .tic-home__chips span {

@@ -396,6 +396,11 @@ const menuItems = computed(() => {
           to: accountScopedRoute('csat_reports'),
         },
         {
+          name: 'Reports Campaigns',
+          label: t('SIDEBAR.REPORTS_CAMPAIGNS'),
+          to: accountScopedRoute('campaign_reports'),
+        },
+        {
           name: 'Reports SLA',
           label: t('SIDEBAR.REPORTS_SLA'),
           to: accountScopedRoute('sla_reports'),

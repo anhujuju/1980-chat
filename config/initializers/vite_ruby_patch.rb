@@ -83,7 +83,7 @@ end
 Rails.configuration.after_initialize do
   if ViteRuby.config.manifest_paths.any?
     ViteRuby.instance.manifest.refresh
-    sample = ViteRuby.instance.manifest.send(:lookup, 'entrypoints/dashboard')
+    sample = ViteRuby.instance.manifest.send(:lookup, 'dashboard', type: :javascript)
     if sample
       Rails.logger.info "[VITE PATCH] Dashboard entry file: #{sample['file']}"
       css = sample['css']

@@ -261,7 +261,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-row flex-wrap max-w-full">
+  <div class="flex min-w-0 w-full max-w-full">
     <MetricCard :header="title">
       <template #control>
         <HeatmapDateRangeSelector

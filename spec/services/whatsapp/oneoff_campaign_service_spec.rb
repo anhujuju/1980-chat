@@ -62,10 +62,10 @@ describe Whatsapp::OneoffCampaignService do
         expect { described_class.new(campaign: campaign).perform }.to raise_error "Invalid campaign #{campaign.id}"
       end
 
-      it 'raises error when channel provider is not whatsapp_cloud' do
+      it 'raises error when channel provider is unsupported' do
         whatsapp_channel.update!(provider: 'default')
 
-        expect { described_class.new(campaign: campaign).perform }.to raise_error 'WhatsApp Cloud provider required'
+        expect { described_class.new(campaign: campaign).perform }.to raise_error 'WhatsApp Cloud or Gupshup provider required'
       end
 
       it 'raises error when WhatsApp campaigns feature is not enabled' do
@@ -249,8 +249,7 @@ describe Whatsapp::OneoffCampaignService do
         expect(whatsapp_channel).to receive(:send_template).with(contact_success.phone_number, anything, nil).once
 
         expect(Rails.logger).to receive(:error)
-          .with("Failed to send WhatsApp template message to #{contact_error.phone_number}: #{error_message}")
-        expect(Rails.logger).to receive(:error).with(/Backtrace:/)
+          .with("Failed to send WhatsApp campaign message to #{contact_error.phone_number}: #{error_message}")
 
         described_class.new(campaign: campaign).perform
         expect(campaign.reload.completed?).to be true

@@ -25,7 +25,9 @@ class Whatsapp::OneoffCampaignService
   end
 
   def validate_provider!
-    raise 'WhatsApp Cloud provider required' if channel.provider != 'whatsapp_cloud'
+    return if %w[whatsapp_cloud gupshup].include?(channel.provider)
+
+    raise 'WhatsApp Cloud or Gupshup provider required'
   end
 
   def validate_feature_flag!
@@ -47,20 +49,46 @@ class Whatsapp::OneoffCampaignService
   def process_contact(contact)
     Rails.logger.info "Processing contact: #{contact.name} (#{contact.phone_number})"
 
-    if contact.phone_number.blank?
-      Rails.logger.info "Skipping contact #{contact.name} - no phone number"
-      return
-    end
+    recipient = recipient_for(contact)
+    return log_missing_recipient(contact) if recipient.blank?
 
-    if campaign.template_params.blank?
-      Rails.logger.error "Skipping contact #{contact.name} - no template_params found for WhatsApp campaign"
-      return
-    end
-
-    processed_template_params = process_liquid_template_params(contact)
+    delivery = build_delivery(contact, recipient)
+    processed_template_params = processed_template_params_for(contact, delivery)
     return if processed_template_params.nil?
 
-    send_whatsapp_template_message(to: contact.phone_number, template_params: processed_template_params)
+    send_whatsapp_template_message(
+      to: recipient,
+      template_params: processed_template_params,
+      delivery: delivery
+    )
+  rescue StandardError => e
+    delivery&.mark_failed!(e.message)
+    Rails.logger.error "Failed to send WhatsApp campaign message to #{recipient}: #{e.message}"
+  end
+
+  def log_missing_recipient(contact)
+    Rails.logger.info "Skipping contact #{contact.name} - no WhatsApp identifier"
+  end
+
+  def processed_template_params_for(contact, delivery)
+    if campaign.template_params.blank?
+      fail_delivery(
+        delivery,
+        contact,
+        'No template parameters were found for the campaign',
+        log_message: 'no template_params found for WhatsApp campaign'
+      )
+      return
+    end
+
+    process_liquid_template_params(contact).tap do |params|
+      fail_delivery(delivery, contact, 'Template variables could not be resolved for this contact') if params.nil?
+    end
+  end
+
+  def fail_delivery(delivery, contact, message, log_message: message)
+    Rails.logger.error "Skipping contact #{contact.name} - #{log_message}"
+    delivery.mark_failed!(message)
   end
 
   def process_audience(audience_labels)
@@ -84,27 +112,35 @@ class Whatsapp::OneoffCampaignService
     nil
   end
 
-  def send_whatsapp_template_message(to:, template_params:)
-    processor = Whatsapp::TemplateProcessorService.new(
-      channel: channel,
-      template_params: template_params
-    )
-
+  def send_whatsapp_template_message(to:, template_params:, delivery:)
+    processor = Whatsapp::TemplateProcessorService.new(channel: channel, template_params: template_params)
     name, namespace, lang_code, processed_parameters = processor.call
 
-    return if name.blank?
+    if name.blank?
+      delivery.mark_failed!('Template not found or invalid template name')
+      return
+    end
 
-    channel.send_template(to, {
-                            name: name,
-                            namespace: namespace,
-                            lang_code: lang_code,
-                            parameters: processed_parameters
-                          }, nil)
+    provider_id = channel.send_template(to, {
+                                          name: name,
+                                          namespace: namespace,
+                                          lang_code: lang_code,
+                                          parameters: processed_parameters
+                                        }, nil)
+    provider_id.present? ? delivery.mark_sent!(provider_id: provider_id) : delivery.mark_failed!('Provider did not return a message id')
+  end
 
-  rescue StandardError => e
-    Rails.logger.error "Failed to send WhatsApp template message to #{to}: #{e.message}"
-    Rails.logger.error "Backtrace: #{e.backtrace.first(5).join('\n')}"
-    # continue processing remaining contacts
-    nil
+  def recipient_for(contact)
+    contact.contact_inboxes.find_by(inbox_id: inbox.id)&.source_id.presence || contact.phone_number.presence
+  end
+
+  def build_delivery(contact, recipient)
+    return if recipient.blank?
+
+    campaign.campaign_deliveries.find_or_create_by!(recipient: recipient) do |delivery|
+      delivery.account = campaign.account
+      delivery.inbox = inbox
+      delivery.contact = contact
+    end
   end
 end

@@ -22,8 +22,10 @@ defineProps({
     <div v-if="hasBackButton">
       <BackButton compact />
     </div>
-    <div class="flex justify-between w-full gap-5">
-      <div class="flex flex-col gap-2">
+    <div
+      class="flex flex-col sm:flex-row sm:items-start sm:justify-between w-full gap-4 sm:gap-5"
+    >
+      <div class="flex flex-col gap-2 min-w-0">
         <div class="flex flex-col gap-3 items-start">
           <span
             class="text-heading-1 text-n-slate-12 min-h-10 flex items-center"
@@ -38,7 +40,7 @@ defineProps({
           </p>
         </div>
       </div>
-      <div class="flex-shrink-0">
+      <div class="flex-shrink-0 self-start sm:self-auto">
         <slot />
       </div>
     </div>

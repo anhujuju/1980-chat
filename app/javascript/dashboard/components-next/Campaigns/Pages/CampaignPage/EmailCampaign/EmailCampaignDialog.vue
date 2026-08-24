@@ -38,25 +38,27 @@ const handleClose = () => emit('close');
 </script>
 
 <template>
-  <div
-    role="dialog"
-    aria-modal="true"
-    class="tic-campaign-dialog fixed z-[10000] flex min-w-0 flex-col overflow-hidden rounded-xl border shadow-xl"
-  >
-    <div class="tic-campaign-dialog__header">
-      <h3 class="m-0 text-base font-semibold text-n-slate-12">
-        {{ t('CAMPAIGN.EMAIL.CREATE.TITLE') }}
-      </h3>
-      <Button
-        ghost
-        slate
-        icon="i-lucide-x"
-        type="button"
-        @click="handleClose"
-      />
+  <Teleport to="body">
+    <div
+      role="dialog"
+      aria-modal="true"
+      class="tic-campaign-dialog fixed z-[10000] flex min-w-0 flex-col overflow-hidden rounded-xl border shadow-xl"
+    >
+      <div class="tic-campaign-dialog__header">
+        <h3 class="m-0 text-base font-semibold text-n-slate-12">
+          {{ t('CAMPAIGN.EMAIL.CREATE.TITLE') }}
+        </h3>
+        <Button
+          ghost
+          slate
+          icon="i-lucide-x"
+          type="button"
+          @click="handleClose"
+        />
+      </div>
+      <div class="tic-campaign-dialog__body">
+        <EmailCampaignForm @submit="handleSubmit" @cancel="handleClose" />
+      </div>
     </div>
-    <div class="tic-campaign-dialog__body">
-      <EmailCampaignForm @submit="handleSubmit" @cancel="handleClose" />
-    </div>
-  </div>
+  </Teleport>
 </template>

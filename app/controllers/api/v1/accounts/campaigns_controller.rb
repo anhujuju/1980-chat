@@ -1,5 +1,5 @@
 class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
-  before_action :campaign, except: [:index, :create]
+  before_action :campaign, except: [:index, :create, :analytics_index]
   before_action :check_authorization
 
   def index
@@ -19,6 +19,23 @@ class Api::V1::Accounts::CampaignsController < Api::V1::Accounts::BaseController
   def destroy
     @campaign.destroy!
     head :ok
+  end
+
+  def analytics
+    render json: Campaigns::AnalyticsService.new(
+      account: Current.account,
+      campaign: @campaign,
+      from: params[:from],
+      to: params[:to]
+    ).perform
+  end
+
+  def analytics_index
+    render json: Campaigns::AnalyticsService.new(
+      account: Current.account,
+      from: params[:from],
+      to: params[:to]
+    ).perform
   end
 
   private

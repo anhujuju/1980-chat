@@ -137,7 +137,7 @@ onMounted(() => {
 
 <template>
   <div
-    class="bg-n-alpha-3 backdrop-blur-[100px] border-0 outline outline-1 outline-n-container absolute rounded-xl z-50 flex flex-col min-w-[136px] shadow-lg pt-2 overflow-hidden"
+    class="tic-solid-popover border outline outline-1 outline-n-container absolute rounded-xl z-[12000] flex flex-col min-w-[136px] shadow-lg pt-2 overflow-hidden"
   >
     <div v-if="showSearch" class="relative shrink-0 px-2 mb-2">
       <span
@@ -163,7 +163,7 @@ onMounted(() => {
         >
           <p
             v-if="section.title"
-            class="px-2 py-2 text-xs mb-0 font-medium text-n-slate-11 uppercase tracking-wide sticky top-0 z-10 bg-n-alpha-3 backdrop-blur-sm truncate min-w-0"
+            class="px-2 py-2 text-xs mb-0 font-medium text-n-slate-11 uppercase tracking-wide sticky top-0 z-10 bg-n-solid-2 truncate min-w-0"
           >
             {{ section.title }}
           </p>
@@ -183,7 +183,7 @@ onMounted(() => {
             v-for="(item, itemIndex) in section.items"
             :key="item.value || itemIndex"
             type="button"
-            class="inline-flex items-center justify-start w-full h-8 min-w-0 gap-2 px-2 py-1.5 transition-all duration-200 ease-in-out border-0 rounded-lg z-60 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2 disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50"
+            class="inline-flex items-center justify-start w-full min-h-8 h-auto min-w-0 gap-2 px-2 py-1.5 transition-all duration-200 ease-in-out border-0 rounded-lg z-60 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2 disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50"
             :class="{
               'bg-n-alpha-1 dark:bg-n-solid-active': item.isSelected,
               'text-n-ruby-11': item.action === 'delete',
@@ -217,7 +217,7 @@ onMounted(() => {
             <slot name="label" :item="item">
               <span
                 v-if="item.label"
-                class="min-w-0 text-sm font-420 truncate"
+                class="min-w-0 text-sm font-420 break-words whitespace-normal leading-5"
                 :class="labelClass"
               >
                 {{ item.label }}
@@ -239,7 +239,7 @@ onMounted(() => {
           v-for="(item, index) in filteredMenuItems"
           :key="index"
           type="button"
-          class="inline-flex items-center justify-start w-full h-8 min-w-0 gap-2 px-2 py-1.5 transition-all duration-200 ease-in-out border-0 rounded-lg z-60 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2 disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50"
+          class="inline-flex items-center justify-start w-full min-h-8 h-auto min-w-0 gap-2 px-2 py-1.5 transition-all duration-200 ease-in-out border-0 rounded-lg z-60 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2 disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50"
           :class="{
             'bg-n-alpha-1 dark:bg-n-solid-active': item.isSelected,
             'text-n-ruby-11': item.action === 'delete',
@@ -273,7 +273,7 @@ onMounted(() => {
           <slot name="label" :item="item">
             <span
               v-if="item.label"
-              class="min-w-0 text-sm font-420 truncate"
+              class="min-w-0 text-sm font-420 break-words whitespace-normal leading-5"
               :class="labelClass"
             >
               {{ item.label }}

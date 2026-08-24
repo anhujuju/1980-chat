@@ -72,6 +72,36 @@ RSpec.describe 'Campaigns API', type: :request do
     end
   end
 
+  describe 'GET /api/v1/accounts/{account.id}/campaigns/analytics' do
+    let(:administrator) { create(:user, account: account, role: :administrator) }
+    let(:agent) { create(:user, account: account, role: :agent) }
+    let(:campaign) { create(:campaign, account: account) }
+
+    before do
+      create(:campaign_delivery, campaign: campaign, sent_at: 3.minutes.ago, delivered_at: 2.minutes.ago)
+    end
+
+    it 'returns campaign analytics to administrators' do
+      get "/api/v1/accounts/#{account.id}/campaigns/analytics",
+          headers: administrator.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:success)
+      body = JSON.parse(response.body, symbolize_names: true)
+      expect(body.dig(:summary, :recipients)).to eq(1)
+      expect(body.dig(:summary, :delivered)).to eq(1)
+      expect(body[:campaigns].first[:id]).to eq(campaign.display_id)
+    end
+
+    it 'does not expose analytics to agents' do
+      get "/api/v1/accounts/#{account.id}/campaigns/analytics",
+          headers: agent.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe 'POST /api/v1/accounts/{account.id}/campaigns' do
     let(:inbox) { create(:inbox, account: account) }
 
