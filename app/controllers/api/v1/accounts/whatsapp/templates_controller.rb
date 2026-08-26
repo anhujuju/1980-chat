@@ -16,6 +16,19 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
     render json: { success: false, error: e.message }, status: :unprocessable_entity
   end
 
+  # POST /api/v1/accounts/:account_id/whatsapp/templates/upload_media
+  def upload_media
+    raise ActiveRecord::RecordNotFound unless template_media_channel?
+
+    result = whatsapp_channel.provider_service.upload_template_media(
+      params.require(:file),
+      params.require(:templateType)
+    )
+    render json: { success: true, **result }
+  rescue StandardError => e
+    render json: { success: false, error: e.message }, status: :unprocessable_entity
+  end
+
   # PUT /api/v1/accounts/:account_id/whatsapp/templates/:id
   def update
     raise ActiveRecord::RecordNotFound unless template_management_channel?
@@ -57,6 +70,10 @@ class Api::V1::Accounts::Whatsapp::TemplatesController < Api::V1::Accounts::Base
 
   def template_management_channel?
     whatsapp_channel? && whatsapp_channel.provider_service.respond_to?(:create_template)
+  end
+
+  def template_media_channel?
+    whatsapp_channel? && whatsapp_channel.provider_service.respond_to?(:upload_template_media)
   end
 
   def whatsapp_channel?

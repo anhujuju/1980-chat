@@ -105,7 +105,9 @@ const formErrors = computed(() => ({
 }));
 
 const hasRequiredTemplateParams = computed(() => {
-  return templateParserRef.value?.v$?.$invalid === false || true;
+  return (
+    !selectedTemplate.value || templateParserRef.value?.v$?.$invalid === false
+  );
 });
 
 const isSubmitDisabled = computed(
@@ -218,6 +220,7 @@ watch(
       v-if="selectedTemplate"
       ref="templateParserRef"
       :template="selectedTemplate"
+      enable-contact-variable-mapping
     />
 
     <div class="flex flex-col gap-1">

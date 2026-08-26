@@ -15,7 +15,7 @@ defineProps({
   },
 });
 
-const emit = defineEmits(['click', 'close']);
+const emit = defineEmits(['click']);
 
 const route = useRoute();
 const { t } = useI18n();
@@ -82,7 +82,6 @@ const handleButtonClick = () => {
             {{ headerTitle }}
           </span>
           <div
-            v-on-clickaway="() => emit('close')"
             class="tic-campaign-header__action relative group/campaign-button"
           >
             <Button
@@ -214,8 +213,7 @@ const handleButtonClick = () => {
   .tic-campaign-sidebar,
   .tic-campaign-content {
     border-color: rgba(15, 23, 42, 0.08);
-    background:
-      linear-gradient(
+    background: linear-gradient(
         135deg,
         rgba(255, 255, 255, 0.98),
         rgba(246, 253, 255, 0.94)

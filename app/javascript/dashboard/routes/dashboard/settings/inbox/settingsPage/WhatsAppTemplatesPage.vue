@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useStore } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import whatsappChannel from 'dashboard/api/channel/whatsappChannel';
@@ -22,6 +22,8 @@ const searchQuery = ref('');
 const categoryFilter = ref('all');
 const showDeleteConfirm = ref(false);
 const deleteTarget = ref(null);
+const mediaFileInput = ref(null);
+const mediaFile = ref(null);
 
 // Create form fields
 const form = ref({
@@ -92,9 +94,7 @@ const categoryOptions = computed(() =>
     : CATEGORY_OPTIONS
 );
 
-const templateTypeOptions = computed(() =>
-  isCloudProvider.value ? TEXT_TEMPLATE_TYPE_OPTIONS : ALL_TEMPLATE_TYPE_OPTIONS
-);
+const templateTypeOptions = computed(() => ALL_TEMPLATE_TYPE_OPTIONS);
 
 const buttonTypeOptions = computed(() =>
   isCloudProvider.value
@@ -107,6 +107,15 @@ const showMediaUrlField = computed(() =>
 );
 
 const showHeaderTextField = computed(() => !showMediaUrlField.value);
+
+const acceptedMediaTypes = computed(() => {
+  const acceptedTypes = {
+    IMAGE: 'image/jpeg,image/png',
+    VIDEO: 'video/mp4',
+    DOCUMENT: 'application/pdf',
+  };
+  return acceptedTypes[form.value.templateType] || '';
+});
 
 const filteredTemplates = computed(() => {
   let result = templates.value;
@@ -245,6 +254,21 @@ function removeButton(index) {
   buttons.value.splice(index, 1);
 }
 
+function clearMediaFile() {
+  mediaFile.value = null;
+  form.value.exampleHeader = '';
+  if (mediaFileInput.value) mediaFileInput.value.value = '';
+}
+
+function selectMediaFile() {
+  mediaFileInput.value?.click();
+}
+
+function handleMediaFileChange(event) {
+  mediaFile.value = event.target.files?.[0] || null;
+  form.value.exampleHeader = '';
+}
+
 function resetForm() {
   form.value = {
     elementName: '',
@@ -260,6 +284,7 @@ function resetForm() {
     exampleHeader: '',
     mediaUrl: '',
   };
+  clearMediaFile();
   buttons.value = [];
   showCreateForm.value = false;
   editingTemplate.value = null;
@@ -306,6 +331,20 @@ function validateForm() {
     return false;
   }
 
+  if (
+    showMediaUrlField.value &&
+    !editingTemplate.value &&
+    ((isCloudProvider.value && !mediaFile.value) ||
+      (!isCloudProvider.value && !form.value.exampleHeader.trim()))
+  ) {
+    useAlert(
+      isCloudProvider.value
+        ? 'Selecciona el archivo multimedia de ejemplo.'
+        : 'Ingresa la URL del medio de ejemplo.'
+    );
+    return false;
+  }
+
   const invalidButton = buttons.value.some(button => {
     if (!button.text.trim()) return true;
     if (button.type === 'URL') return !button.url.trim();
@@ -339,11 +378,25 @@ function buildPayload() {
   return payload;
 }
 
+async function uploadMediaIfNeeded() {
+  if (!isCloudProvider.value || !showMediaUrlField.value || !mediaFile.value) {
+    return;
+  }
+
+  const response = await whatsappChannel.uploadTemplateMedia(
+    props.inbox.id,
+    mediaFile.value,
+    form.value.templateType
+  );
+  form.value.exampleHeader = response.data.handle;
+}
+
 async function createTemplate() {
   if (!validateForm()) return;
 
   isSaving.value = true;
   try {
+    await uploadMediaIfNeeded();
     const payload = buildPayload();
     await whatsappChannel.createTemplate(props.inbox.id, payload);
     useAlert(
@@ -443,6 +496,11 @@ function cancelDelete() {
 onMounted(() => {
   loadTemplates();
 });
+
+watch(
+  () => form.value.templateType,
+  () => clearMediaFile()
+);
 </script>
 
 <template>
@@ -505,9 +563,10 @@ onMounted(() => {
         v-if="isCloudProvider"
         class="mb-4 rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:bg-blue-950/40 dark:text-blue-200"
       >
-        Desde aquí puedes crear plantillas de texto de utilidad y marketing con
-        Meta Cloud API. Para crear plantillas multimedia o de autenticación,
-        créalas en WhatsApp Manager y luego usa Sincronizar plantillas.
+        Desde aquí puedes crear plantillas de texto, imagen, video y documento
+        para utilidad y marketing con Meta Cloud API. Se admiten JPG/PNG hasta 5
+        MB, MP4 hasta 16 MB y PDF hasta 100 MB. Las plantillas de autenticación
+        se crean en WhatsApp Manager y luego se sincronizan.
       </p>
 
       <!-- Basic fields -->
@@ -633,7 +692,43 @@ onMounted(() => {
             class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
           />
         </div>
-        <div v-if="showMediaUrlField">
+        <div v-if="showMediaUrlField && isCloudProvider">
+          <label
+            class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+          >
+            Archivo multimedia de ejemplo
+          </label>
+          <input
+            ref="mediaFileInput"
+            type="file"
+            :accept="acceptedMediaTypes"
+            class="hidden"
+            @change="handleMediaFileChange"
+          />
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="px-3 py-2 text-sm border rounded-lg border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+              @click="selectMediaFile"
+            >
+              {{ mediaFile ? 'Cambiar archivo' : 'Seleccionar archivo' }}
+            </button>
+            <span
+              class="min-w-0 text-sm truncate text-slate-600 dark:text-slate-300"
+            >
+              {{ mediaFile?.name || 'Ningún archivo seleccionado' }}
+            </span>
+            <button
+              v-if="mediaFile"
+              type="button"
+              class="text-sm text-red-600 hover:text-red-800 dark:text-red-400"
+              @click="clearMediaFile"
+            >
+              Quitar
+            </button>
+          </div>
+        </div>
+        <div v-if="showMediaUrlField && !isCloudProvider">
           <label
             class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
           >
@@ -641,7 +736,7 @@ onMounted(() => {
           </label>
           <input
             v-model="form.exampleHeader"
-            type="text"
+            type="url"
             placeholder="https://ejemplo.com/imagen.jpg"
             class="w-full px-3 py-2 border rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
           />
@@ -687,60 +782,102 @@ onMounted(() => {
         <div
           v-for="(btn, index) in buttons"
           :key="index"
-          class="flex gap-2 items-start mb-2 p-2 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
+          class="relative flex flex-col gap-3 p-3 mb-3 bg-white border rounded-lg border-slate-200 shadow-sm dark:bg-slate-700/50 dark:border-slate-600"
         >
-          <select
-            v-model="btn.type"
-            class="min-w-[130px] px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+          <div
+            class="grid grid-cols-1 gap-3 pr-11 sm:grid-cols-[12rem_minmax(0,1fr)]"
           >
-            <option
-              v-for="opt in buttonTypeOptions"
-              :key="opt.value"
-              :value="opt.value"
+            <label
+              class="flex flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-200"
             >
-              {{ opt.label }}
-            </option>
-          </select>
-          <input
-            v-model="btn.text"
-            type="text"
-            placeholder="Texto del botón"
-            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
-          />
-          <input
+              Tipo de botón
+              <select
+                v-model="btn.type"
+                class="w-full h-10 px-3 text-sm text-slate-900 bg-white border rounded-lg border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-800 dark:border-slate-500 dark:text-slate-100 dark:focus:ring-blue-900/40"
+              >
+                <option
+                  v-for="opt in buttonTypeOptions"
+                  :key="opt.value"
+                  :value="opt.value"
+                >
+                  {{ opt.label }}
+                </option>
+              </select>
+            </label>
+            <label
+              class="flex min-w-0 flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
+              Texto visible del botón
+              <input
+                v-model="btn.text"
+                type="text"
+                placeholder="Ejemplo: Ver pedido"
+                class="w-full h-10 min-w-0 px-3 text-sm text-slate-900 placeholder:text-slate-400 bg-white border rounded-lg border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-800 dark:border-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-900/40"
+              />
+            </label>
+          </div>
+
+          <div
             v-if="btn.type === 'URL'"
-            v-model="btn.url"
-            type="text"
-            placeholder="https://..."
-            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
-          />
-          <input
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            <label
+              class="flex flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
+              URL de destino
+              <input
+                v-model="btn.url"
+                type="url"
+                placeholder="https://ejemplo.com/pedido/{{1}}"
+                class="w-full h-10 px-3 text-sm text-slate-900 placeholder:text-slate-400 bg-white border rounded-lg border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-800 dark:border-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-900/40"
+              />
+            </label>
+            <label
+              class="flex flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-200"
+            >
+              Ejemplo de URL
+              <input
+                v-model="btn.example"
+                type="url"
+                placeholder="https://ejemplo.com/pedido/1234"
+                class="w-full h-10 px-3 text-sm text-slate-900 placeholder:text-slate-400 bg-white border rounded-lg border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-800 dark:border-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-900/40"
+              />
+            </label>
+          </div>
+
+          <label
             v-if="btn.type === 'PHONE_NUMBER'"
-            v-model="btn.phone_number"
-            type="text"
-            placeholder="+57 300 1234567"
-            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
-          />
-          <input
+            class="flex flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-200 sm:max-w-md"
+          >
+            Número de teléfono
+            <input
+              v-model="btn.phone_number"
+              type="tel"
+              placeholder="+57 300 1234567"
+              class="w-full h-10 px-3 text-sm text-slate-900 placeholder:text-slate-400 bg-white border rounded-lg border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-800 dark:border-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-900/40"
+            />
+          </label>
+
+          <label
             v-if="btn.type === 'COPY_CODE'"
-            v-model="btn.example"
-            type="text"
-            placeholder="Código de ejemplo"
-            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
-          />
-          <input
-            v-if="btn.type === 'URL'"
-            v-model="btn.example"
-            type="text"
-            placeholder="Ejemplo de URL"
-            class="flex-1 px-2 py-1.5 border rounded text-sm dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
-          />
+            class="flex flex-col gap-1 text-sm font-medium text-slate-700 dark:text-slate-200 sm:max-w-md"
+          >
+            Código de ejemplo
+            <input
+              v-model="btn.example"
+              type="text"
+              placeholder="DESCUENTO20"
+              class="w-full h-10 px-3 text-sm text-slate-900 placeholder:text-slate-400 bg-white border rounded-lg border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:bg-slate-800 dark:border-slate-500 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-900/40"
+            />
+          </label>
+
           <button
             type="button"
-            class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 text-sm px-1"
+            aria-label="Eliminar botón"
+            class="absolute inline-flex items-center justify-center text-red-600 rounded-lg right-3 top-3 size-9 hover:bg-red-50 hover:text-red-800 dark:text-red-400 dark:hover:bg-red-950/40 dark:hover:text-red-300"
             @click="removeButton(index)"
           >
-            ✕
+            <span class="i-lucide-trash-2 size-4" />
           </button>
         </div>
       </div>

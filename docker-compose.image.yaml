@@ -1,7 +1,7 @@
 name: chatwoot-1980-local
 
 x-chatwoot-base: &chatwoot-base
-  image: ${CHATWOOT_IMAGE:-anhujuju/chatwoot-1980:webrtc-v116}
+  image: ${CHATWOOT_IMAGE:-anhujuju/chatwoot-1980:webrtc-v117}
   platform: ${CHATWOOT_PLATFORM:-linux/amd64}
   env_file:
     - .env.image

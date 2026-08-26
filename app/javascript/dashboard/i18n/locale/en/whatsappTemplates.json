@@ -41,7 +41,19 @@
       "COUPON_CODE": "Enter coupon code (max 15 chars)",
       "MEDIA_URL_LABEL": "Enter {type} URL",
       "DOCUMENT_NAME_PLACEHOLDER": "Enter document filename (e.g., Invoice_2025.pdf)",
-      "BUTTON_PARAMETER": "Enter button parameter"
+      "BUTTON_PARAMETER": "Enter button parameter",
+      "MAPPING": {
+        "MANUAL": "Fixed or custom value",
+        "CONTACT_NAME": "Contact: full name",
+        "CONTACT_FIRST_NAME": "Contact: first name",
+        "CONTACT_LAST_NAME": "Contact: last name",
+        "CONTACT_EMAIL": "Contact: email",
+        "CONTACT_PHONE": "Contact: phone number",
+        "AGENT_NAME": "Sender: name",
+        "INBOX_NAME": "Inbox: name",
+        "ACCOUNT_NAME": "Account: name",
+        "CUSTOM_ATTRIBUTE_HINT": "For a custom contact field, enter {'{{'} contact.custom_attribute.field_name {'}}'}."
+      }
     }
   }
 }

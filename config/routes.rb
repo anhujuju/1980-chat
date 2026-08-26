@@ -395,6 +395,7 @@ Rails.application.routes.draw do
             resource :authorization, only: [:create]
             resources :templates, only: [:index, :create, :update, :destroy] do
               post :sync, on: :collection
+              post :upload_media, on: :collection
             end
           end
 

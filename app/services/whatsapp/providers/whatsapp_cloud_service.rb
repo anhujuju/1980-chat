@@ -46,6 +46,15 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
     result
   end
 
+  def upload_template_media(file, template_type)
+    Whatsapp::MetaTemplateMediaUploadService.new(
+      access_token: whatsapp_channel.provider_config['api_key'],
+      app_id: GlobalConfigService.load('WHATSAPP_APP_ID', ''),
+      api_base_path: api_base_path,
+      api_version: api_version
+    ).perform(file, template_type)
+  end
+
   def update_template(template_id, template_params)
     result = meta_template_client.update(template_id, template_params)
     refresh_templates_after_mutation
@@ -285,6 +294,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
 
     process_response(response, message)
   end
+
   def meta_template_client
     @meta_template_client ||= Whatsapp::MetaTemplateApiClient.new(
       business_account_path: business_account_path,
@@ -302,4 +312,3 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
 end
 
 Whatsapp::Providers::WhatsappCloudService.prepend_mod_with('Whatsapp::Providers::WhatsappCloudService')
-

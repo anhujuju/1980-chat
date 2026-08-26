@@ -30,6 +30,18 @@ class WhatsappChannel extends ApiClient {
     });
   }
 
+  uploadTemplateMedia(inboxId, file, templateType) {
+    const data = new FormData();
+    data.append('inbox_id', inboxId);
+    data.append('templateType', templateType);
+    data.append('file', file);
+
+    return axios.post(
+      `${this.baseUrl()}/whatsapp/templates/upload_media`,
+      data
+    );
+  }
+
   updateTemplate(inboxId, templateId, data) {
     return axios.put(`${this.baseUrl()}/whatsapp/templates/${templateId}`, {
       ...data,

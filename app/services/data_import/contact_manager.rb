@@ -45,7 +45,10 @@ class DataImport::ContactManager
   end
 
   def format_phone_number(phone_number)
-    phone_number.start_with?('+') ? phone_number : "+#{phone_number}"
+    raw_phone_number = phone_number.to_s.strip
+    digits = raw_phone_number.gsub(/\D/, '')
+    digits = digits.delete_prefix('00') if raw_phone_number.start_with?('00')
+    "+#{digits}"
   end
 
   def update_contact_with_merged_attributes(params, contact)

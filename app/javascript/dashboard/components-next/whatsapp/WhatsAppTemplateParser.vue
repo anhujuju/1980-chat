@@ -36,6 +36,10 @@ const props = defineProps({
       return true;
     },
   },
+  enableContactVariableMapping: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['sendMessage', 'resetTemplate', 'back']);
@@ -43,6 +47,58 @@ const emit = defineEmits(['sendMessage', 'resetTemplate', 'back']);
 const { t } = useI18n();
 
 const processedParams = ref({});
+
+const variableMappingOptions = computed(() => [
+  {
+    value: '{{ contact.name }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CONTACT_NAME'),
+  },
+  {
+    value: '{{ contact.first_name }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CONTACT_FIRST_NAME'),
+  },
+  {
+    value: '{{ contact.last_name }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CONTACT_LAST_NAME'),
+  },
+  {
+    value: '{{ contact.email }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CONTACT_EMAIL'),
+  },
+  {
+    value: '{{ contact.phone_number }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CONTACT_PHONE'),
+  },
+  {
+    value: '{{ agent.name }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.AGENT_NAME'),
+  },
+  {
+    value: '{{ inbox.name }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.INBOX_NAME'),
+  },
+  {
+    value: '{{ account.name }}',
+    label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.ACCOUNT_NAME'),
+  },
+]);
+
+const selectedVariableMapping = value => {
+  return variableMappingOptions.value.some(option => option.value === value)
+    ? value
+    : '';
+};
+
+const applyVariableMapping = (key, value) => {
+  const currentValue = processedParams.value.body[key];
+  const isKnownMapping = variableMappingOptions.value.some(
+    option => option.value === currentValue
+  );
+
+  if (value || isKnownMapping) {
+    processedParams.value.body[key] = value;
+  }
+};
 
 const languageLabel = computed(() => {
   return `${t('WHATSAPP_TEMPLATES.PARSER.LANGUAGE')}: ${props.template.language || DEFAULT_LANGUAGE}`;
@@ -239,8 +295,25 @@ defineExpose({
         <div
           v-for="(variable, key) in processedParams.body"
           :key="`body-${key}`"
-          class="flex items-center mb-2.5"
+          class="flex flex-col gap-2 mb-2.5"
         >
+          <select
+            v-if="props.enableContactVariableMapping"
+            :value="selectedVariableMapping(variable)"
+            class="w-full h-10 px-3 text-sm bg-n-alpha-black2 border rounded-lg border-n-weak text-n-slate-12"
+            @change="applyVariableMapping(key, $event.target.value)"
+          >
+            <option value="">
+              {{ t('WHATSAPP_TEMPLATES.PARSER.MAPPING.MANUAL') }}
+            </option>
+            <option
+              v-for="option in variableMappingOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
           <Input
             v-model="processedParams.body[key]"
             type="text"
@@ -252,6 +325,12 @@ defineExpose({
             "
           />
         </div>
+        <p
+          v-if="props.enableContactVariableMapping"
+          class="mb-2.5 text-xs text-n-slate-11"
+        >
+          {{ t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CUSTOM_ATTRIBUTE_HINT') }}
+        </p>
       </div>
 
       <!-- Button Variables Section -->

@@ -45,7 +45,9 @@ class DataImportJob < ApplicationJob
   end
 
   def build_contact_from_row(row, contacts, rejected_contacts)
-    row_hash = row.to_h.with_indifferent_access
+    row_hash = DataImport::ContactCsvRowNormalizer.new(row).to_h.with_indifferent_access
+    return if row_hash.values.all?(&:blank?)
+
     labels = extract_labels(row_hash)
     invalid_labels = labels.map(&:downcase) - approved_labels
 
@@ -142,7 +144,7 @@ class DataImportJob < ApplicationJob
   end
 
   def approved_labels
-    @approved_labels ||= @data_import.account.labels.pluck(:title)
+    @approved_labels ||= @data_import.account.labels.pluck(:title).map(&:downcase)
   end
 
   def append_label_error(row, labels, rejected_contacts)
@@ -203,7 +205,7 @@ class DataImportJob < ApplicationJob
     clean_data = utf8_data.valid_encoding? ? utf8_data : utf8_data.encode('UTF-16le', invalid: :replace, replace: '').encode('UTF-8')
     clean_data = clean_data.delete_prefix("\xEF\xBB\xBF")
 
-    CSV.new(StringIO.new(clean_data), headers: true)
+    CSV.new(StringIO.new(clean_data), headers: true, col_sep: DataImport::CsvDelimiterDetector.detect(clean_data))
   end
 
   def with_import_file
