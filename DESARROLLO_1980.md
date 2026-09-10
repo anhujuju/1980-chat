@@ -15,6 +15,9 @@ cambios experimentales de `chatwoot-local-a0` ni de otras ramas de trabajo.
 - Docker Desktop con contenedores Linux y Docker Compose v2, o Docker Engine
   con Compose v2 en Linux. Docker debe estar iniciado.
 - Puerto 3000 disponible y conexión a Internet para instalar las dependencias.
+- Para compilar, recomendamos 6–8 GB para Docker si el equipo tiene al menos
+  16 GB de RAM. Deja memoria libre para el sistema operativo. La memoria
+  necesaria puede aumentar con otros contenedores.
 - En Linux/macOS, Bash y `openssl` o `python3` para generar secretos locales.
 
 Ruby, Node y pnpm se instalan dentro de la imagen. No necesitan instalarse
@@ -117,3 +120,36 @@ bash ./scripts/image-stack.sh stop
 
 `stop` conserva los volúmenes. Para volver a arrancar con el código actual, usa
 `start-source`. No uses `down -v` si quieres conservar los datos locales.
+
+## Error `ResourceExhausted: cannot allocate memory`
+
+Si aparece durante `assets:precompile` / `Build with Vite failed`, Docker no
+dispone de memoria suficiente para completar la compilación. Esta rama limita
+el heap de Node a 3072 MB, omite los mapas de código fuente de producción y el
+cálculo del tamaño gzip en el informe de Vite. Ruby, esbuild y el propio Docker
+necesitan memoria adicional: el límite de Node no es un límite del consumo total.
+
+En Docker Desktop para Mac, abre **Settings → Resources**, aumenta la memoria
+según la RAM disponible del equipo y aplica los cambios. Consulta la
+[configuración oficial de Docker Desktop](https://docs.docker.com/desktop/settings-and-maintenance/settings/#resources).
+Detén otros contenedores que no necesites durante la compilación.
+
+Actualiza el clon existente y vuelve a intentar; no hace falta clonar de nuevo:
+
+```sh
+git pull --ff-only origin release/1980-funcional
+bash ./scripts/image-stack.sh start-source
+```
+
+En Windows, sustituye la última línea por el comando PowerShell de esta guía.
+No es necesario borrar volúmenes ni usar `--no-cache`.
+
+El error `JavaScript heap out of memory` indica específicamente que Node agotó
+su heap. Si ocurre y Docker tiene suficiente RAM, puedes aumentar
+`CHATWOOT_BUILD_HEAP_MB=4096` en `.env.image` y repetir `start-source`.
+Aumentar ese valor sin memoria disponible en Docker puede empeorar el error
+`cannot allocate memory`.
+
+Para generar mapas de código fuente en una compilación manual de Vite, establece
+`VITE_BUILD_SOURCEMAPS=true` antes de ejecutarla; los mapas son opcionales y no
+cambian el aspecto ni las funciones del frontend.
