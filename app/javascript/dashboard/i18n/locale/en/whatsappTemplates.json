@@ -43,7 +43,11 @@
       "DOCUMENT_NAME_PLACEHOLDER": "Enter document filename (e.g., Invoice_2025.pdf)",
       "BUTTON_PARAMETER": "Enter button parameter",
       "MAPPING": {
+        "VARIABLE": "Variable",
+        "SOURCE_LABEL": "Select where the value will come from:",
         "MANUAL": "Fixed or custom value",
+        "STANDARD_FIELDS": "Main fields",
+        "CUSTOM_FIELDS": "Contact custom fields",
         "CONTACT_NAME": "Contact: full name",
         "CONTACT_FIRST_NAME": "Contact: first name",
         "CONTACT_LAST_NAME": "Contact: last name",
@@ -52,7 +56,7 @@
         "AGENT_NAME": "Sender: name",
         "INBOX_NAME": "Inbox: name",
         "ACCOUNT_NAME": "Account: name",
-        "CUSTOM_ATTRIBUTE_HINT": "For a custom contact field, enter {'{{'} contact.custom_attribute.field_name {'}}'}."
+        "HELP_TEXT": "Custom fields are loaded automatically from contact records."
       }
     }
   }

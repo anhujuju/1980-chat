@@ -169,7 +169,7 @@ class Channel::Whatsapp < ApplicationRecord
     when 'whatsapp_cloud'
       webhook_setup_service.perform
     when 'gupshup'
-      Whatsapp::GupshupWebhookSetupService.new(self).perform
+      Whatsapp::GupshupWebhookSetupService.new(channel: self).perform
     end
   end
 
@@ -182,8 +182,16 @@ class Channel::Whatsapp < ApplicationRecord
     when 'whatsapp_cloud'
       Whatsapp::WebhookTeardownService.new(self).perform
     when 'gupshup'
-      Whatsapp::GupshupWebhookTeardownService.new(self).perform
+      Whatsapp::GupshupWebhookTeardownService.new(channel: self).perform
     end
+  rescue StandardError => e
+    # A provider outage, expired credential, or an already-removed subscription
+    # must not prevent an administrator from deleting the local inbox.
+    Rails.logger.warn(
+      "[WHATSAPP] Webhook teardown failed; continuing channel deletion " \
+      "channel_id=#{id} provider=#{provider} error=#{e.class}: #{e.message}"
+    )
+    true
   end
 
   def should_auto_setup_webhooks?

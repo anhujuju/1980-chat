@@ -1,0 +1,14 @@
+# Use with docker-compose.image.yaml. Both app services use the local build.
+services:
+  rails:
+    image: chatwoot-1980:funcional
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        SOURCE_COMMIT: ${CHATWOOT_SOURCE_COMMIT:-unknown}
+        RAILS_ENV: production
+  sidekiq:
+    image: chatwoot-1980:funcional
+    pull_policy: never

@@ -1,3 +1,19 @@
+# 1980 Tic Cloud — versión funcional para desarrollo
+
+Rama de entrega: **`release/1980-funcional`**. Incluye nuestro frontend, navegación,
+telefonía y cambios de WhatsApp de la versión funcional. El trabajo experimental
+de `chatwoot-local-a0` no forma parte de esta rama.
+
+**Para compilar y arrancar nuestra versión en otro equipo, sigue
+[DESARROLLO_1980.md](DESARROLLO_1980.md).** El comando `start-source` construye el
+frontend desde el código de esta rama y ejecuta la imagen local
+`chatwoot-1980:funcional`.
+
+La documentación original de Chatwoot se conserva a continuación como referencia
+del proyecto base; sus imágenes y ramas no son las de esta entrega.
+
+---
+
 <img src="./.github/screenshots/header.png#gh-light-mode-only" width="100%" alt="Header light mode"/>
 <img src="./.github/screenshots/header-dark.png#gh-dark-mode-only" width="100%" alt="Header dark mode"/>
 

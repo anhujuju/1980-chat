@@ -1,5 +1,5 @@
 param(
-  [ValidateSet('start', 'pull', 'stop', 'restart', 'status', 'logs')]
+  [ValidateSet('build', 'start-source', 'start', 'pull', 'stop', 'restart', 'status', 'logs')]
   [string]$Action = 'start'
 )
 
@@ -60,22 +60,39 @@ if ($LASTEXITCODE -ne 0) {
 
 Initialize-Environment
 $compose = @('compose', '--env-file', $envFile, '-f', $composeFile)
+$fromSource = $Action -in @('build', 'start-source')
+if ($fromSource) {
+  $sourceCommit = & git -C $projectRoot rev-parse HEAD
+  if ($LASTEXITCODE -ne 0) { throw 'Ejecuta este comando desde un clon Git de release/1980-funcional.' }
+  $env:CHATWOOT_SOURCE_COMMIT = $sourceCommit.Trim()
+  $compose += @('-f', (Join-Path $projectRoot 'docker-compose.source.yaml'))
+}
 
 switch ($Action) {
+  'build' {
+    & docker @compose build rails
+  }
   'pull' {
     & docker @compose pull
   }
-  'start' {
-    & docker @compose pull
-    if ($LASTEXITCODE -ne 0) { throw 'No se pudieron descargar las imágenes.' }
+  { $_ -in @('start', 'start-source') } {
+    if ($fromSource) {
+      & docker @compose build rails
+      if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar la imagen funcional.' }
+    } else {
+      & docker @compose pull
+      if ($LASTEXITCODE -ne 0) { throw 'No se pudieron descargar las imágenes.' }
+    }
 
-    & docker @compose up -d postgres redis
+    & docker @compose up -d --wait postgres redis
     if ($LASTEXITCODE -ne 0) { throw 'No se pudieron iniciar PostgreSQL y Redis.' }
 
-    & docker @compose run --rm rails bundle exec rails db:chatwoot_prepare
+    $localOptions = @()
+    if ($fromSource) { $localOptions = @('--pull', 'never') }
+    & docker @compose run --rm --no-deps @localOptions rails bundle exec rails db:chatwoot_prepare
     if ($LASTEXITCODE -ne 0) { throw 'Falló la preparación de la base de datos.' }
 
-    & docker @compose up -d rails sidekiq
+    & docker @compose up -d --no-build @localOptions rails sidekiq
     if ($LASTEXITCODE -ne 0) { throw 'No se pudieron iniciar Rails y Sidekiq.' }
 
     & docker @compose ps
@@ -95,3 +112,4 @@ switch ($Action) {
     & docker @compose logs --tail 200 -f rails sidekiq
   }
 }
+if ($LASTEXITCODE -ne 0) { throw "La accion $Action fallo (exit $LASTEXITCODE)." }

@@ -43,6 +43,7 @@ class Webhooks::WhatsappController < ActionController::API
 
   def whatsapp_business_payload_channel
     return unless params[:object] == 'whatsapp_business_account'
+    return gupshup_payload_channel if params[:gs_app_id].present?
 
     metadata = params.dig(:entry, 0, :changes, 0, :value, :metadata)
     return if metadata.blank?
@@ -51,6 +52,12 @@ class Webhooks::WhatsappController < ActionController::API
       display_phone_number: metadata[:display_phone_number],
       phone_number_id: metadata[:phone_number_id]
     ).perform
+  end
+
+  def gupshup_payload_channel
+    Channel::Whatsapp.where(provider: 'gupshup').find do |channel|
+      channel.provider_config['app_id'] == params[:gs_app_id]
+    end
   end
 
   def inactive_whatsapp_number?

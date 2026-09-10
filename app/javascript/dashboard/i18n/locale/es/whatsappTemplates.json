@@ -41,7 +41,23 @@
       "COUPON_CODE": "Ingresa el cup?n (m?ximo 15 caracteres)",
       "MEDIA_URL_LABEL": "Ingresa la URL de {type}",
       "DOCUMENT_NAME_PLACEHOLDER": "Ingresa el nombre del documento (ej. Factura_2026.pdf)",
-      "BUTTON_PARAMETER": "Ingresa el par?metro del bot?n",
+      "BUTTON_PARAMETER": "Ingresa el parámetro del botón",
+      "MAPPING": {
+        "VARIABLE": "Variable",
+        "SOURCE_LABEL": "Selecciona de dónde se tomará el valor:",
+        "MANUAL": "Valor fijo o escrito manualmente",
+        "STANDARD_FIELDS": "Datos principales",
+        "CUSTOM_FIELDS": "Campos personalizados del contacto",
+        "CONTACT_NAME": "Contacto: nombre completo",
+        "CONTACT_FIRST_NAME": "Contacto: primer nombre",
+        "CONTACT_LAST_NAME": "Contacto: apellido",
+        "CONTACT_EMAIL": "Contacto: correo electrónico",
+        "CONTACT_PHONE": "Contacto: número de teléfono",
+        "AGENT_NAME": "Remitente: nombre",
+        "INBOX_NAME": "Bandeja: nombre",
+        "ACCOUNT_NAME": "Cuenta: nombre",
+        "HELP_TEXT": "Los campos personalizados se cargan automáticamente desde la ficha de contactos."
+      },
       "TEMPLATE_SELECTED_SUBTITLE": "Configurar plantilla: {templateName}"
     }
   }

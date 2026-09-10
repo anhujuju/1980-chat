@@ -108,6 +108,13 @@ const showMediaUrlField = computed(() =>
 
 const showHeaderTextField = computed(() => !showMediaUrlField.value);
 
+const bodyVariables = computed(() => {
+  const matches = form.value.content.matchAll(/\{\{\s*(\d+)\s*\}\}/g);
+  return [...new Set([...matches].map(match => match[1]))];
+});
+
+const bodyVariableLabel = variable => `{{${variable}}}`;
+
 const acceptedMediaTypes = computed(() => {
   const acceptedTypes = {
     IMAGE: 'image/jpeg,image/png',
@@ -640,6 +647,10 @@ watch(
               {{ type.label }}
             </option>
           </select>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Al seleccionar Imagen, Video o Documento aparecerá debajo el campo
+            para cargar el archivo multimedia.
+          </p>
         </div>
       </div>
 
@@ -662,13 +673,27 @@ watch(
         />
       </div>
 
-      <!-- Example -->
-      <div class="mt-4">
+      <!-- Variables / examples -->
+      <div v-if="bodyVariables.length" class="mt-4">
         <label
           class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
         >
-          Valores de ejemplo de las variables, separados por comas
+          Variables
         </label>
+        <div class="flex flex-wrap gap-2 mb-2">
+          <span
+            v-for="variable in bodyVariables"
+            :key="variable"
+            class="rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 dark:bg-blue-950/40 dark:text-blue-200"
+          >
+            {{ bodyVariableLabel(variable) }}
+          </span>
+        </div>
+        <p class="mb-2 text-xs text-slate-500 dark:text-slate-400">
+          Escribe un ejemplo por cada variable, en el mismo orden y separado por
+          comas. Estos ejemplos son solo para la aprobación de Meta; el origen
+          de cada dato se selecciona al crear la campaña.
+        </p>
         <textarea
           v-model="form.example"
           rows="2"

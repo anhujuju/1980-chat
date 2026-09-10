@@ -1,4 +1,7 @@
 .bundle
+.git
+.codex
+.claude
 .env
 .env.*
 docker-compose.*
@@ -10,8 +13,7 @@ public/system
 tmp
 .codeclimate.yml
 public/packs
-public/vite
-public/vite-dev
+public/vite*
 node_modules
 package-lock.json
 vendor/bundle

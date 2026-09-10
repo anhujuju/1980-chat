@@ -76,16 +76,32 @@ docker compose version >/dev/null 2>&1 || fail 'Docker Compose v2 no esta dispon
 
 initialize_environment
 compose=(docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE")
+from_source=false
+if [[ "$ACTION" == build || "$ACTION" == start-source ]]; then
+  from_source=true
+  CHATWOOT_SOURCE_COMMIT="$(git -C "$PROJECT_ROOT" rev-parse HEAD)"
+  export CHATWOOT_SOURCE_COMMIT
+  compose+=(-f "$PROJECT_ROOT/docker-compose.source.yaml")
+fi
 
 case "$ACTION" in
+  build)
+    "${compose[@]}" build rails
+    ;;
   pull)
     "${compose[@]}" pull
     ;;
-  start)
-    "${compose[@]}" pull
-    "${compose[@]}" up -d postgres redis
-    "${compose[@]}" run --rm rails bundle exec rails db:chatwoot_prepare
-    "${compose[@]}" up -d rails sidekiq
+  start|start-source)
+    if $from_source; then
+      "${compose[@]}" build rails
+    else
+      "${compose[@]}" pull
+    fi
+    "${compose[@]}" up -d --wait postgres redis
+    local_options=()
+    if $from_source; then local_options=(--pull never); fi
+    "${compose[@]}" run --rm --no-deps "${local_options[@]}" rails bundle exec rails db:chatwoot_prepare
+    "${compose[@]}" up -d --no-build "${local_options[@]}" rails sidekiq
     "${compose[@]}" ps
     printf 'Aplicacion disponible en http://localhost:%s/app/login\n' "$(configured_port)"
     ;;
@@ -102,6 +118,6 @@ case "$ACTION" in
     "${compose[@]}" logs --tail 200 -f rails sidekiq
     ;;
   *)
-    fail "Accion no valida: $ACTION. Usa start, pull, stop, restart, status o logs."
+    fail "Accion no valida: $ACTION. Usa build, start-source, start, pull, stop, restart, status o logs."
     ;;
 esac

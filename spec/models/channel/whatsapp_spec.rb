@@ -145,6 +145,26 @@ RSpec.describe Channel::Whatsapp do
       end
     end
 
+    context 'when channel uses Gupshup' do
+      it 'passes the channel as a keyword argument to the setup service' do
+        gupshup_service = instance_double(Whatsapp::GupshupWebhookSetupService, perform: true)
+        expect(Whatsapp::GupshupWebhookSetupService)
+          .to receive(:new).with(channel: an_instance_of(Channel::Whatsapp)).and_return(gupshup_service)
+
+        create(:channel_whatsapp,
+               account: account,
+               provider: 'gupshup',
+               provider_config: {
+                 'app_id' => 'test_app_id',
+                 'api_key' => 'test_access_token'
+               },
+               validate_provider_config: false,
+               sync_templates: false)
+
+        expect(gupshup_service).to have_received(:perform)
+      end
+    end
+
     context 'when channel is created with different provider' do
       it 'does not setup webhooks for 360dialog provider' do
         expect(Whatsapp::WebhookSetupService).not_to receive(:new)
@@ -219,6 +239,57 @@ RSpec.describe Channel::Whatsapp do
         channel.destroy
 
         expect(teardown_service).to have_received(:perform)
+      end
+    end
+
+    context 'when channel uses Gupshup' do
+      it 'passes the channel as a keyword argument to the teardown service' do
+        setup_service = instance_double(Whatsapp::GupshupWebhookSetupService, perform: true)
+        allow(Whatsapp::GupshupWebhookSetupService).to receive(:new).and_return(setup_service)
+
+        channel = create(:channel_whatsapp,
+                         account: account,
+                         provider: 'gupshup',
+                         provider_config: {
+                           'app_id' => 'test_app_id',
+                           'api_key' => 'test_access_token'
+                         },
+                         validate_provider_config: false,
+                         sync_templates: false)
+
+        teardown_service = instance_double(Whatsapp::GupshupWebhookTeardownService, perform: true)
+        expect(Whatsapp::GupshupWebhookTeardownService)
+          .to receive(:new).with(channel: channel).and_return(teardown_service)
+
+        channel.destroy
+
+        expect(teardown_service).to have_received(:perform)
+      end
+
+      it 'continues deleting the channel when remote webhook teardown fails' do
+        setup_service = instance_double(Whatsapp::GupshupWebhookSetupService, perform: true)
+        allow(Whatsapp::GupshupWebhookSetupService).to receive(:new).and_return(setup_service)
+
+        channel = create(:channel_whatsapp,
+                         account: account,
+                         provider: 'gupshup',
+                         provider_config: {
+                           'app_id' => 'test_app_id',
+                           'api_key' => 'expired_access_token'
+                         },
+                         validate_provider_config: false,
+                         sync_templates: false)
+
+        teardown_service = instance_double(Whatsapp::GupshupWebhookTeardownService)
+        allow(Whatsapp::GupshupWebhookTeardownService).to receive(:new).and_return(teardown_service)
+        allow(teardown_service).to receive(:perform).and_raise(StandardError, 'Unauthorized')
+        allow(Rails.logger).to receive(:warn)
+
+        expect { channel.destroy! }.not_to raise_error
+        expect(channel).to be_destroyed
+        expect(Rails.logger).to have_received(:warn).with(
+          a_string_including('continuing channel deletion', 'provider=gupshup', 'Unauthorized')
+        )
       end
     end
   end

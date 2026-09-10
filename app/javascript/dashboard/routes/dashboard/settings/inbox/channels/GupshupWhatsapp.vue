@@ -21,7 +21,6 @@ export default {
       phoneNumber: '',
       appId: '',
       apiKey: '',
-      phoneNumberId: '',
     };
   },
   computed: {
@@ -32,7 +31,6 @@ export default {
     phoneNumber: { required, isPhoneE164OrEmpty },
     appId: { required },
     apiKey: { required },
-    phoneNumberId: { required },
   },
   methods: {
     async createChannel() {
@@ -53,7 +51,6 @@ export default {
               provider_config: {
                 api_key: this.apiKey,
                 app_id: this.appId,
-                phone_number_id: this.phoneNumberId,
               },
             },
           }
@@ -116,28 +113,13 @@ export default {
         <input
           v-model="appId"
           type="text"
-          :placeholder="$t('INBOX_MGMT.ADD.WHATSAPP.GUPSHUP.APP_ID.PLACEHOLDER')"
+          :placeholder="
+            $t('INBOX_MGMT.ADD.WHATSAPP.GUPSHUP.APP_ID.PLACEHOLDER')
+          "
           @blur="v$.appId.$touch"
         />
         <span v-if="v$.appId.$error" class="message">
           {{ $t('INBOX_MGMT.ADD.WHATSAPP.GUPSHUP.APP_ID.ERROR') }}
-        </span>
-      </label>
-    </div>
-
-    <div class="flex-shrink-0 flex-grow-0">
-      <label :class="{ error: v$.phoneNumberId.$error }">
-        <span>
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.PHONE_NUMBER_ID.LABEL') }}
-        </span>
-        <input
-          v-model="phoneNumberId"
-          type="text"
-          :placeholder="$t('INBOX_MGMT.ADD.WHATSAPP.PHONE_NUMBER_ID.PLACEHOLDER')"
-          @blur="v$.phoneNumberId.$touch"
-        />
-        <span v-if="v$.phoneNumberId.$error" class="message">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.PHONE_NUMBER_ID.ERROR') }}
         </span>
       </label>
     </div>
@@ -150,7 +132,9 @@ export default {
         <input
           v-model="apiKey"
           type="text"
-          :placeholder="$t('INBOX_MGMT.ADD.WHATSAPP.GUPSHUP.API_KEY.PLACEHOLDER')"
+          :placeholder="
+            $t('INBOX_MGMT.ADD.WHATSAPP.GUPSHUP.API_KEY.PLACEHOLDER')
+          "
           @blur="v$.apiKey.$touch"
         />
         <span v-if="v$.apiKey.$error" class="message">

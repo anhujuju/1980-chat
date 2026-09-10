@@ -1,5 +1,10 @@
 # Iniciar 19 80 Tic Cloud desde la imagen Docker
 
+> **Para trabajar sobre nuestra versión funcional y ver cambios de código, usa
+> [DESARROLLO_1980.md](DESARROLLO_1980.md) y la acción `start-source`.**
+> Esta página describe la descarga de una imagen publicada previamente; ese
+> flujo no incorpora cambios realizados en el repositorio local.
+
 Este método no compila el repositorio. Descarga la imagen publicada y crea una
 instalación local independiente con Rails, Sidekiq, PostgreSQL y Redis.
 

@@ -99,6 +99,40 @@ RSpec.describe 'Webhooks::WhatsappController', type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    it 'resolves unsigned Gupshup V3 payloads by app id without a phone number id' do
+      setup_service = instance_double(Whatsapp::GupshupWebhookSetupService, perform: true)
+      allow(Whatsapp::GupshupWebhookSetupService).to receive(:new).and_return(setup_service)
+      gupshup_channel = create(
+        :channel_whatsapp,
+        phone_number: '+573336100100',
+        provider: 'gupshup',
+        provider_config: { 'api_key' => 'test-key', 'app_id' => 'gupshup-app-id' },
+        sync_templates: false,
+        validate_provider_config: false
+      )
+      allow(Webhooks::WhatsappEventsJob).to receive(:perform_later)
+
+      gupshup_body = {
+        gs_app_id: gupshup_channel.provider_config['app_id'],
+        object: 'whatsapp_business_account',
+        entry: [{
+          changes: [{
+            value: {
+              metadata: {
+                display_phone_number: gupshup_channel.phone_number.delete_prefix('+'),
+                phone_number_id: 'meta-phone-id'
+              }
+            }
+          }]
+        }]
+      }.to_json
+
+      post_unsigned_whatsapp_webhook('/webhooks/whatsapp/573336100100', gupshup_body)
+
+      expect(response).to have_http_status(:success)
+      expect(Webhooks::WhatsappEventsJob).to have_received(:perform_later)
+    end
+
     it 'skips signature validation for manual whatsapp cloud channels without an app secret' do
       channel.update!(
         provider_config: channel.provider_config.except('app_secret', 'app_secret_key', 'api_secret', 'client_secret', 'source')

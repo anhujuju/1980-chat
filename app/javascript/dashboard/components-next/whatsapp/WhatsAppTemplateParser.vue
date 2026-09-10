@@ -12,6 +12,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useVuelidate } from '@vuelidate/core';
 import { requiredIf } from '@vuelidate/validators';
 import { useI18n } from 'vue-i18n';
+import { useStore } from 'vuex';
 
 import { isWhatsAppComplete } from '@chatwoot/utils';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -45,10 +46,11 @@ const props = defineProps({
 const emit = defineEmits(['sendMessage', 'resetTemplate', 'back']);
 
 const { t } = useI18n();
+const store = useStore();
 
 const processedParams = ref({});
 
-const variableMappingOptions = computed(() => [
+const standardVariableMappingOptions = computed(() => [
   {
     value: '{{ contact.name }}',
     label: t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CONTACT_NAME'),
@@ -83,6 +85,27 @@ const variableMappingOptions = computed(() => [
   },
 ]);
 
+const contactCustomAttributes = computed(
+  () => store.getters['attributes/getContactAttributes'] || []
+);
+
+const customVariableMappingOptions = computed(() =>
+  contactCustomAttributes.value.map(attribute => {
+    const key = attribute.attributeKey;
+    const name = attribute.attributeDisplayName || key;
+
+    return {
+      value: `{{ contact.custom_attribute.${key} }}`,
+      label: `${name} (${key})`,
+    };
+  })
+);
+
+const variableMappingOptions = computed(() => [
+  ...standardVariableMappingOptions.value,
+  ...customVariableMappingOptions.value,
+]);
+
 const selectedVariableMapping = value => {
   return variableMappingOptions.value.some(option => option.value === value)
     ? value
@@ -99,6 +122,9 @@ const applyVariableMapping = (key, value) => {
     processedParams.value.body[key] = value;
   }
 };
+
+const variableLabel = key =>
+  `${t('WHATSAPP_TEMPLATES.PARSER.MAPPING.VARIABLE')} {{${key}}}`;
 
 const languageLabel = computed(() => {
   return `${t('WHATSAPP_TEMPLATES.PARSER.LANGUAGE')}: ${props.template.language || DEFAULT_LANGUAGE}`;
@@ -200,7 +226,12 @@ const goBack = () => {
   emit('back');
 };
 
-onMounted(initializeTemplateParameters);
+onMounted(() => {
+  initializeTemplateParameters();
+  if (props.enableContactVariableMapping) {
+    store.dispatch('attributes/get');
+  }
+});
 
 watch(
   () => props.template,
@@ -297,6 +328,15 @@ defineExpose({
           :key="`body-${key}`"
           class="flex flex-col gap-2 mb-2.5"
         >
+          <label class="text-sm font-medium text-n-slate-12">
+            {{ variableLabel(key) }}
+          </label>
+          <span
+            v-if="props.enableContactVariableMapping"
+            class="text-xs text-n-slate-11"
+          >
+            {{ t('WHATSAPP_TEMPLATES.PARSER.MAPPING.SOURCE_LABEL') }}
+          </span>
           <select
             v-if="props.enableContactVariableMapping"
             :value="selectedVariableMapping(variable)"
@@ -306,15 +346,35 @@ defineExpose({
             <option value="">
               {{ t('WHATSAPP_TEMPLATES.PARSER.MAPPING.MANUAL') }}
             </option>
-            <option
-              v-for="option in variableMappingOptions"
-              :key="option.value"
-              :value="option.value"
+            <optgroup
+              :label="t('WHATSAPP_TEMPLATES.PARSER.MAPPING.STANDARD_FIELDS')"
             >
-              {{ option.label }}
-            </option>
+              <option
+                v-for="option in standardVariableMappingOptions"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </optgroup>
+            <optgroup
+              v-if="customVariableMappingOptions.length"
+              :label="t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CUSTOM_FIELDS')"
+            >
+              <option
+                v-for="option in customVariableMappingOptions"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </option>
+            </optgroup>
           </select>
           <Input
+            v-if="
+              !props.enableContactVariableMapping ||
+              !selectedVariableMapping(variable)
+            "
             v-model="processedParams.body[key]"
             type="text"
             class="flex-1"
@@ -329,7 +389,7 @@ defineExpose({
           v-if="props.enableContactVariableMapping"
           class="mb-2.5 text-xs text-n-slate-11"
         >
-          {{ t('WHATSAPP_TEMPLATES.PARSER.MAPPING.CUSTOM_ATTRIBUTE_HINT') }}
+          {{ t('WHATSAPP_TEMPLATES.PARSER.MAPPING.HELP_TEXT') }}
         </p>
       </div>
 
